@@ -208,3 +208,56 @@ content.
 **Open item:** the design brief already sent to ChatGPT assumed 3 dialects'
 worth of palettes — needs an update now that it's 21; Adrian hasn't sent
 the original one yet as far as this log knows.
+
+## 2026-11-27 — GitHub repo created and pushed
+
+Public repo at github.com/aalemany00/think-in-spanish, matching the other
+artifacts' convention (plain descriptive name, public visibility). Asked
+for specifically so the portfolio card can link to it, even though Adrian
+said he may not use the deployed link day to day.
+
+## 2026-11-27 — In-depth onboarding/dialect-picker UI
+
+**Asked for:** build the onboarding/dialect-picker UI next, and make it
+"the most in depth one that fully understands the learner's goals and
+intentions" — not just a quick level pick.
+
+**Built** (`src/ui/onboarding.ts`, `src/ui/onboardingContent.ts`), a 7-step
+wizard with a plain review screen before finishing (same "review before you
+drop into the app" shape `upkeep`'s onboarding uses):
+1. Dialect (all 21, grouped by region in a native `<select>`; a note
+   appears when a "light" tier dialect is picked, naming it honestly
+   instead of silently pretending it's as deep as PR/Mexico/Spain).
+2. Why this dialect/Spanish at all (multi-select + free text).
+3. Skills self-assessment — reading/writing/listening/speaking rated
+   separately (not one vague "level") — specifically because a heritage/
+   returning learner's skills are often lopsided (can read/write, can't
+   speak), which a single self-label would flatten. The overall level is
+   *derived* from these four ratings (`src/logic/skills.ts`), not asked
+   directly.
+4. Goals — what "success" actually looks like (multi-select + free text).
+5. Struggles — what's hardest right now (multi-select + free text),
+   stored on the profile as `focusAreas` for future lesson-selection logic
+   to read.
+6. Daily time commitment.
+7. Review — shows the computed dialect/level/stage/goals/struggles back
+   before "Let's go," so nothing is a surprise.
+
+Deliberately did NOT add a "guided vs. open" preference question — that
+would contradict the already-decided principle that the app decides the
+stage from proficiency, not a manual toggle.
+
+**Caught in browser verification, not just by reading the code:** the
+three free-text "tell us more" fields (motivation/goal/struggle "other")
+were being captured in the wizard's local state and shown correctly on the
+review screen, but `computeInitialProfile` silently dropped them — they
+never made it onto `UserProfile` because the type didn't have the fields.
+Fixed by adding `motivationOther`/`goalOther`/`struggleOther` to
+`UserProfile` and threading them through; added a test
+("nothing typed gets dropped") and re-ran the full wizard in the browser to
+confirm the fix. 22 tests pass; clean typecheck.
+
+**Status:** UI works end to end and is demoable (`npm run dev`), but still
+not wired to Firebase — no sign-up screen exists yet, so `main.ts` just
+computes and displays the profile instead of saving it. Styling is the
+plain neutral placeholder described above, not a real theme.

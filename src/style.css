@@ -1,18 +1,183 @@
+/*
+  Deliberately plain/neutral — no real theme yet. Visual design is being
+  handled separately (see CLAUDE.md); this just needs to be usable and
+  accessible. Swap colors/type here once a real theme exists.
+*/
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  --ink: #1f1f1f;
+  --muted: #666;
+  --border: #ccc;
+  --surface: #f4f4f4;
+  --accent: #333;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   display: flex;
-  align-items: center;
   justify-content: center;
-  text-align: center;
-  padding: 2rem;
+  padding: 2rem 1rem;
+  color: var(--ink);
 }
 
 #app {
-  max-width: 32rem;
+  width: 100%;
+  max-width: 40rem;
+}
+
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.step-count {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.onboarding h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field select,
+.other-field input {
+  font-size: 1rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+}
+
+.option-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.option-card:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.other-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.skill-row {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.skill-row legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.scale-option {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.scale-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.review {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+.review dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.review dd {
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nav button {
+  font-size: 1rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+}
+
+.nav button[data-role='next'] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  margin-left: auto;
+}
+
+.nav button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+pre {
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-size: 0.8rem;
 }

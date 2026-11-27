@@ -71,3 +71,13 @@ export const CONTENT_TIER: Record<DialectId, ContentTier> = {
 export function dialectName(id: DialectId): string {
   return DIALECTS.find((d) => d.id === id)?.name ?? id
 }
+
+/** Groups the 21 for a scannable picker instead of one flat list of 21. */
+export const DIALECT_REGIONS: { region: string; ids: DialectId[] }[] = [
+  { region: 'Spain', ids: ['es'] },
+  { region: 'Mexico', ids: ['mx'] },
+  { region: 'Caribbean', ids: ['cu', 'do', 'pr'] },
+  { region: 'Central America', ids: ['gt', 'hn', 'sv', 'ni', 'cr', 'pa'] },
+  { region: 'South America', ids: ['co', 've', 'ec', 'pe', 'bo', 'py', 'cl', 'ar', 'uy'] },
+  { region: 'Africa', ids: ['gq'] },
+]

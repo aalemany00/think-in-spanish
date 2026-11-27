@@ -154,8 +154,14 @@ leans on a dedicated third-party benchmark instead:
 
 See `LOG.md`. Backend logic layer built and tested (onboarding seeding, SM-2
 SRS scheduling, guided↔open stage progression, Firestore data-access
-modules, the `tutorTurn` Cloud Function) — no UI built on top of it yet, and
-no Firebase project/Groq key created yet (that's Adrian's action; see
-README "Setup"). Next up: the onboarding/placement + dialect-picker UI.
-Visual design is being handled separately via ChatGPT, not here (see
-`LOG.md`); the app currently has no real theme, just plain unstyled markup.
+modules, the `tutorTurn` Cloud Function). The onboarding/dialect-picker UI
+(`src/ui/onboarding.ts`) is built and demoable end to end (`npm run dev`) —
+a 7-step wizard covering dialect, motivation, a per-skill (not one vague
+"level") self-assessment, goals, struggles, and time commitment, ending on
+a review screen. Not wired to Firebase yet: no sign-up screen exists, and
+no Firebase project/Groq key exist yet (that's Adrian's action; see README
+"Setup"). Next up: sign-up/auth UI, then wiring onboarding's result into
+`createProfile`. Visual design is being handled separately via ChatGPT, not
+here (see `LOG.md`); the app currently has plain neutral placeholder
+styling, not a real theme. Public repo:
+[github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
