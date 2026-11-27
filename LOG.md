@@ -135,3 +135,20 @@ publishing bar as the dialect pronunciation notes, not invented history.
 **Status:** Still waiting on concrete feedback on the original mockup's
 colors/typography/layout — this was a scope addition, not yet an answer to
 that question.
+
+## 2026-11-27 — Visual design handed to ChatGPT; Claude Code focuses on backend
+
+**Decided:** rather than iterating further on look-and-feel here, Adrian is
+taking the site summary + a design brief (covering mood, dialect-driven
+theming, content pillars, and tech constraints) to ChatGPT to get the actual
+colors/typography/component styling finalized. The earlier design-canvas
+artifact's palette (Fraunces/Figtree, PR teal/gold/coral, Mexico terracotta/
+marigold/magenta, Spain Sevilla red/ochre/olive) was handed over as an
+optional starting point, not a requirement — ChatGPT may keep, adapt, or
+replace it.
+
+**How this will be built:** the app ships with a plain, neutral placeholder
+look for now (no real theme yet) so backend/feature work isn't blocked.
+Theme values will live in one isolated place (CSS custom properties) so
+swapping in whatever ChatGPT produces later is a contained change, not a
+rewrite of components.
