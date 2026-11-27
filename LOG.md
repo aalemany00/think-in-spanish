@@ -75,6 +75,44 @@ before writing any code.
 - Gemini as the default tutor backend — quality edge didn't outweigh the
   data-use conflict with the privacy goal; kept as an explicit opt-in only.
 
-**Status:** Vite + TS scaffold created, no features built yet. Local git
-repo not yet initialized at end of this entry — see next entry for that
-and the first commit. GitHub remote repo not yet created.
+**Status:** Vite + TS scaffold created and committed locally. GitHub remote
+repo not yet created.
+
+## 2026-11-27 — Visual direction
+
+**Asked for:** talk through the app's look before building more, instead of
+building screens with no visual direction and reskinning later.
+
+**Interview before building:** mood (warm & personal, heritage-inspired),
+reference apps (a deliberate mix of traits, not a clone of one: Duolingo's
+gamified daily habit, Babbel's practical conversation framing, Busuu's
+native-audio flashcards, Mango's "free via libraries" spirit, italki/Preply's
+1:1 conversation practice — which the AI tutor stands in for, Pimsleur/
+Language Transfer's audio-first listening-and-speaking focus, Anki/Quizlet's
+flashcard drilling, YouTube's native-media comprehensible input), palette
+direction (Caribbean vibe, and the look should change by dialect being
+learned), and day-to-day structure (efficiency-driven, adaptive: more
+guided/strict early on since a brand-new learner doesn't know what they
+need, opening up into free choice once they've progressed — not a fixed
+split).
+
+**Decided:** a design-canvas artifact (not yet in this repo's code) proposing:
+- Palette-per-dialect theming — one shared neutral shell (warm cream paper,
+  warm near-black ink, white cards), with accent/flame/secondary colors that
+  swap per dialect (Puerto Rico: deep teal/gold/coral; Mexico: terracotta/
+  marigold/magenta; Spain: Sevilla red/ochre/olive) via a single set of CSS
+  custom properties — same mechanism as `upkeep`'s theme system, keyed by
+  dialect instead of light/dark.
+- Typography: Fraunces (headings, warm serif character) + Figtree (body/UI,
+  friendly rounded sans), both free on Google Fonts.
+- A "Guided → Open" structure: the home screen shows one forced next step
+  early on, and shifts to an open grid of practice modes (tutor chat,
+  flashcards, reading, shadowing) as the learner progresses — driven by
+  proficiency, not a fixed toggle the user has to flip themselves.
+- Explicitly ruled out: a straight visual clone of any single referenced
+  app; a live multi-person tutor marketplace (Lingoda/italki-style human
+  tutors) or language-exchange matching (HelloTalk-style) — both out of
+  scope for a solo-built class artifact.
+
+**Status:** Design direction artifact made, pending Adrian's reaction before
+any of it is written into actual CSS/components.
