@@ -13,7 +13,9 @@ function renderLoading(): void {
   app.innerHTML = '<p class="hint">Loading…</p>'
 }
 
-function renderBackendUnreachable(): void {
+function renderBackendUnreachable(error: unknown): void {
+  console.error('Backend call failed:', error)
+  const detail = error instanceof Error ? error.message : String(error)
   app.innerHTML = `
     <div class="onboarding">
       <h1>Can't reach the backend</h1>
@@ -21,6 +23,7 @@ function renderBackendUnreachable(): void {
         This needs the Firebase emulators running locally. In another
         terminal: <code>npm run emulators</code>, then reload this page.
       </p>
+      <p class="hint error">${detail.replace(/</g, '&lt;')}</p>
     </div>
   `
 }
@@ -72,8 +75,8 @@ watchAuthState((user) => {
         const newProfile = computeInitialProfile(user.uid, answers)
         createProfile(newProfile)
           .then(() => renderHome(newProfile))
-          .catch(() => renderBackendUnreachable())
+          .catch(renderBackendUnreachable)
       })
     })
-    .catch(() => renderBackendUnreachable())
+    .catch(renderBackendUnreachable)
 })

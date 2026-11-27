@@ -311,3 +311,44 @@ README as the normal way to run the app locally now.
 
 **Status:** 25 tests pass, clean typecheck, pushed. Auth is genuinely
 verified; the Firestore half needs Adrian's own one-time check.
+
+## 2026-11-27 — Firestore verified live; real bug found and fixed
+
+**Asked for:** Adrian ran the one-time check this log asked for himself —
+opened the two terminals, hit a port conflict from a leftover emulator
+process this session had started earlier (killed it with his own
+`Stop-Process`), then had this session drive the actual verification.
+
+**What this confirmed:** the Firestore emulator starts fine via the
+Terminal panel (which runs in Adrian's real shell, not this session's
+sandboxed Bash) — so the earlier "Java/loopback" failure really was
+specific to this session's own test environment, not his machine, exactly
+as flagged.
+
+**Real bug found by actually running it, not by reading the code:**
+finishing onboarding failed every time with "Can't reach the backend" —
+the generic error screen was masking the real cause. Added error logging
+(`console.error` plus showing the message on screen) and found it
+immediately: `FirebaseError: Function setDoc() called with invalid data.
+Unsupported field value: undefined (found in field motivationOther...)`.
+Firestore's `setDoc` rejects any field whose value is literally
+`undefined` — and `UserProfile.motivationOther`/`goalOther`/`struggleOther`
+are `undefined` by design whenever the learner doesn't pick "other" (the
+normal case). The 22-test suite never caught this because it only checks
+plain JS objects, never a real Firestore write.
+
+**Fixed:** `src/firebase.ts` now creates Firestore with
+`initializeFirestore(app, { ignoreUndefinedProperties: true })` instead of
+`getFirestore(app)` — one config change that covers every current and
+future optional field, rather than hand-stripping `undefined` keys in each
+data-access function.
+
+**Re-verified after the fix, for real:** signed up → finished onboarding
+(Puerto Rico, false-beginner skill pattern, family motivation) → profile
+saved successfully → home screen showed the correct saved profile → signed
+out → signed back in with the same credentials → the same profile loaded
+again, no onboarding repeat.
+
+**Status:** the full account flow is now genuinely proven to work, not
+just type-checked. This is exactly why the earlier log entry flagged the
+Firestore half as unverified instead of assuming it worked.

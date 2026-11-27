@@ -1,6 +1,6 @@
 import { type FirebaseApp, initializeApp } from 'firebase/app'
 import { type Auth, connectAuthEmulator, getAuth } from 'firebase/auth'
-import { connectFirestoreEmulator, type Firestore, getFirestore } from 'firebase/firestore'
+import { connectFirestoreEmulator, type Firestore, initializeFirestore } from 'firebase/firestore'
 
 // Fill these in from your own Firebase project (Project settings → General →
 // Your apps → SDK setup and configuration) once you deploy for real. Safe to
@@ -20,7 +20,12 @@ const firebaseConfig = {
 
 export const app: FirebaseApp = initializeApp(firebaseConfig)
 export const auth: Auth = getAuth(app)
-export const db: Firestore = getFirestore(app)
+// `ignoreUndefinedProperties`: UserProfile has several optional fields
+// (motivationOther, goalOther, struggleOther) that are `undefined` whenever
+// the learner didn't pick "other" — Firestore's setDoc() otherwise throws
+// on any field whose value is literally `undefined` (found live, in the
+// emulator: "Unsupported field value: undefined in field motivationOther").
+export const db: Firestore = initializeFirestore(app, { ignoreUndefinedProperties: true })
 
 // Every local dev run talks to the emulator suite, never a real project —
 // run `npm run emulators` alongside `npm run dev`. Swap this for a real

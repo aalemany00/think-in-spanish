@@ -153,18 +153,17 @@ leans on a dedicated third-party benchmark instead:
 ## Status
 
 See `LOG.md`. Sign-up/sign-in UI and the auth→onboarding→home routing are
-built (`src/ui/auth.ts`, `src/main.ts`). Verified for real against a live
-Firebase Auth emulator: sign-up actually creates a user (confirmed by
-querying the emulator directly), and the app correctly shows a "can't reach
-the backend" message instead of hanging when Firestore is unreachable. The
-Firestore half of the chain (saving/loading the onboarding profile) is
-type-checked and code-reviewed but **not yet verified live** — the
-Firestore emulator (Java-based) won't start inside this Claude Code
-sandbox specifically (a loopback-socket restriction; not expected on
-Adrian's own machine). **Adrian should run `npm run emulators` + `npm run
-dev` himself once and confirm sign-up → onboarding → profile → sign-out →
-sign-in → same profile actually works** before trusting that half of this
-is solid. Visual design is being handled separately via ChatGPT; the app
+built (`src/ui/auth.ts`, `src/main.ts`) and **fully verified live** against
+the real Firebase emulators (run on Adrian's own machine, via the Terminal
+panel, after the earlier in-sandbox Java/Firestore limitation turned out to
+be specific to this session's Bash sandbox, not his machine): sign up →
+onboarding → profile saved to Firestore → home screen → sign out → sign
+back in → the same saved profile loads, no onboarding repeat. That run also
+caught a real bug — `setDoc` rejected the profile whenever an optional
+field (`motivationOther`/`goalOther`/`struggleOther`) was `undefined`,
+which is the normal case whenever "other" isn't picked. Fixed by
+initializing Firestore with `ignoreUndefinedProperties: true`
+(`src/firebase.ts`). Visual design is being handled separately via ChatGPT; the app
 currently has plain neutral placeholder styling. No Groq key exists yet, so
 the tutor isn't wired up. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
