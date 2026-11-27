@@ -1,0 +1,121 @@
+# Think in Spanish
+
+TCSS 490 extra artifact ("Build another artifact," same bar as an assigned
+one — portfolio card + reflection, submitted to a Canvas "Extra Artifact"
+slot by Sun Dec 13). A Spanish-learning site for Adrian, built to be usable
+by other people too (same multi-user shape as `upkeep`): reading, writing,
+and speaking practice, a dialect picker (Mexican / Spain / Puerto Rican to
+start), and a toggleable AI tutor. Adrian's own goal: he took HS-through-
+college Spanish and can read/write some and knows vocab, but "can never
+seem to get a conversation going" and wants to **think in Spanish instead of
+translating**, plus learn the Puerto Rican Spanish his family speaks well
+enough to talk with them. A second, personal-only career/job-search
+artifact is planned for later — not this one.
+
+## Design principles (from research done before writing any code)
+
+- **Output-first, not input-only.** Heritage/returning learners' comprehension
+  usually outruns production, and the gap doesn't close on its own —
+  practitioner sources agree comprehension doesn't automatically transfer to
+  speaking; it needs explicit, speaking-focused tasks. A 2025 Frontiers in
+  Psychology critique also argues pure comprehensible-input ("i+1") is
+  "conceptually flawed, empirically outdated, and practically insufficient."
+  So every lesson here ends in a forced production step (say it out loud,
+  write it, answer in Spanish) — comprehension exercises are a warm-up, never
+  the whole lesson.
+- **Spaced repetition built from Adrian's own mistakes, not generic decks.**
+  The spacing effect (Ebbinghaus, 1885) is the most replicated finding of the
+  three techniques researched. The practical refinement that matters: cards
+  built from a learner's own recent errors/attempts beat random word lists —
+  "the 20 phrases you got wrong this week" beats "200 unrelated words." So
+  the SRS deck is populated automatically from tutor-chat corrections and
+  writing-feedback flags, not a static pre-made vocab list.
+- **Shadowing for pronunciation/accent**, especially for the Puerto Rican
+  features Adrian actually wants (see Dialects below): listen to a short
+  clip, repeat it, compare. The `echo-loop` open-source project's sequence
+  (blind listen → intensive listen → shadow → retell → spaced review) is the
+  reference shape for a lesson flow, adapted rather than copied.
+- **Dialect-aware content, not one neutral Spanish.** Mexican Spanish gets
+  the deepest default content library (most freely available learner
+  resources/media), but Puerto Rican is a first-class, fully-built option
+  from the start since it's Adrian's actual motivation — not a reskin bolted
+  on later. Known PR features to design around (sourced from general/learner
+  references, flagged for a closer academic check — e.g. John Lipski's work
+  — before being stated to users as fact): intervocalic /d/ dropping
+  (hablado → hablao), weakened/aspirated or dropped final /s/, syllable-final
+  r pronounced as l, softer j/g, and vocabulary mixing Taíno + English loans
+  (zafacón, guagua, jugo de china, jevo/jeva).
+
+## AI tutor: provider choice
+
+Needed something free (course-provided Claude access covers Claude Code
+only, not the API — see root `COURSE_GUIDE.md`) but good enough not to
+undercut the tutoring. Two real options, tested as far as a login wall
+allowed (both Groq's and Google's hosted chat demos require signing in to
+actually send a message, and creating third-party accounts is Adrian's own
+action, not something done for him — see "Setup" below) — so the comparison
+leans on a dedicated third-party benchmark instead:
+[Artificial Analysis' Spanish-language model benchmark](https://artificialanalysis.ai/models/multilingual/spanish).
+
+- **Groq (`openai/gpt-oss-120b`) — chosen default.** Scores 87/100 on that
+  Spanish-language index (top models: Gemini 3.1 Pro / Claude Opus 4.6 at
+  94), beating several paid frontier models (Llama 4 Maverick 85), and is
+  the fastest model on the whole board (205 output tok/s — matters for a
+  chat that should feel like a real conversation, not a wait). Groq's free
+  tier has published, concrete limits (~30 req/min, 1,000 req/day) and Groq
+  says it keeps no inference data by default — the better privacy fit for
+  "accounts + maximum security so people feel safe being honest."
+- **Gemini (Flash) — optional, opt-in only.** Tested best-in-class on
+  Spanish in the same benchmark (Gemini 3 Flash scored 94), but Google's
+  free tier terms allow using free-tier prompts to improve their products —
+  a real conflict with the honesty/privacy goal. Build the tutor
+  provider-agnostic so this can be added later as an explicit, clearly
+  labeled opt-in ("higher-quality cloud model — Google may use these
+  messages"), off by default.
+
+## Stack
+
+- Vite + TypeScript, no UI framework (same "plain code, static-buildable"
+  spirit as `upkeep`/`artifact-2`, with types added this time specifically
+  to cut bugs given how much more state this app carries — onboarding,
+  dialect switching, SRS scheduling, chat). Builds to static files,
+  deployable on GitHub Pages like the other artifacts.
+- Firebase Auth + Firestore for accounts and sync (same proven pattern as
+  `upkeep`/`artifact-2`/`artifact-3`), with Firestore security rules locking
+  every user to only their own documents — the actual mechanism behind
+  "maximum security," not just a claim.
+- A small Firebase Cloud Function as a thin proxy to the Groq API, so the
+  API key never ships to the browser. This is the "small backend" Adrian
+  said he doesn't mind having.
+- No paid AI API. Account/API-key creation for any third-party service
+  (Firebase project, Groq API key, Google AI Studio key if Gemini mode gets
+  added) is Adrian's own action, not something done for him.
+
+## Where the AI is (what it owns vs. what plain code checks)
+
+- **What the model owns:** the tutor's actual conversation turns (replies,
+  corrections, explaining *why* something was wrong) and generating the
+  SRS card text/examples from a flagged mistake.
+- **What plain code checks:** the spaced-repetition scheduling algorithm
+  itself (when a card comes due) is deterministic, not left to the model —
+  same boundary `upkeep` draws between its progression engine and its coach
+  note. Account security (Firestore rules), dialect content selection, and
+  onboarding logic are plain code too. The model never decides who can see
+  whose data.
+
+## Working with Adrian
+
+- Interrogate before building (per the course's own AI-use guidance) —
+  ask one focused round of questions before writing code for a new feature
+  area, rather than guessing.
+- Batch changes rather than many tiny round trips.
+- Keep `LOG.md` current — what was asked, decided, and abandoned — as we go
+  (course requirement for every artifact). Never ghost-write Adrian's
+  reflections or "where the AI misread me" notes for the portfolio card —
+  those are his words; help with wording he's stuck on, don't invent them.
+- No paid services, no API keys committed to the repo.
+
+## Status
+
+See `LOG.md`. Scaffold only so far (Vite + TS, no features yet) — next up
+is the onboarding/placement + dialect-picker flow.
