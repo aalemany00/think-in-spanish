@@ -71,7 +71,11 @@ export interface UserProfile {
   updatedAt: string // ISO datetime
 }
 
-export type CardSource = 'tutor_chat' | 'writing_feedback' | 'shadowing'
+// 'manual' exists because the AI tutor isn't built yet (needs a Groq key
+// Adrian hasn't created) — it's an honest bootstrap source, not the
+// intended long-term way cards get made (see CLAUDE.md "Spaced repetition
+// built from mistakes, not generic decks").
+export type CardSource = 'tutor_chat' | 'writing_feedback' | 'shadowing' | 'manual'
 
 export interface SrsCard {
   id: string

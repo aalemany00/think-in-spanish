@@ -352,3 +352,34 @@ again, no onboarding repeat.
 **Status:** the full account flow is now genuinely proven to work, not
 just type-checked. This is exactly why the earlier log entry flagged the
 Firestore half as unverified instead of assuming it worked.
+
+## 2026-11-27 — Flashcards (manual add + SM-2 review), verified live
+
+**Asked for:** move on to the next feature.
+
+**Decided:** flashcards next, not the tutor chat or lesson content — the
+SRS scheduling logic and Firestore data-access for cards already existed
+and were already tested, this needed no new external account/API key (the
+tutor needs a Groq key Adrian hasn't created yet), and lesson/culture
+content needs real research the same way the dialect/history content did,
+which is a separate piece of work. Added `CardSource: 'manual'` to be
+honest that cards are hand-entered for now, not generated from mistakes —
+the real "built from your own mistakes" version waits on the tutor.
+
+**Built:** `src/ui/flashcards.ts` — add a card (front/back), review due
+cards one at a time (reveal, then grade: Again/Hard/Good/Easy, mapped to
+SM-2 grades 1/3/4/5), wired into a real home-screen entry point (replacing
+the placeholder "lessons/flashcards/tutor aren't built yet" text with an
+actual Flashcards button).
+
+**Verified live** against the real Firebase emulators (same account from
+the previous entry): added a card, confirmed it appeared as due
+immediately, revealed and graded it "Good" — it rescheduled and correctly
+dropped out of the due queue. Repeated with a second card graded "Again" to
+specifically exercise the failed-recall reset path (repetitions back to 0,
+interval reset to 1 day) — also correct. Checked Firestore's Write/channel
+network traffic directly (all 200 OK) rather than trusting the UI alone.
+
+**Status:** 25 tests pass, clean typecheck, pushed. Flashcards are real and
+working; still missing lesson content, the tutor, and the real visual
+theme.

@@ -5,6 +5,7 @@ import { computeRoute } from './logic/route.ts'
 import { createProfile, getProfile } from './data/profile.ts'
 import type { UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
+import { mountFlashcards } from './ui/flashcards.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
@@ -38,14 +39,18 @@ function renderHome(profile: UserProfile): void {
         <dt>Stage</dt><dd>${profile.stage}</dd>
       </dl>
       <p class="hint">
-        Lessons, flashcards, and the tutor aren't built yet — this screen
-        just confirms your account and saved profile are real.
+        Lessons and the tutor aren't built yet — flashcards are the first
+        real feature on top of your saved profile.
       </p>
       <div class="nav">
+        <button type="button" data-role="flashcards">Flashcards</button>
         <button type="button" data-role="sign-out">Sign out</button>
       </div>
     </div>
   `
+  app.querySelector('[data-role="flashcards"]')?.addEventListener('click', () => {
+    mountFlashcards(app, profile, () => renderHome(profile))
+  })
   app.querySelector('[data-role="sign-out"]')?.addEventListener('click', () => {
     void signOut()
   })

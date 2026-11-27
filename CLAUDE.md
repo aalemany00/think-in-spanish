@@ -163,7 +163,13 @@ caught a real bug — `setDoc` rejected the profile whenever an optional
 field (`motivationOther`/`goalOther`/`struggleOther`) was `undefined`,
 which is the normal case whenever "other" isn't picked. Fixed by
 initializing Firestore with `ignoreUndefinedProperties: true`
-(`src/firebase.ts`). Visual design is being handled separately via ChatGPT; the app
-currently has plain neutral placeholder styling. No Groq key exists yet, so
-the tutor isn't wired up. Public repo:
+(`src/firebase.ts`). Flashcards (`src/ui/flashcards.ts`) are built and
+**verified live**: add a card, it shows due immediately, grading it
+("Again"/"Hard"/"Good"/"Easy") reschedules it via the SM-2 logic and it
+correctly drops out of the due queue — tested both the pass and fail
+grading paths against the real Firestore emulator. Cards are added
+manually for now (`CardSource: 'manual'`) since the AI tutor — the intended
+long-term source of cards, from flagged mistakes — isn't built yet (no Groq
+key exists). Visual design is being handled separately via ChatGPT; the app
+currently has plain neutral placeholder styling. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
