@@ -46,6 +46,18 @@ artifact is planned for later — not this one.
   r pronounced as l, softer j/g, and vocabulary mixing Taíno + English loans
   (zafacón, guagua, jugo de china, jevo/jeva).
 
+## Culture, not just language
+
+Adrian wants this to double as a Spanish-appreciation site, not only a drill
+tool: common phrases with their meaning, and real history behind why each
+dialect sounds the way it does (e.g. Puerto Rican Spanish's Andalusian/
+Canary Islander roots, African influence, and the 1902–1948 English-medium
+school policy that left English loanwords sitting next to Taíno-derived
+vocabulary). A "Culture" section sits alongside the lesson/tutor/SRS
+content, and its content gets the same research-before-publishing treatment
+as the dialect pronunciation notes above — no invented history, missing
+facts become placeholders, not guesses.
+
 ## AI tutor: provider choice
 
 Needed something free (course-provided Claude access covers Claude Code

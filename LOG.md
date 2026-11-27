@@ -116,3 +116,22 @@ split).
 
 **Status:** Design direction artifact made, pending Adrian's reaction before
 any of it is written into actual CSS/components.
+
+## 2026-11-27 — Added a culture/appreciation pillar
+
+**Asked for (mid-review of the visual direction):** the site shouldn't just
+drill language — it should also teach culture: common phrases, some
+history, "a Spanish appreciation site" alongside the learning tool.
+
+**Decided:** added a third artboard to the design-direction artifact — a
+long-form "Culture" article page (Puerto Rico example: a short history
+timeline from Taíno/Andalusian/Canary Islander roots through the 1898 US
+takeover and 1902–1948 English-medium schooling, plus a "phrases you'll
+actually hear" card) — to check the same palette/type system reads well for
+editorial/reading content, not just app-dashboard screens. Flagged in
+`CLAUDE.md` that real Culture content needs the same research-before-
+publishing bar as the dialect pronunciation notes, not invented history.
+
+**Status:** Still waiting on concrete feedback on the original mockup's
+colors/typography/layout — this was a scope addition, not yet an answer to
+that question.
