@@ -261,3 +261,53 @@ confirm the fix. 22 tests pass; clean typecheck.
 not wired to Firebase — no sign-up screen exists yet, so `main.ts` just
 computes and displays the profile instead of saving it. Styling is the
 plain neutral placeholder described above, not a real theme.
+
+## 2026-11-27 — Sign-up/auth screen, wired to real accounts
+
+**Asked for:** build the sign-up/auth screen next to wire onboarding into
+real accounts.
+
+**Built:** `src/ui/auth.ts` (sign-in/sign-up form, toggles between modes,
+friendly error messages for common Firebase Auth error codes) and the
+orchestration in `main.ts`: no user → auth screen; signed in with no saved
+profile → onboarding → `createProfile` → home; signed in with a profile →
+home directly. `src/logic/route.ts` is the actual routing decision as a
+pure, tested function, independent of Firebase.
+
+**Decided on a verification approach:** rather than just asserting this
+works, set up the Firebase Emulator Suite (Auth + Firestore) so the whole
+chain could be tested for real without needing a real Firebase project —
+`src/firebase.ts` now points at the emulators in dev mode automatically,
+using a "demo-" project id (no login, no billing, no account creation
+needed for local dev). Added `npm run emulators` and documented this in
+README as the normal way to run the app locally now.
+
+**What actually got verified, and what didn't:**
+- Tried starting the full emulator suite in this session — the Firestore
+  emulator (a Java process) fails here specifically: `java.net.SocketException:
+  Invalid argument: connect` / "Unable to establish loopback connection,"
+  a sandbox networking restriction on this Claude Code session, not a
+  general Windows/Firebase problem. The Auth emulator (pure Node, no Java)
+  started fine.
+- Ran the real sign-up flow in the browser against the live Auth emulator.
+  The emulator's own web UI misleadingly showed "No users for this project
+  yet" even after refreshing — but querying the emulator directly
+  (`accounts:query` with the emulator's admin bearer token) confirmed the
+  user genuinely was created (`recordsCount: 1`, matching email/uid). The
+  emulator UI's display was the thing that was wrong, not the app's sign-up
+  path, and it shouldn't be trusted as the source of truth on this point.
+- Since Firestore wasn't running, `getProfile` correctly rejected and the
+  app showed "Can't reach the backend" instead of hanging — the error-
+  handling path is confirmed working, not just written.
+- **Not verified live in this session:** `createProfile`/`getProfile`
+  actually writing to and reading from Firestore, and the full sign-out →
+  sign-in → same-profile-loads round trip. These are type-checked and
+  code-reviewed, not proven to work. Flagged in `CLAUDE.md` as something
+  Adrian should confirm himself (`npm run emulators` + `npm run dev`,
+  should take two minutes) before trusting this part is solid — this
+  sandbox's Firestore-emulator limitation isn't expected to exist on his
+  own machine, but that's an expectation, not something this session
+  proved.
+
+**Status:** 25 tests pass, clean typecheck, pushed. Auth is genuinely
+verified; the Firestore half needs Adrian's own one-time check.

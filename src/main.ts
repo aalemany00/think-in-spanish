@@ -1,19 +1,79 @@
 import './style.css'
-import { mountOnboarding } from './ui/onboarding.ts'
+import { signOut, watchAuthState } from './auth.ts'
 import { computeInitialProfile } from './logic/onboarding.ts'
+import { computeRoute } from './logic/route.ts'
+import { createProfile, getProfile } from './data/profile.ts'
+import type { UserProfile } from './types.ts'
+import { mountAuth } from './ui/auth.ts'
+import { mountOnboarding } from './ui/onboarding.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
-// Not wired to Firebase yet (no project/account exists — see README "Setup").
-// This renders the computed starting profile so the wizard is reviewable
-// end to end today; signing up + saving it to Firestore is the next step.
-mountOnboarding(app, (answers) => {
-  const profile = computeInitialProfile('demo-user', answers)
+function renderLoading(): void {
+  app.innerHTML = '<p class="hint">Loading…</p>'
+}
+
+function renderBackendUnreachable(): void {
   app.innerHTML = `
     <div class="onboarding">
-      <h1>Onboarding complete</h1>
-      <p>Not saved anywhere yet (no Firebase project/account exists). Here's the computed profile:</p>
-      <pre>${JSON.stringify(profile, null, 2)}</pre>
+      <h1>Can't reach the backend</h1>
+      <p class="hint">
+        This needs the Firebase emulators running locally. In another
+        terminal: <code>npm run emulators</code>, then reload this page.
+      </p>
     </div>
   `
+}
+
+function renderHome(profile: UserProfile): void {
+  app.innerHTML = `
+    <div class="onboarding">
+      <h1>Welcome back</h1>
+      <dl class="review">
+        <dt>Dialect</dt><dd>${profile.dialect}</dd>
+        <dt>Level</dt><dd>${profile.level.replace('_', ' ')}</dd>
+        <dt>Stage</dt><dd>${profile.stage}</dd>
+      </dl>
+      <p class="hint">
+        Lessons, flashcards, and the tutor aren't built yet — this screen
+        just confirms your account and saved profile are real.
+      </p>
+      <div class="nav">
+        <button type="button" data-role="sign-out">Sign out</button>
+      </div>
+    </div>
+  `
+  app.querySelector('[data-role="sign-out"]')?.addEventListener('click', () => {
+    void signOut()
+  })
+}
+
+renderLoading()
+
+watchAuthState((user) => {
+  if (!user) {
+    mountAuth(app)
+    return
+  }
+
+  renderLoading()
+
+  getProfile(user.uid)
+    .then((profile) => {
+      const route = computeRoute(user, profile)
+      if (route === 'home' && profile) {
+        renderHome(profile)
+        return
+      }
+      // route === 'onboarding' (or a profile that failed to load as
+      // expected shouldn't happen given computeRoute, but mounting
+      // onboarding is the safe fallback either way).
+      mountOnboarding(app, (answers) => {
+        const newProfile = computeInitialProfile(user.uid, answers)
+        createProfile(newProfile)
+          .then(() => renderHome(newProfile))
+          .catch(() => renderBackendUnreachable())
+      })
+    })
+    .catch(() => renderBackendUnreachable())
 })

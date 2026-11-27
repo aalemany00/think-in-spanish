@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Firebase emulator data/exports
+firebase-export-*/
+.firebase/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

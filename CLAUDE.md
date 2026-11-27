@@ -152,16 +152,19 @@ leans on a dedicated third-party benchmark instead:
 
 ## Status
 
-See `LOG.md`. Backend logic layer built and tested (onboarding seeding, SM-2
-SRS scheduling, guided↔open stage progression, Firestore data-access
-modules, the `tutorTurn` Cloud Function). The onboarding/dialect-picker UI
-(`src/ui/onboarding.ts`) is built and demoable end to end (`npm run dev`) —
-a 7-step wizard covering dialect, motivation, a per-skill (not one vague
-"level") self-assessment, goals, struggles, and time commitment, ending on
-a review screen. Not wired to Firebase yet: no sign-up screen exists, and
-no Firebase project/Groq key exist yet (that's Adrian's action; see README
-"Setup"). Next up: sign-up/auth UI, then wiring onboarding's result into
-`createProfile`. Visual design is being handled separately via ChatGPT, not
-here (see `LOG.md`); the app currently has plain neutral placeholder
-styling, not a real theme. Public repo:
+See `LOG.md`. Sign-up/sign-in UI and the auth→onboarding→home routing are
+built (`src/ui/auth.ts`, `src/main.ts`). Verified for real against a live
+Firebase Auth emulator: sign-up actually creates a user (confirmed by
+querying the emulator directly), and the app correctly shows a "can't reach
+the backend" message instead of hanging when Firestore is unreachable. The
+Firestore half of the chain (saving/loading the onboarding profile) is
+type-checked and code-reviewed but **not yet verified live** — the
+Firestore emulator (Java-based) won't start inside this Claude Code
+sandbox specifically (a loopback-socket restriction; not expected on
+Adrian's own machine). **Adrian should run `npm run emulators` + `npm run
+dev` himself once and confirm sign-up → onboarding → profile → sign-out →
+sign-in → same profile actually works** before trusting that half of this
+is solid. Visual design is being handled separately via ChatGPT; the app
+currently has plain neutral placeholder styling. No Groq key exists yet, so
+the tutor isn't wired up. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

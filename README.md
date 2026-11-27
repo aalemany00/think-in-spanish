@@ -5,12 +5,19 @@ picker covering every Spanish-speaking country, spaced repetition built from
 your own mistakes, and a toggleable AI tutor. See `CLAUDE.md` for the design
 reasoning and architecture.
 
-## Run locally
+## Run locally against the Firebase emulators (no real account needed)
 
 ```bash
 npm install
+npm run emulators   # separate terminal — Auth + Firestore, local only
 npm run dev
 ```
+
+`src/firebase.ts` points at the emulators automatically in dev mode (the
+`projectId` is a "demo-" id, which the emulators run with no real Firebase
+project, no login, and no billing). Sign up with any email/password and
+you're in — the onboarding wizard writes a real profile to the *local*
+Firestore emulator.
 
 ## Test the backend logic
 
@@ -19,18 +26,19 @@ npm test
 ```
 
 Runs the deterministic, model-free logic: SRS scheduling (SM-2), onboarding
-seeding, and the guided→open stage progression.
+seeding, the guided→open stage progression, and routing.
 
-## Setup (one-time, do this yourself)
+## Setup for a real deployment (one-time, do this yourself)
 
-The UI still doesn't call any of this yet (no sign-in screen, no tutor chat
-UI) — this is what the backend pieces already in the repo need once it does:
+The app runs fully against the emulators above with zero setup. To actually
+deploy it for real people to use:
 
 1. Create a free [Firebase](https://firebase.google.com/) project.
 2. Enable **Authentication** (Email/Password) and **Firestore Database**
    (production mode).
-3. Copy your Firebase web app config into `src/firebase.ts` (see the
-   placeholder in that file).
+3. Replace the placeholder values in `src/firebase.ts` with your real
+   project's config, and remove the `if (import.meta.env.DEV)` emulator
+   block (or leave it — it only runs in dev builds).
 4. Deploy `firestore.rules` (Firebase console → Firestore → Rules, or
    `firebase deploy --only firestore:rules` with the Firebase CLI).
 5. Put your project's id in `.firebaserc`.

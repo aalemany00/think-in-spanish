@@ -162,11 +162,16 @@ body {
   cursor: pointer;
 }
 
-.nav button[data-role='next'] {
+.nav button[data-role='next'],
+.nav button[data-role='submit'] {
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
   margin-left: auto;
+}
+
+.hint.error {
+  color: #b3261e;
 }
 
 .nav button:disabled {
