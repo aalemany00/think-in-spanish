@@ -152,3 +152,59 @@ look for now (no real theme yet) so backend/feature work isn't blocked.
 Theme values will live in one isolated place (CSS custom properties) so
 swapping in whatever ChatGPT produces later is a contained change, not a
 rewrite of components.
+
+## 2026-11-27 — Backend logic layer
+
+**Asked for:** start on the backend.
+
+**Built:**
+- Data model (`src/types.ts`): `UserProfile`, `SrsCard`, `TutorMessage`,
+  `OnboardingAnswers`.
+- Plain-code logic, each with a vitest suite (the "what plain code checks"
+  half of the AI boundary in `CLAUDE.md`):
+  - `src/logic/srs.ts` — SM-2 spaced-repetition scheduling (the same
+    algorithm Anki itself started from) and card creation from a mistake.
+  - `src/logic/onboarding.ts` — seeds a new profile's proficiency score and
+    starting stage from the onboarding answers (a self-reported "false
+    beginner," Adrian's own case, seeds above zero; "advanced" drops
+    straight into open mode).
+  - `src/logic/stage.ts` — the guided↔open threshold and how lessons/review
+    results move a learner's score.
+  - All 17 tests pass; `tsc --noEmit` clean.
+- Firebase: `src/firebase.ts` (client init, placeholder config), strict
+  per-user `firestore.rules`, `src/auth.ts`, and Firestore data-access
+  modules (`src/data/profile.ts`, `srsCards.ts`, `tutorMessages.ts`).
+- `functions/` — a Cloud Function (`tutorTurn`) that proxies the Groq API so
+  the key never reaches the browser; the Groq key is read via
+  `defineSecret`, never committed. Compiles clean (`tsc --noEmit` inside
+  `functions/`).
+
+**Status:** no UI wired to any of this yet, and no Firebase project/Groq key
+exist yet (Adrian's own setup step — see README). Logic layer is real and
+tested; the rest is plumbing waiting on an account to point at.
+
+## 2026-11-27 — Dialect coverage expanded to every Spanish-speaking country
+
+**Asked for (mid-build):** don't limit the dialect picker to Mexican/Spain/
+Puerto Rican — cover every kind of Spanish-speaking country.
+
+**Decided:** `src/logic/dialects.ts` is now the single source of truth for
+all 21 (the 20 countries where Spanish is official, plus Puerto Rico).
+Rather than silently building 21 shallow placeholders or pretending to build
+21 full curricula, content is explicitly tiered (`CONTENT_TIER`, also
+documented in `CLAUDE.md`): Puerto Rico/Mexico/Spain stay "deep" (full
+lesson/culture content, as already planned), the other 18 are "light"
+(shared core curriculum + a real researched pronunciation/vocabulary note
+set + their own accent color, not a placeholder) — promotable to "deep"
+later without a re-architecture. The tutor Cloud Function's system prompt
+now names all 21 dialects by adjective.
+
+**Abandoned / not chosen:** building full bespoke content for all 21 at
+once — not realistic for a solo class project, and would have meant
+guessing at history/culture content for countries not yet researched,
+which conflicts with the "no invented history" rule already set for Culture
+content.
+
+**Open item:** the design brief already sent to ChatGPT assumed 3 dialects'
+worth of palettes — needs an update now that it's 21; Adrian hasn't sent
+the original one yet as far as this log knows.

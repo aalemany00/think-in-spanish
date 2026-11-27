@@ -4,8 +4,8 @@ TCSS 490 extra artifact ("Build another artifact," same bar as an assigned
 one — portfolio card + reflection, submitted to a Canvas "Extra Artifact"
 slot by Sun Dec 13). A Spanish-learning site for Adrian, built to be usable
 by other people too (same multi-user shape as `upkeep`): reading, writing,
-and speaking practice, a dialect picker (Mexican / Spain / Puerto Rican to
-start), and a toggleable AI tutor. Adrian's own goal: he took HS-through-
+and speaking practice, a dialect picker covering every Spanish-speaking
+country, and a toggleable AI tutor. Adrian's own goal: he took HS-through-
 college Spanish and can read/write some and knows vocab, but "can never
 seem to get a conversation going" and wants to **think in Spanish instead of
 translating**, plus learn the Puerto Rican Spanish his family speaks well
@@ -45,6 +45,29 @@ artifact is planned for later — not this one.
   (hablado → hablao), weakened/aspirated or dropped final /s/, syllable-final
   r pronounced as l, softer j/g, and vocabulary mixing Taíno + English loans
   (zafacón, guagua, jugo de china, jevo/jeva).
+
+## Dialect coverage
+
+Adrian wants every Spanish-speaking country represented, not just the
+original three — `src/logic/dialects.ts` is the single source of truth: all
+21 (the 20 countries where Spanish is official, plus Puerto Rico as its own
+well-documented dialect region). Content is **not** built equally deep for
+all 21 (`CONTENT_TIER` in that file) — building 21 full bespoke curricula
+solo in a class project isn't realistic, and pretending otherwise would be
+the opposite of "research-backed":
+
+- **Deep** (full lesson/culture content): Puerto Rico (Adrian's actual
+  goal), Mexico (broadest free learner-resource availability), Spain (the
+  classic reference dialect most courses teach).
+- **Light** (shared core curriculum + a real, researched pronunciation/
+  vocabulary note set + its own accent color — not a placeholder, but not a
+  from-scratch curriculum either): the other 18. Promoting one to "deep"
+  later is a content addition, not a re-architecture — the dialect picker,
+  theming, and data model already treat all 21 identically.
+- The Cloud Function's tutor prompt (`functions/src/dialects.ts`) names the
+  learner's actual dialect by adjective (e.g. "Chilean Spanish") for all 21,
+  even "light" ones, so the tutor still responds in roughly the right
+  register — it just isn't backed by a dedicated lesson library yet.
 
 ## Culture, not just language
 
@@ -129,5 +152,10 @@ leans on a dedicated third-party benchmark instead:
 
 ## Status
 
-See `LOG.md`. Scaffold only so far (Vite + TS, no features yet) — next up
-is the onboarding/placement + dialect-picker flow.
+See `LOG.md`. Backend logic layer built and tested (onboarding seeding, SM-2
+SRS scheduling, guided↔open stage progression, Firestore data-access
+modules, the `tutorTurn` Cloud Function) — no UI built on top of it yet, and
+no Firebase project/Groq key created yet (that's Adrian's action; see
+README "Setup"). Next up: the onboarding/placement + dialect-picker UI.
+Visual design is being handled separately via ChatGPT, not here (see
+`LOG.md`); the app currently has no real theme, just plain unstyled markup.
