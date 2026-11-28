@@ -522,3 +522,49 @@ needs a real migration after real users exist.
 **Status:** 33 tests pass, clean typecheck, pushed. The home screen's
 guided-vs-open behavior — the core adaptive idea from the very first
 design conversation on this project — is now real, not a mockup.
+
+## 2026-11-27 — Curriculum fleshed out to 14 lessons
+
+**Asked for:** fully flesh out the lessons — not just the original 3.
+
+**Decided:** 12 shared grammar lessons, not arbitrary filler — a real
+progression a false-beginner/returning heritage learner actually needs:
+question words, the common irregulars (ir/querer/poder), gustar (the
+"backwards" verb that trips up a lot of learners), family vocabulary +
+possessives (directly serves Adrian's own stated goal), ser/estar for
+description, preterite, imperfect (the preterite-vs-imperfect split is
+specifically called out as a common heritage-learner gap, not just
+"another tense"), the ir-a future, reflexive daily-routine verbs, and a
+capstone ordering-food/small-talk scenario that reuses vocabulary from
+earlier lessons rather than introducing an isolated scene. None of this
+needed new research — it's uncontroversial core Spanish grammar, unlike
+the dialect-specific claims elsewhere in this project that did need
+sourcing caveats. Added a second Puerto Rico dialect-flavor lesson
+(pronunciation-pattern recognition) reusing the same researched claims
+from the Culture-content work (dropped intervocalic /d/, weakened final
+/s/, r→l), with the same "needs closer academic verification" flag carried
+over rather than re-asserted as settled fact.
+
+**Built:** extended `src/content/lessons.ts` to 14 lessons total, added a
+content-integrity test (`LESSONS content integrity` in
+`curriculum.test.ts`) checking every lesson has a non-empty title,
+objective, input, and production prompt, and unique ids — catches an
+empty-field or duplicate-id content mistake automatically rather than only
+by manual read-through.
+
+**Verified live, the whole sequence, not a sample:** walked an existing
+test account through all 14 lessons in order against the real Firebase
+emulators — read every lesson's actual rendered content (not just that a
+lesson loaded), typed a real production response matching the day's
+grammar point for each one, confirmed each "Complete lesson" click
+advanced to the correct next lesson, and confirmed the final lesson left
+the account on a clean "no lessons due" screen with no error. Also
+confirmed the reordering of the lesson array (new lessons inserted before
+the original Puerto Rico ones) didn't break an in-progress account's
+resume point — it correctly picked up at the next actual incomplete lesson
+rather than repeating or skipping one.
+
+**Status:** 35 tests pass, clean typecheck, pushed. The curriculum is now
+substantial enough to carry a learner from "false beginner" most of the
+way toward the "hold a conversation" goal stated at onboarding, not just a
+proof-of-concept skeleton.

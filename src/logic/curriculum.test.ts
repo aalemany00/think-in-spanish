@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { completeLesson, nextLesson } from './curriculum.ts'
-import { lessonsForDialect } from '../content/lessons.ts'
+import { LESSONS, lessonsForDialect } from '../content/lessons.ts'
 import type { UserProfile } from '../types.ts'
+
+describe('LESSONS content integrity', () => {
+  it('has unique ids', () => {
+    const ids = LESSONS.map((l) => l.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('has non-empty title, objective, input, and productionPrompt for every lesson', () => {
+    for (const lesson of LESSONS) {
+      expect(lesson.title.trim().length).toBeGreaterThan(0)
+      expect(lesson.objective.trim().length).toBeGreaterThan(0)
+      expect(lesson.input.length).toBeGreaterThan(0)
+      for (const paragraph of lesson.input) {
+        expect(paragraph.trim().length).toBeGreaterThan(0)
+      }
+      expect(lesson.productionPrompt.trim().length).toBeGreaterThan(0)
+    }
+  })
+})
 
 const baseProfile: UserProfile = {
   uid: 'u1',
@@ -41,18 +60,33 @@ describe('nextLesson', () => {
 })
 
 describe('lessonsForDialect', () => {
-  it('gives Puerto Rico the shared lessons plus its own dialect-flavor lesson', () => {
+  const SHARED_LESSON_IDS = [
+    'ser-vs-tener',
+    'present-tense-three-families',
+    'asking-questions',
+    'common-irregular-verbs',
+    'gustar-and-friends',
+    'talking-about-family',
+    'describing-people-ser-estar',
+    'preterite-basics',
+    'imperfect-basics',
+    'making-plans-ir-a-infinitive',
+    'reflexive-daily-routine',
+    'ordering-food-small-talk',
+  ]
+
+  it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons', () => {
     const prLessons = lessonsForDialect('pr')
     expect(prLessons.map((l) => l.id)).toEqual([
-      'ser-vs-tener',
-      'present-tense-three-families',
+      ...SHARED_LESSON_IDS,
       'pr-greetings-and-everyday-words',
+      'pr-pronunciation-patterns',
     ])
   })
 
   it("gives a 'light' tier dialect only the shared lessons, no fabricated dialect content", () => {
     const arLessons = lessonsForDialect('ar')
-    expect(arLessons.map((l) => l.id)).toEqual(['ser-vs-tener', 'present-tense-three-families'])
+    expect(arLessons.map((l) => l.id)).toEqual(SHARED_LESSON_IDS)
   })
 })
 

@@ -201,22 +201,32 @@ correctly in Flashcards.
 
 **Lesson content is real and wired into the adaptive home screen**
 (`src/content/lessons.ts`, `src/logic/curriculum.ts`, `src/ui/lesson.ts`):
-3 lessons so far — two shared grammar lessons (ser vs. tener, the three
-present-tense verb families, deliberately skipping vosotros since Adrian's
-own dialect doesn't use it) and one Puerto Rico dialect-flavor lesson
-(greetings/vocab, sourced the same way the Culture content is, with the
-same "needs a closer check" flag). Every lesson ends in a forced-production
-textarea — the "Complete lesson" button is disabled until you've actually
-written something, not just read. Completing a lesson calls the same
-`applyProgressEvent`/`computeStage` logic every other progress event uses,
-so it can flip guided → open — **verified live**: starting as "intermediate"
-(seed score 35), completing the first lesson left the learner at 39 and
-still guided; completing the second pushed it to 43 and the home screen
-re-rendered itself into the open dashboard layout on the spot, with no
-reload needed, and the change survived a reload afterward. The home screen
-itself now actually implements the "strict early, free later" principle
-from the original design-direction artifact — guided mode shows one lesson
-card as the only real call to action, open mode shows Lessons/Tutor
+**14 lessons** — 12 shared grammar lessons taking a false-beginner/returning
+heritage learner from "ser vs. tener" through question words, the common
+irregulars (ir/querer/poder), gustar, family vocab + possessives, ser/estar
+for description, both past tenses (preterite vs. imperfect — the classic
+heritage-learner gap), the ir-a future, reflexive daily-routine verbs, and
+a capstone ordering-food/small-talk scenario, plus 2 Puerto Rico
+dialect-flavor lessons (greetings/vocab, and recognizing PR pronunciation
+patterns like dropped intervocalic /d/, weakened final /s/, and r→l — same
+"needs a closer academic check" sourcing caveat as the Culture content).
+The present-tense lesson deliberately skips vosotros since Adrian's own
+dialect doesn't use it — a dialect-aware choice, not an oversight. Every
+lesson ends in a forced-production textarea — the "Complete lesson" button
+is disabled until you've actually written something, not just read.
+Completing a lesson calls the same `applyProgressEvent`/`computeStage`
+logic every other progress event uses, so it can flip guided → open —
+**verified live, walking through the entire 14-lesson sequence end to
+end**: starting as "intermediate" (seed score 35), completing the first
+lesson left the learner at 39 and still guided; completing the second
+pushed it to 43 and the home screen re-rendered itself into the open
+dashboard layout on the spot, with no reload needed, and the change
+survived a reload afterward. Continued through all 14 lessons (rendering,
+Spanish content, and the completion flow checked on every one, not
+sampled) to a clean "no lessons due" end state. The home screen itself now
+actually implements the "strict early, free later" principle from the
+original design-direction artifact — guided mode shows one lesson card as
+the only real call to action, open mode shows Lessons/Tutor
 chat/Flashcards as equal choices — instead of being a mockup.
 
 Visual design is being handled separately via ChatGPT; the app currently
