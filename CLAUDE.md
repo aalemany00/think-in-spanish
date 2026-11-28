@@ -108,6 +108,19 @@ leans on a dedicated third-party benchmark instead:
   labeled opt-in ("higher-quality cloud model — Google may use these
   messages"), off by default.
 
+## Shadowing voice: provider choice
+
+Browser `SpeechSynthesis` (the zero-setup option) is genuinely robotic and
+has no Puerto Rican accent option — Adrian's own assessment after hearing
+it, not a guess. Checked whether a real accented option exists at all
+before picking a fix: ElevenLabs' Voice Library has an actual Caribbean/
+Puerto Rican Spanish category (not just generic "Latin American"), with a
+real, if small, free tier (10,000 credits/month, no commercial-use
+license). Chosen over browser TTS as the primary voice; browser TTS stays
+as an automatic fallback (with a visible on-screen note, never silent)
+if no key is configured yet or a request fails — shadowing still works
+either way, it just sounds worse without the real key.
+
 ## Stack
 
 - Vite + TypeScript, no UI framework (same "plain code, static-buildable"
@@ -228,6 +241,30 @@ actually implements the "strict early, free later" principle from the
 original design-direction artifact — guided mode shows one lesson card as
 the only real call to action, open mode shows Lessons/Tutor
 chat/Flashcards as equal choices — instead of being a mockup.
+
+**Shadowing is built** (`src/ui/shadowing.ts`, `src/content/shadowing.ts`,
+`functions/src/tts.ts`): listen (real ElevenLabs voice if a key/voice id
+are configured, browser TTS with a visible fallback note otherwise) →
+reveal the text/translation → record yourself → compare by playing both
+back → mark complete, same forced-production gate as lessons (can't
+complete without an actual recording). 9 phrases (5 shared, 4 Puerto
+Rico-flavored, reusing vocabulary from earlier lessons: guagua, zafacón,
+jugo de china). Completing one feeds the same `applyProgressEvent`/
+`computeStage` stage system as lessons, via a new `shadowing_completed`
+event (worth slightly less than a lesson — a shorter activity).
+**Verified as far as this environment allows**: TTS-play trigger, the
+reveal step, and the recording flow's error handling all checked live —
+clicking record genuinely attempts `getUserMedia` and the Browser pane's
+own mic-access block surfaced the exact graceful error message the code
+is supposed to show, not a crash. Actually recording audio, playing it
+back, and the full completion write couldn't be verified here (no real
+microphone in this sandbox) — the completion/stage-update code is the
+same pattern as `completeLesson`, already proven live elsewhere, plus unit
+tests, but that's inference, not a live proof of this specific path. The
+ElevenLabs call itself is also unverified — no key exists yet. **Adrian
+should verify both on his own machine**: that recording → playback →
+"Mark complete" actually works, and, once he adds an ElevenLabs key/voice,
+that the voice sounds right before trusting either is solid.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:

@@ -11,10 +11,11 @@ export function computeStage(proficiencyScore: number): Stage {
   return proficiencyScore >= OPEN_STAGE_THRESHOLD ? 'open' : 'guided'
 }
 
-export type ProgressEventKind = 'lesson_completed' | 'review_correct' | 'review_incorrect'
+export type ProgressEventKind = 'lesson_completed' | 'shadowing_completed' | 'review_correct' | 'review_incorrect'
 
 const SCORE_DELTA: Record<ProgressEventKind, number> = {
   lesson_completed: 4,
+  shadowing_completed: 3, // a bit less than a lesson — shorter activity, one phrase at a time
   review_correct: 1,
   review_incorrect: -0.5,
 }

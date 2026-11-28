@@ -66,6 +66,7 @@ export interface UserProfile {
   proficiencyScore: number
   lessonsCompleted: number
   completedLessonIds: string[]
+  completedShadowingIds: string[]
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime

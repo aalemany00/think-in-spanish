@@ -2,6 +2,8 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { defineSecret } from 'firebase-functions/params'
 import { dialectAdjective } from './dialects'
 
+export { ttsSpeak } from './tts'
+
 const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
 
 // Chosen over Gemini's free tier for the tutor: see CLAUDE.md "AI tutor:

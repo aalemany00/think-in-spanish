@@ -3,13 +3,16 @@ import { signOut, watchAuthState } from './auth.ts'
 import { computeInitialProfile } from './logic/onboarding.ts'
 import { computeRoute } from './logic/route.ts'
 import { nextLesson } from './logic/curriculum.ts'
+import { nextShadowingPhrase } from './logic/shadowing.ts'
 import { lessonsForDialect } from './content/lessons.ts'
+import { shadowingPhrasesForDialect } from './content/shadowing.ts'
 import { createProfile, getProfile } from './data/profile.ts'
 import type { UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
 import { mountLesson } from './ui/lesson.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
+import { mountShadowing } from './ui/shadowing.ts'
 import { mountTutorChat } from './ui/tutorChat.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
@@ -49,8 +52,25 @@ function openLesson(profile: UserProfile): void {
   mountLesson(app, profile, lesson, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
+function openShadowing(profile: UserProfile): void {
+  const phrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
+  if (!phrase) {
+    app.innerHTML = `
+      <div class="onboarding">
+        <h1>No shadowing phrases due</h1>
+        <p class="hint">You've practiced every phrase available for your dialect so far — more are on the way.</p>
+        <div class="nav"><button type="button" data-role="back">Back</button></div>
+      </div>
+    `
+    app.querySelector('[data-role="back"]')?.addEventListener('click', () => renderHome(profile))
+    return
+  }
+  mountShadowing(app, profile, phrase, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+}
+
 function renderHome(profile: UserProfile): void {
   const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
+  const shadowingPhrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
 
   const guidedSection = `
     <div class="skill-row">
@@ -59,9 +79,10 @@ function renderHome(profile: UserProfile): void {
       <p class="hint">${lesson ? lesson.objective : 'No new lessons for your dialect right now.'}</p>
       ${lesson ? '<div class="nav"><button type="button" data-role="lesson">Start</button></div>' : ''}
     </div>
-    <p class="hint">Tutor chat and flashcards are also open any time if you'd rather do those first.</p>
+    <p class="hint">Tutor chat, shadowing, and flashcards are also open any time if you'd rather do those first.</p>
     <div class="nav">
       <button type="button" data-role="tutor">Tutor chat</button>
+      <button type="button" data-role="shadowing">Shadowing</button>
       <button type="button" data-role="flashcards">Flashcards</button>
     </div>
   `
@@ -71,6 +92,7 @@ function renderHome(profile: UserProfile): void {
     <div class="nav">
       <button type="button" data-role="lesson">Lessons${lesson ? '' : ' (done)'}</button>
       <button type="button" data-role="tutor">Tutor chat</button>
+      <button type="button" data-role="shadowing">Shadowing${shadowingPhrase ? '' : ' (done)'}</button>
       <button type="button" data-role="flashcards">Flashcards</button>
     </div>
   `
@@ -93,6 +115,7 @@ function renderHome(profile: UserProfile): void {
   app.querySelector('[data-role="tutor"]')?.addEventListener('click', () => {
     mountTutorChat(app, profile, () => renderHome(profile))
   })
+  app.querySelector('[data-role="shadowing"]')?.addEventListener('click', () => openShadowing(profile))
   app.querySelector('[data-role="flashcards"]')?.addEventListener('click', () => {
     mountFlashcards(app, profile, () => renderHome(profile))
   })

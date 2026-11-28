@@ -41,6 +41,7 @@ export function computeInitialProfile(
     proficiencyScore,
     lessonsCompleted: 0,
     completedLessonIds: [],
+    completedShadowingIds: [],
     streakCount: 0,
     lastActiveDate: nowIso.slice(0, 10),
     createdAt: nowIso,

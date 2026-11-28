@@ -568,3 +568,55 @@ rather than repeating or skipping one.
 substantial enough to carry a learner from "false beginner" most of the
 way toward the "hold a conversation" goal stated at onboarding, not just a
 proof-of-concept skeleton.
+
+## 2026-11-27 — Shadowing (listen/reveal/record/compare)
+
+**Asked for:** shadowing.
+
+**Built:** `src/content/shadowing.ts` (9 phrases: 5 shared, 4 Puerto Rico,
+reusing vocabulary from earlier lessons rather than introducing new
+isolated words), `src/logic/shadowing.ts` (`nextShadowingPhrase`,
+`completeShadowing` — the same shape as the lesson equivalents, including
+the no-double-count guard, with a new `shadowing_completed` progress-event
+kind added to `stage.ts`), and `src/ui/shadowing.ts`: listen (text hidden)
+→ reveal text/translation → record yourself (`MediaRecorder` +
+`getUserMedia`) → play your recording back → mark complete, gated on
+actually having a recording, same forced-production principle as lessons.
+Wired into the home screen (guided secondary link, open equal button),
+mirroring lessons/tutor/flashcards.
+
+**Caught by the user immediately, correctly:** the first version used
+plain browser `SpeechSynthesis` for the "listen" step — genuinely robotic,
+and no Puerto Rican accent option exists in it. Asked how to fix it rather
+than guessing at a direction; given three real options (real family/self
+recordings, a better TTS API, or just picking a better browser voice),
+Adrian picked a higher-quality TTS API. Researched rather than assumed:
+confirmed ElevenLabs actually has a Caribbean/Puerto Rican Spanish category
+in its Voice Library (not just generic "Latin American"), and a real free
+tier (10,000 credits/month).
+
+**Built:** `functions/src/tts.ts` (`ttsSpeak`, a Cloud Function proxying
+ElevenLabs the same way `tutorTurn` proxies Groq) and updated
+`src/ui/shadowing.ts` to call it, with a session-only cache (these are
+static phrases — replaying one shouldn't spend another credit) and an
+automatic, visibly-labeled fallback to browser TTS if no key is configured
+yet or a request fails, so shadowing never breaks, it just sounds worse.
+`ELEVENLABS_VOICE_ID` is modeled as a Firebase secret even though it isn't
+actually sensitive — a deliberate simplification so it resolves through
+the same proven `.secret.local` mechanism as the API key, rather than a
+second, less certain config path for a plain `defineString` param.
+
+**Verified as far as this sandbox allows:** the Play button triggers
+correctly, the reveal step works, and — critically — clicking "Record
+yourself" genuinely attempted real microphone access and the Browser
+pane's own mic-access block produced exactly the graceful error message
+the code is supposed to show, not a crash or a silent failure. Could not
+verify in this session: an actual recording + playback + full completion
+(no real microphone available here), or the ElevenLabs call itself (no key
+exists yet — Adrian will add one). Both are flagged in `CLAUDE.md` as
+things Adrian should confirm on his own machine, the same honest pattern
+used for the tutor chat and Firestore verification earlier in this
+project, rather than claiming untested paths are proven.
+
+**Status:** 44 tests pass, clean typecheck, pushed. Shadowing is real;
+what's unverified is named explicitly, not glossed over.
