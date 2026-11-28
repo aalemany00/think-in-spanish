@@ -167,9 +167,23 @@ initializing Firestore with `ignoreUndefinedProperties: true`
 **verified live**: add a card, it shows due immediately, grading it
 ("Again"/"Hard"/"Good"/"Easy") reschedules it via the SM-2 logic and it
 correctly drops out of the due queue — tested both the pass and fail
-grading paths against the real Firestore emulator. Cards are added
-manually for now (`CardSource: 'manual'`) since the AI tutor — the intended
-long-term source of cards, from flagged mistakes — isn't built yet (no Groq
-key exists). Visual design is being handled separately via ChatGPT; the app
-currently has plain neutral placeholder styling. Public repo:
+grading paths against the real Firestore emulator. Cards are still added
+manually for now (`CardSource: 'manual'`) — the tutor doesn't generate them
+automatically yet, that's a future wiring step, not a missing feature.
+
+**The AI tutor chat is built and verified live with a real Groq key**
+(`src/ui/tutorChat.ts`, `functions/src/index.ts`): sent a message, got back
+a real `gpt-oss-120b` reply — in Puerto Rican-appropriate Spanish (it
+suggested *mofongo*, unprompted), with a gentle grammar correction, exactly
+matching the system prompt design — and confirmed the conversation survives
+a reload (persisted to Firestore both ways). The prompt is personalized
+with the learner's self-assessed level and top struggles, not generic.
+Hit and fixed a real local-dev-only issue along the way: this network
+re-signs HTTPS traffic in a way Node's bundled CA list doesn't trust, so
+the Functions emulator needs `NODE_OPTIONS=--use-system-ca` to reach Groq
+at all locally (documented in README; shouldn't affect a real deployment,
+since Firebase's own servers aren't behind this kind of network).
+
+Visual design is being handled separately via ChatGPT; the app currently
+has plain neutral placeholder styling. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

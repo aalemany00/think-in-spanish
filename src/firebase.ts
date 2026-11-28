@@ -1,6 +1,7 @@
 import { type FirebaseApp, initializeApp } from 'firebase/app'
 import { type Auth, connectAuthEmulator, getAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, type Firestore, initializeFirestore } from 'firebase/firestore'
+import { connectFunctionsEmulator, type Functions, getFunctions } from 'firebase/functions'
 
 // Fill these in from your own Firebase project (Project settings → General →
 // Your apps → SDK setup and configuration) once you deploy for real. Safe to
@@ -26,6 +27,7 @@ export const auth: Auth = getAuth(app)
 // on any field whose value is literally `undefined` (found live, in the
 // emulator: "Unsupported field value: undefined in field motivationOther").
 export const db: Firestore = initializeFirestore(app, { ignoreUndefinedProperties: true })
+export const functions: Functions = getFunctions(app)
 
 // Every local dev run talks to the emulator suite, never a real project —
 // run `npm run emulators` alongside `npm run dev`. Swap this for a real
@@ -33,4 +35,5 @@ export const db: Firestore = initializeFirestore(app, { ignoreUndefinedPropertie
 if (import.meta.env.DEV) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  connectFunctionsEmulator(functions, '127.0.0.1', 5001)
 }

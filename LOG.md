@@ -383,3 +383,49 @@ network traffic directly (all 200 OK) rather than trusting the UI alone.
 **Status:** 25 tests pass, clean typecheck, pushed. Flashcards are real and
 working; still missing lesson content, the tutor, and the real visual
 theme.
+
+## 2026-11-27 — Tutor chat, with a real Groq key, verified live
+
+**Asked for:** build the tutor chat.
+
+**Decided:** enriched the `tutorTurn` Cloud Function's system prompt with
+the learner's self-assessed level and top struggles (resolved to plain
+English client-side, so the function doesn't need to duplicate the
+onboarding option registries) rather than leaving it generic — the whole
+point of the earlier onboarding work was to actually use what it learns
+about the learner, not just store it.
+
+**Built:** `src/ui/tutorChat.ts` (message history, optimistic send, reveal/
+grade-free simple chat UI) and a Functions client init in `src/firebase.ts`
+(emulator-aware, same pattern as Auth/Firestore).
+
+**Groq key:** Adrian created one at console.groq.com himself (hit a Stytch
+OAuth hiccup and a Cloudflare human-check along the way — both on Groq's
+own site, nothing to do with this app). Stored locally in
+`functions/.secret.local` (gitignored, confirmed with `git check-ignore`
+before going further) — not `firebase functions:secrets:set`, which is for
+a real deployment, not local emulator dev.
+
+**Found and fixed a real environment issue, not a code bug:** the first
+real test failed with a TLS certificate error (`unable to verify the first
+certificate`) before even reaching the missing-key case — reproduced with a
+bare `node -e "fetch(...)"` outside Firebase entirely, confirming this
+network (likely antivirus/corporate TLS inspection) re-signs HTTPS traffic
+with a certificate Node's bundled CA list doesn't trust, though Windows'
+own trust store does. Fixed with `NODE_OPTIONS=--use-system-ca` before
+starting the emulators; documented in README. This is a local-dev
+quirk of this specific machine/network, not expected to affect an actual
+deployment.
+
+**Verified live, for real:** signed up, onboarded (Puerto Rico, false
+beginner, "freeze up mid-conversation" as the top struggle), sent "Hola, yo
+quiero comer en un restaurante con mi familia" — got back a real reply
+recommending *mofongo* (a real Puerto Rican dish, unprompted — the dialect
+context in the system prompt is doing real work) plus a correct, gentle
+grammar correction ("yo quiero comer" → "me gustaría comer"). Reloaded the
+page and confirmed the full conversation reloaded from Firestore instead
+of resetting.
+
+**Status:** the tutor chat is real and working, not just plumbed. Next
+likely steps: wire tutor corrections into automatic flashcard creation
+(replacing the manual-add bootstrap), lesson content, and the real theme.

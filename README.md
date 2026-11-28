@@ -19,6 +19,34 @@ project, no login, and no billing). Sign up with any email/password and
 you're in — the onboarding wizard writes a real profile to the *local*
 Firestore emulator.
 
+To try the tutor chat locally, get a free [Groq](https://console.groq.com/)
+API key, then put it in `functions/.secret.local` (gitignored, never
+committed):
+
+```
+GROQ_API_KEY=your-key-here
+```
+
+The Functions emulator (started by `npm run emulators`, alongside Auth and
+Firestore) picks this up automatically — no `firebase functions:secrets:set`
+needed for local dev, that's only for a real deployment (see below). If you
+edit `functions/src/*.ts`, run `npm run build --prefix functions` before
+restarting the emulators — the emulator runs the compiled `functions/lib/`,
+not the TypeScript source directly.
+
+**If the tutor fails with a TLS/certificate error** (`unable to verify the
+first certificate`) instead of a real reply: this machine's network (some
+antivirus/corporate setups do this) re-signs HTTPS traffic with a
+certificate Node's bundled CA list doesn't trust, even though Windows
+itself does. Fix: set `NODE_OPTIONS=--use-system-ca` before starting the
+emulators —
+```powershell
+$env:NODE_OPTIONS = '--use-system-ca'; npm run emulators
+```
+— so Node falls back to the OS's trust store. (This is a local-dev-only
+concern; Firebase's own servers don't sit behind this kind of network, so
+a real deployment shouldn't need it.)
+
 ## Test the backend logic
 
 ```bash

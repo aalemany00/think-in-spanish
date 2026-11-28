@@ -7,6 +7,7 @@ import type { UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
+import { mountTutorChat } from './ui/tutorChat.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
@@ -39,15 +40,18 @@ function renderHome(profile: UserProfile): void {
         <dt>Stage</dt><dd>${profile.stage}</dd>
       </dl>
       <p class="hint">
-        Lessons and the tutor aren't built yet — flashcards are the first
-        real feature on top of your saved profile.
+        Lessons aren't built yet — the tutor chat and flashcards are.
       </p>
       <div class="nav">
+        <button type="button" data-role="tutor">Tutor chat</button>
         <button type="button" data-role="flashcards">Flashcards</button>
         <button type="button" data-role="sign-out">Sign out</button>
       </div>
     </div>
   `
+  app.querySelector('[data-role="tutor"]')?.addEventListener('click', () => {
+    mountTutorChat(app, profile, () => renderHome(profile))
+  })
   app.querySelector('[data-role="flashcards"]')?.addEventListener('click', () => {
     mountFlashcards(app, profile, () => renderHome(profile))
   })

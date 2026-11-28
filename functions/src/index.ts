@@ -18,16 +18,31 @@ interface ChatTurn {
 interface TutorTurnRequest {
   dialect: string
   messages: ChatTurn[]
+  // Human-readable, already resolved from the profile client-side (e.g.
+  // "false beginner", "I freeze up mid-conversation") — keeps this
+  // function free of duplicating the onboarding option registries.
+  level?: string
+  focusAreas?: string[]
 }
 
-function systemPrompt(dialect: string): string {
-  return [
-    `You are a warm, encouraging Spanish conversation tutor speaking ${dialectAdjective(dialect)} Spanish.`,
+function systemPrompt(req: TutorTurnRequest): string {
+  const lines = [
+    `You are a warm, encouraging Spanish conversation tutor speaking ${dialectAdjective(req.dialect)} Spanish.`,
     'The learner can read some Spanish but struggles to produce it in real conversation — they want to think in',
     'Spanish instead of translating in their head. Reply mostly in Spanish, one level above what they just used.',
     'Keep replies short (2-4 sentences). If they made a grammar or word-choice mistake, gently correct it in one',
     'short English aside, then continue the conversation in Spanish.',
-  ].join(' ')
+  ]
+  if (req.level) {
+    lines.push(`Their self-assessed level is "${req.level}" — pace vocabulary and sentence complexity to that.`)
+  }
+  if (req.focusAreas?.length) {
+    lines.push(
+      `They specifically said their biggest struggles are: ${req.focusAreas.join('; ')}. Favor corrections and` +
+        ' encouragement that target those over anything else.',
+    )
+  }
+  return lines.join(' ')
 }
 
 export const tutorTurn = onCall({ secrets: [GROQ_API_KEY] }, async (request) => {
@@ -48,7 +63,7 @@ export const tutorTurn = onCall({ secrets: [GROQ_API_KEY] }, async (request) => 
     },
     body: JSON.stringify({
       model: GROQ_MODEL,
-      messages: [{ role: 'system', content: systemPrompt(data.dialect) }, ...data.messages],
+      messages: [{ role: 'system', content: systemPrompt(data) }, ...data.messages],
       temperature: 0.6,
       max_tokens: 400,
     }),
