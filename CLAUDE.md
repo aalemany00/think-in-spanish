@@ -136,7 +136,12 @@ leans on a dedicated third-party benchmark instead:
   same boundary `upkeep` draws between its progression engine and its coach
   note. Account security (Firestore rules), dialect content selection, and
   onboarding logic are plain code too. The model never decides who can see
-  whose data.
+  whose data. The tutor's response is also validated before anything is
+  trusted from it (`functions/src/index.ts` `parseModelResponse`): it must
+  return a `{reply, corrections}` JSON object, and any `corrections` entry
+  missing a real `front`/`back` string is silently dropped rather than
+  written to Firestore — a malformed model response degrades to "no
+  flashcards this turn," never a broken card or a crashed turn.
 
 ## Working with Adrian
 
@@ -167,9 +172,9 @@ initializing Firestore with `ignoreUndefinedProperties: true`
 **verified live**: add a card, it shows due immediately, grading it
 ("Again"/"Hard"/"Good"/"Easy") reschedules it via the SM-2 logic and it
 correctly drops out of the due queue — tested both the pass and fail
-grading paths against the real Firestore emulator. Cards are still added
-manually for now (`CardSource: 'manual'`) — the tutor doesn't generate them
-automatically yet, that's a future wiring step, not a missing feature.
+grading paths against the real Firestore emulator. Cards are also now
+created automatically from the tutor chat (next entry) — manual add
+(`CardSource: 'manual'`) still exists for anything the tutor doesn't catch.
 
 **The AI tutor chat is built and verified live with a real Groq key**
 (`src/ui/tutorChat.ts`, `functions/src/index.ts`): sent a message, got back
@@ -183,6 +188,16 @@ re-signs HTTPS traffic in a way Node's bundled CA list doesn't trust, so
 the Functions emulator needs `NODE_OPTIONS=--use-system-ca` to reach Groq
 at all locally (documented in README; shouldn't affect a real deployment,
 since Firebase's own servers aren't behind this kind of network).
+
+**Tutor mistakes now become flashcards automatically**, the thing the SRS
+design was always meant to do (see "Spaced repetition built from mistakes"
+above). `tutorTurn` returns structured `{reply, corrections}` JSON instead
+of free-form prose, each correction becomes one SRS card via the same
+`createCardFromMistake` path manual cards use. Verified live: a message
+with a real `ser`/`tener` age mistake ("yo soy 20 años") produced two
+accurate cards (the `tener`-for-age rule, and a separate `años`-needs-ñ
+spelling note) that showed up due immediately and graded/rescheduled
+correctly in Flashcards.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:

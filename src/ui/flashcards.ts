@@ -57,8 +57,8 @@ export function mountFlashcards(root: HTMLElement, profile: UserProfile, onBack:
         <div class="skill-row">
           <span style="font-weight:600;">Add a card</span>
           <p class="hint">
-            Temporary: once the AI tutor is built, cards get created from your
-            own mistakes automatically — this manual form is just the bootstrap.
+            Most of your cards will come from the tutor chat automatically —
+            use this to add anything it doesn't catch.
           </p>
           <label class="field">
             <span>Front (what you'll be shown)</span>

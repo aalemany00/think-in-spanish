@@ -429,3 +429,41 @@ of resetting.
 **Status:** the tutor chat is real and working, not just plumbed. Next
 likely steps: wire tutor corrections into automatic flashcard creation
 (replacing the manual-add bootstrap), lesson content, and the real theme.
+
+## 2026-11-27 — Tutor mistakes now auto-create flashcards
+
+**Asked for:** auto flashcards — wire the tutor's corrections into
+automatic flashcard creation, the thing manual-add was always a bootstrap
+for.
+
+**Built:**
+- `functions/src/index.ts`: `tutorTurn` now asks Groq for a JSON object
+  (`response_format: {type: 'json_object'}`) shaped `{reply, corrections}`
+  instead of free-form prose — `corrections` is one `{front, back}` entry
+  per distinct mistake that turn, empty if there wasn't one. Added
+  `parseModelResponse`, a plain-code validation step that checks the shape
+  before trusting anything: invalid JSON falls back to showing the raw
+  text as the reply with no cards; any correction entry missing a real
+  `front`/`back` string gets silently dropped rather than written to
+  Firestore. This is the same "model proposes, plain code checks" boundary
+  the SRS scheduler already drew, now applied to the tutor's own output.
+- `src/ui/tutorChat.ts`: each correction becomes a real `SrsCard` via the
+  same `createCardFromMistake` → `addCard` path manual cards already use
+  (`source: 'tutor_chat'`), and a small inline note ("+N flashcards added
+  from that reply") confirms it happened without blocking the chat UI if
+  saving a card fails.
+
+**Verified live**, with the real Groq key: sent "Hola, yo soy 20 anos y
+vivo en Puerto Rico con mi familia" (a deliberate `ser`/`tener` age
+mistake, plus a missing-ñ typo) — got back a clean conversational reply
+with no visible correction text in it, and "+2 flashcards added from that
+reply." Opened Flashcards and confirmed both cards: one correctly teaching
+"tengo 20 años" (tener for age, not ser), a separate one specifically
+about años needing ñ ("la letra 'ñ' lleva virgulilla, no tilde" — genuinely
+correct, not generic filler). Graded both through the real SM-2 flow and
+they rescheduled and dropped off the due queue like any other card.
+
+**Status:** the "spaced repetition built from your own mistakes" design
+principle from day one of this project is now actually true end to end,
+not aspirational. Updated the stale "temporary, manual-add is a bootstrap"
+copy in the Flashcards screen to match. 25 tests pass, clean typecheck.

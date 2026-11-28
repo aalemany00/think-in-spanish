@@ -1,12 +1,20 @@
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
 import { addTutorMessage, getTutorMessages } from '../data/tutorMessages.ts'
+import { addCard } from '../data/srsCards.ts'
+import { createCardFromMistake } from '../logic/srs.ts'
 import { dialectName } from '../logic/dialects.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
 import type { TutorMessage, UserProfile } from '../types.ts'
 
+interface TutorCorrection {
+  front: string
+  back: string
+}
+
 interface TutorTurnResponse {
   reply: string
+  corrections: TutorCorrection[]
 }
 
 interface ChatState {
@@ -15,6 +23,7 @@ interface ChatState {
   loadingHistory: boolean
   sending: boolean
   error: string | null
+  lastCardsAdded: number | null
 }
 
 function escapeHtml(value: string): string {
@@ -25,8 +34,35 @@ function focusAreaLabels(profile: UserProfile): string[] {
   return profile.focusAreas.map((id) => STRUGGLE_OPTIONS.find((o) => o.id === id)?.label ?? id)
 }
 
+/**
+ * The model decided *what* the mistake was and how to phrase the card;
+ * this is the "plain code checks it" half — same SM-2 seeding every other
+ * card goes through, never a straight model write into Firestore.
+ */
+function saveCorrectionsAsCards(uid: string, dialect: UserProfile['dialect'], corrections: TutorCorrection[]) {
+  return Promise.all(
+    corrections.map((c) => {
+      const { id: _pending, ...card } = createCardFromMistake({
+        id: 'pending',
+        front: c.front,
+        back: c.back,
+        dialect,
+        source: 'tutor_chat',
+      })
+      return addCard(uid, card)
+    }),
+  )
+}
+
 export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: () => void): void {
-  const state: ChatState = { messages: [], input: '', loadingHistory: true, sending: false, error: null }
+  const state: ChatState = {
+    messages: [],
+    input: '',
+    loadingHistory: true,
+    sending: false,
+    error: null,
+    lastCardsAdded: null,
+  }
   const tutorTurn = httpsCallable<
     { dialect: string; messages: { role: 'user' | 'assistant'; content: string }[]; level?: string; focusAreas?: string[] },
     TutorTurnResponse
@@ -50,7 +86,7 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
           <button type="button" data-role="back">Back</button>
         </div>
         <h1>Tutor chat — ${escapeHtml(dialectName(profile.dialect))}</h1>
-        <p class="hint">Talk in Spanish or English — corrections come back in Spanish, one level above what you wrote.</p>
+        <p class="hint">Talk in Spanish or English — mistakes become flashcards automatically.</p>
 
         ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
 
@@ -69,6 +105,12 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
           }
           ${state.sending ? '<p class="hint">Thinking…</p>' : ''}
         </div>
+
+        ${
+          state.lastCardsAdded
+            ? `<p class="hint">+${state.lastCardsAdded} flashcard${state.lastCardsAdded > 1 ? 's' : ''} added from that reply.</p>`
+            : ''
+        }
 
         <div class="nav">
           <input type="text" data-role="chat-input" placeholder="Escribe algo…" value="${escapeHtml(state.input)}" ${state.sending ? 'disabled' : ''} />
@@ -102,32 +144,48 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
     state.input = ''
     state.sending = true
     state.error = null
+    state.lastCardsAdded = null
     render()
 
     const recentHistory = state.messages.slice(-10).map((m) => ({ role: m.role, content: m.content }))
 
-    addTutorMessage(profile.uid, { role: 'user', content, createdAt: now })
-      .then(() =>
-        tutorTurn({
+    void (async () => {
+      try {
+        await addTutorMessage(profile.uid, { role: 'user', content, createdAt: now })
+        const result = await tutorTurn({
           dialect: profile.dialect,
           messages: recentHistory,
           level: profile.level.replace('_', ' '),
           focusAreas: focusAreaLabels(profile),
-        }),
-      )
-      .then((result) => {
-        const reply = result.data.reply
+        })
+        const { reply, corrections } = result.data
         const replyAt = new Date().toISOString()
-        state.messages = [...state.messages, { id: `local-${replyAt}`, role: 'assistant', content: reply, createdAt: replyAt }]
+        state.messages = [
+          ...state.messages,
+          { id: `local-${replyAt}`, role: 'assistant', content: reply, createdAt: replyAt },
+        ]
         state.sending = false
         render()
-        return addTutorMessage(profile.uid, { role: 'assistant', content: reply, createdAt: replyAt })
-      })
-      .catch((err: unknown) => {
+
+        await addTutorMessage(profile.uid, { role: 'assistant', content: reply, createdAt: replyAt })
+
+        if (corrections?.length) {
+          try {
+            await saveCorrectionsAsCards(profile.uid, profile.dialect, corrections)
+            state.lastCardsAdded = corrections.length
+            render()
+          } catch (err) {
+            // The reply already saved and is showing — a flashcard-save
+            // failure shouldn't look like the whole turn failed.
+            console.error('Failed to save corrections as flashcards:', err)
+          }
+        }
+      } catch (err) {
         state.error = err instanceof Error ? err.message : String(err)
         state.sending = false
         render()
-      })
+      }
+    })()
   }
 
   render()
