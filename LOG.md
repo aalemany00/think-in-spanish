@@ -467,3 +467,58 @@ they rescheduled and dropped off the due queue like any other card.
 principle from day one of this project is now actually true end to end,
 not aspirational. Updated the stale "temporary, manual-add is a bootstrap"
 copy in the Flashcards screen to match. 25 tests pass, clean typecheck.
+
+## 2026-11-27 — Lesson content, and the adaptive home screen is now real
+
+**Asked for:** lesson content.
+
+**Decided:** 3 real lessons, not placeholder filler — two shared grammar
+lessons (ser vs. tener, present-tense -ar/-er/-ir conjugation) that don't
+need new research since they're uncontroversial core Spanish grammar, plus
+one Puerto Rico dialect-flavor lesson reusing the already-researched
+greetings/vocab from the earlier Culture-content work (same sourcing
+caveat carried over honestly, not re-asserted as settled fact). The
+present-tense lesson deliberately skips the vosotros form and teaches
+ustedes instead — a real dialect-aware choice, not an oversight, since
+Adrian's own (and most Latin American) Spanish doesn't use vosotros.
+Every lesson ends in a forced-production textarea rather than a "mark as
+read" button — the "Complete lesson" button is disabled until something is
+actually typed, enforcing the "output-first" principle in code, not just
+instructions to future-me.
+
+**Built:**
+- `src/content/lessons.ts` — the `Lesson` type and content, plus
+  `lessonsForDialect` (shared lessons + the learner's own dialect's
+  "deep"-tier lesson, nothing fabricated for "light" tier dialects).
+- `src/logic/curriculum.ts` — `nextLesson` (first not-yet-completed lesson)
+  and `completeLesson`, which is the actual wiring between finishing a
+  lesson and the stage system: it calls the same `applyProgressEvent`/
+  `computeStage` functions any other progress event uses, with a true
+  no-op guard against double-counting an already-completed lesson.
+  `UserProfile` gained `completedLessonIds`.
+- `src/ui/lesson.ts` — shows the teaching content, then the production
+  textarea, saves the profile patch via the existing `saveProfile`.
+- Rewrote `main.ts`'s home screen to actually implement the guided/open
+  split from the original design-direction artifact, instead of a flat
+  button list: guided mode shows one lesson as the primary call to action
+  (small secondary links to tutor chat/flashcards below); open mode shows
+  Lessons/Tutor chat/Flashcards as equal choices.
+
+**Verified live**, deliberately onboarding as "intermediate" (seed score
+35, 5 points under the open threshold) specifically to watch the flip
+happen: completed lesson 1 → score 39, stage stayed guided, home screen
+still showed the single-lesson layout. Completed lesson 2 → score 43, the
+home screen re-rendered itself into the open dashboard **immediately,
+no reload needed** — confirmed the change also survived an actual reload
+afterward. Checked the third (PR-specific) lesson renders correctly too,
+including its sourcing-caveat note.
+
+Hit one aging-data issue along the way: an old test profile created before
+`completedLessonIds` existed crashed on load (`undefined.includes`) — not
+patched with defensive fallback code, since no real users exist yet; just
+signed up a fresh test account instead. Worth remembering if this ever
+needs a real migration after real users exist.
+
+**Status:** 33 tests pass, clean typecheck, pushed. The home screen's
+guided-vs-open behavior — the core adaptive idea from the very first
+design conversation on this project — is now real, not a mockup.

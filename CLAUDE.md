@@ -199,6 +199,26 @@ accurate cards (the `tener`-for-age rule, and a separate `años`-needs-ñ
 spelling note) that showed up due immediately and graded/rescheduled
 correctly in Flashcards.
 
+**Lesson content is real and wired into the adaptive home screen**
+(`src/content/lessons.ts`, `src/logic/curriculum.ts`, `src/ui/lesson.ts`):
+3 lessons so far — two shared grammar lessons (ser vs. tener, the three
+present-tense verb families, deliberately skipping vosotros since Adrian's
+own dialect doesn't use it) and one Puerto Rico dialect-flavor lesson
+(greetings/vocab, sourced the same way the Culture content is, with the
+same "needs a closer check" flag). Every lesson ends in a forced-production
+textarea — the "Complete lesson" button is disabled until you've actually
+written something, not just read. Completing a lesson calls the same
+`applyProgressEvent`/`computeStage` logic every other progress event uses,
+so it can flip guided → open — **verified live**: starting as "intermediate"
+(seed score 35), completing the first lesson left the learner at 39 and
+still guided; completing the second pushed it to 43 and the home screen
+re-rendered itself into the open dashboard layout on the spot, with no
+reload needed, and the change survived a reload afterward. The home screen
+itself now actually implements the "strict early, free later" principle
+from the original design-direction artifact — guided mode shows one lesson
+card as the only real call to action, open mode shows Lessons/Tutor
+chat/Flashcards as equal choices — instead of being a mockup.
+
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

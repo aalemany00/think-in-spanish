@@ -65,16 +65,16 @@ export interface UserProfile {
   skillsAtStart: SkillSelfAssessment
   proficiencyScore: number
   lessonsCompleted: number
+  completedLessonIds: string[]
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime
   updatedAt: string // ISO datetime
 }
 
-// 'manual' exists because the AI tutor isn't built yet (needs a Groq key
-// Adrian hasn't created) — it's an honest bootstrap source, not the
-// intended long-term way cards get made (see CLAUDE.md "Spaced repetition
-// built from mistakes, not generic decks").
+// 'manual' is the bootstrap/fallback path for anything the tutor doesn't
+// catch — most cards come from 'tutor_chat' now (see CLAUDE.md "Spaced
+// repetition built from mistakes, not generic decks").
 export type CardSource = 'tutor_chat' | 'writing_feedback' | 'shadowing' | 'manual'
 
 export interface SrsCard {
