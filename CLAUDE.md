@@ -121,6 +121,20 @@ as an automatic fallback (with a visible on-screen note, never silent)
 if no key is configured yet or a request fails — shadowing still works
 either way, it just sounds worse without the real key.
 
+**One voice per dialect, not one voice for everything** — "every dialect
+should have their own person" (Adrian's own words), so a Mexican-dialect
+phrase is voiced by an actual Mexican-accented voice, not whatever single
+voice happened to get configured first. `ELEVENLABS_VOICE_IDS`
+(`functions/src/tts.ts`) is one secret holding a JSON map
+`{dialectId: voiceId}` rather than 21 separate secrets. Dialects without a
+voice yet simply aren't in the map — that degrades to the same honest
+browser-TTS fallback, not an error, so coverage can be built up one dialect
+at a time rather than needing all 21 before anything works. Some dialects
+(Equatorial Guinea especially) may have no real accent-specific voice
+available in ElevenLabs' library at all — if so, that one stays on the
+fallback indefinitely rather than being quietly mislabeled with a
+different country's accent.
+
 ## Stack
 
 - Vite + TypeScript, no UI framework (same "plain code, static-buildable"

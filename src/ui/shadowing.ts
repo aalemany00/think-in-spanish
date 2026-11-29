@@ -10,9 +10,12 @@ interface TtsResponse {
   mimeType: string
 }
 
-const ttsSpeak = httpsCallable<{ text: string }, TtsResponse>(functions, 'ttsSpeak')
+const ttsSpeak = httpsCallable<{ text: string; dialect: string }, TtsResponse>(functions, 'ttsSpeak')
 
-// Session-only cache: these ~9 phrases are static content, so replaying one
+// Session-only cache, keyed by phrase + dialect: a "shared" phrase is voiced
+// in whichever dialect the current learner picked, not one fixed accent, so
+// the same phrase id can legitimately need different cached audio per
+// dialect. These ~9 phrases are static content either way, so replaying one
 // shouldn't spend another ElevenLabs credit — cleared on page reload.
 const audioUrlCache = new Map<string, string>()
 
@@ -176,7 +179,8 @@ export function mountShadowing(
     state.playState = 'loading'
     render()
 
-    const cached = audioUrlCache.get(phrase.id)
+    const cacheKey = `${phrase.id}:${profile.dialect}`
+    const cached = audioUrlCache.get(cacheKey)
     if (cached) {
       state.playState = 'playing'
       render()
@@ -190,13 +194,13 @@ export function mountShadowing(
     }
 
     try {
-      const result = await ttsSpeak({ text: phrase.spanish })
+      const result = await ttsSpeak({ text: phrase.spanish, dialect: profile.dialect })
       const { audioBase64, mimeType } = result.data
       const byteChars = atob(audioBase64)
       const bytes = new Uint8Array(byteChars.length)
       for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i)
       const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }))
-      audioUrlCache.set(phrase.id, url)
+      audioUrlCache.set(cacheKey, url)
 
       state.playState = 'playing'
       state.usedFallbackVoice = false

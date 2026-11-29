@@ -620,3 +620,44 @@ project, rather than claiming untested paths are proven.
 
 **Status:** 44 tests pass, clean typecheck, pushed. Shadowing is real;
 what's unverified is named explicitly, not glossed over.
+
+## 2026-11-29 — One voice per dialect, not one voice total
+
+**Asked for:** while picking an ElevenLabs voice, Adrian asked whether to
+add every available Puerto Rican voice and also grab other dialects —
+then said plainly: every dialect should have its own person so the learner
+can actually hear the accent.
+
+**Decided:** that's a real architecture change, not just "add more voices"
+— the single `ELEVENLABS_VOICE_ID` from the last entry only ever used one
+voice for every dialect. Rebuilt `functions/src/tts.ts` around
+`ELEVENLABS_VOICE_IDS`, one secret holding a JSON map
+`{dialectId: voiceId}`, instead of 21 separate secrets (too much
+boilerplate) or one shared voice (defeats the point). A dialect missing
+from the map isn't an error — it degrades to the same honest browser-TTS
+fallback already built, so Adrian can add the 21 dialects' voices
+incrementally instead of needing all of them before anything works. Also
+decided, and said plainly in `CLAUDE.md`, that some dialects (Equatorial
+Guinea especially) may have no real accent-specific voice in ElevenLabs'
+library at all — if so, that one just stays on the fallback rather than
+quietly wearing a different country's accent.
+
+**Built:** the dialect-keyed secret, a plain-code `parseVoiceMap` guard
+(malformed JSON degrades to "no voices configured," never a crashed
+function — same boundary as `parseModelResponse` for the tutor), updated
+`src/ui/shadowing.ts` to send `profile.dialect` with each request, and
+fixed the audio session-cache key to `phraseId:dialect` instead of just
+`phraseId` — a "shared" phrase (e.g. "¿Cómo estás?") is voiced in whichever
+dialect the current learner picked, so the same phrase genuinely needs
+different cached audio for a Mexican learner vs. a Puerto Rican one.
+
+**Also, in this same stretch:** walked Adrian through ElevenLabs' own
+onboarding (platform picker, use-case survey) and the Voice Library UI
+live, since those are his account/browser, not something to do for him.
+Confirmed the Voice Library does have real Puerto Rican options not
+locked behind a paid plan (Carlos Figueroa, Danny, among others).
+
+**Status:** README now lists all 21 dialects with suggested Voice Library
+search terms, so Adrian can work through them at his own pace rather than
+all at once. Code is ready for however many he adds; none are wired in
+yet.

@@ -35,21 +35,45 @@ restarting the emulators — the emulator runs the compiled `functions/lib/`,
 not the TypeScript source directly.
 
 To try shadowing's higher-quality voice locally, get a free
-[ElevenLabs](https://elevenlabs.io/) API key, then:
+[ElevenLabs](https://elevenlabs.io/) API key, then add one voice per
+dialect you want covered — every dialect gets its own voice, not one
+generic "Spanish" voice for everything:
 
 1. Go to the [Voice Library](https://elevenlabs.io/app/voice-library),
-   filter by Spanish, and look for a Caribbean/Puerto Rican accent voice —
-   click "Add to my voices" on one you like (the API can't use a voice
-   you haven't added to your own account).
-2. Open "My Voices" in your ElevenLabs dashboard and copy that voice's id.
-3. Add both lines to `functions/.secret.local`:
+   filter by Spanish, then by accent/nationality. Click "Add to my voices"
+   on one you like per dialect (the API can't use a voice you haven't
+   added to your own account). Suggested search terms, one per dialect —
+   not every one will have good (or any) results, and that's fine, a
+   dialect with no voice yet just falls back to your browser's voice:
+
+   | Dialect | Search term | | Dialect | Search term |
+   |---|---|---|---|---|
+   | `ar` Argentina | Argentinian | | `ni` Nicaragua | Nicaraguan |
+   | `bo` Bolivia | Bolivian | | `pa` Panama | Panamanian |
+   | `cl` Chile | Chilean | | `py` Paraguay | Paraguayan |
+   | `co` Colombia | Colombian | | `pe` Peru | Peruvian |
+   | `cr` Costa Rica | Costa Rican | | `pr` Puerto Rico | Puerto Rican |
+   | `cu` Cuba | Cuban | | `es` Spain | Castilian / Peninsular |
+   | `do` Dominican Rep. | Dominican | | `uy` Uruguay | Uruguayan |
+   | `ec` Ecuador | Ecuadorian | | `ve` Venezuela | Venezuelan |
+   | `sv` El Salvador | Salvadoran | | `gq` Eq. Guinea | (unlikely to exist) |
+   | `gt` Guatemala | Guatemalan | | `mx` Mexico | Mexican |
+   | `hn` Honduras | Honduran | | | |
+
+2. Open "My Voices" in your ElevenLabs dashboard and copy each voice's id.
+3. Add all of it to `functions/.secret.local` — `ELEVENLABS_VOICE_IDS` is
+   one JSON object mapping dialect id → voice id, not one id:
    ```
    GROQ_API_KEY=your-groq-key-here
    ELEVENLABS_API_KEY=your-elevenlabs-key-here
-   ELEVENLABS_VOICE_ID=the-voice-id-you-copied
+   ELEVENLABS_VOICE_IDS={"pr":"voice-id-for-pr","mx":"voice-id-for-mx"}
    ```
-Without this, shadowing still works — it falls back to your browser's
-built-in voice (robotic, but functional) and says so on screen.
+   Add dialects to that JSON object as you go — you don't need all 21 at
+   once. Restart the emulators after editing `.secret.local` (it's only
+   read at startup).
+
+Without any of this, shadowing still works — it falls back to your
+browser's built-in voice (robotic, but functional) and says so on screen.
 
 **If the tutor fails with a TLS/certificate error** (`unable to verify the
 first certificate`) instead of a real reply: this machine's network (some
@@ -94,15 +118,16 @@ deploy it for real people to use:
    ```
    Deploy with `firebase deploy --only functions`. The key never reaches the
    browser — the client calls the `tutorTurn` Cloud Function, which calls Groq.
-7. For shadowing's higher-quality voice: get a free
-   [ElevenLabs](https://elevenlabs.io/) key and a voice id (see above),
-   then:
+7. For shadowing's higher-quality voices: get a free
+   [ElevenLabs](https://elevenlabs.io/) key and your dialect→voice JSON
+   (see above), then:
    ```bash
    firebase functions:secrets:set ELEVENLABS_API_KEY
-   firebase functions:secrets:set ELEVENLABS_VOICE_ID
+   firebase functions:secrets:set ELEVENLABS_VOICE_IDS
    ```
-   (The voice id isn't actually sensitive, just account-specific — it's
-   stored as a secret anyway so it resolves the same way as the key.)
+   (paste the whole JSON object as the secret's value). Not actually
+   sensitive, just account-specific — stored as a secret anyway so it
+   resolves the same way as the key.
 8. (Optional, later) A Google AI Studio key if you want to opt in to the
    higher-quality Gemini mode.
 
