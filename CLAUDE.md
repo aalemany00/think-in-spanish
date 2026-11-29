@@ -274,11 +274,30 @@ is supposed to show, not a crash. Actually recording audio, playing it
 back, and the full completion write couldn't be verified here (no real
 microphone in this sandbox) — the completion/stage-update code is the
 same pattern as `completeLesson`, already proven live elsewhere, plus unit
-tests, but that's inference, not a live proof of this specific path. The
-ElevenLabs call itself is also unverified — no key exists yet. **Adrian
-should verify both on his own machine**: that recording → playback →
-"Mark complete" actually works, and, once he adds an ElevenLabs key/voice,
-that the voice sounds right before trusting either is solid.
+tests, but that's inference, not a live proof of this specific path.
+
+**Real ElevenLabs voices are now configured for all 3 deep-tier dialects**
+(`es`, `mx`, `pr`) — Adrian already had several Spanish-accented voices
+added to his ElevenLabs account from earlier browsing; rather than adding a
+brand-new one per dialect, picked one already-added voice per dialect best
+matching the accent (Emilio for `es`, Silverio for `mx`, Danny for `pr`),
+created a new restricted API key (Text-to-Speech access only, named
+`think-in-spanish`) via the Claude-in-Chrome extension against Adrian's real
+ElevenLabs account, and wrote both the key and the
+`{dialectId: voiceId}` map into `functions/.secret.local`. The other 18
+("light" tier) dialects have no dedicated voice in Adrian's account yet —
+ElevenLabs' library didn't surface a convincing accent-specific voice for
+them in a first pass, so they still fall back to browser TTS, same as
+before. **Still unverified**: the emulators haven't been restarted to pick
+up the new secret values yet (this session's sandbox couldn't run the
+rebuild/restart commands — a permission-classifier limitation, not a code
+issue), so the actual ElevenLabs API call (does the key work, does audio
+come back, does it sound like the right accent) is still untested.
+**Adrian should verify both on his own machine**: that recording →
+playback → "Mark complete" actually works, and, after running
+`npm run build --prefix functions` and restarting the emulators, that
+shadowing's "Play phrase" for Spain/Mexico/Puerto Rico uses the real voice
+and sounds right before trusting it's solid.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:

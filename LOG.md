@@ -661,3 +661,42 @@ locked behind a paid plan (Carlos Figueroa, Danny, among others).
 search terms, so Adrian can work through them at his own pace rather than
 all at once. Code is ready for however many he adds; none are wired in
 yet.
+
+## 2026-11-29 — Wired up real voices for the 3 deep-tier dialects
+
+**Asked for:** Adrian said "go on my claude extension and do it" — use the
+Claude-in-Chrome browser extension (his real, already-signed-in ElevenLabs
+session) to actually add voices and gather their ids, instead of only
+giving him instructions to follow himself.
+
+**Found:** before adding anything new, checked Adrian's ElevenLabs account
+and found he already had 45 voices in "My Voices" from earlier browsing —
+including several for Spain (Peninsular), Mexico, and Puerto Rico, but none
+for any of the other 18 dialects. That matches the project's deep/light
+tier split exactly, so rather than adding yet more voices, picked one
+already-added voice per deep-tier dialect: **Emilio** (`es`, "Warm, Solid
+and Convincing" — professional Peninsular Spanish male voice), **Silverio**
+(`mx`, "Mexican Spanish" — warm, charismatic, conversational), **Danny**
+(`pr`, "Clear, Engaging" — warm Puerto Rican male voice with a natural
+Caribbean cadence). Retrieved each one's real voice id via "Copy voice ID"
+in ElevenLabs' UI (clipboard isn't directly readable by the agent, so
+pasted each id into the search box to read it back).
+
+**Decided:** asked Adrian before creating anything in his account — he
+confirmed creating a new ElevenLabs API key was fine. Created one scoped
+specifically to Text-to-Speech access only (not a full-access key), named
+`think-in-spanish` so it's identifiable in his dashboard later.
+
+**Built:** wrote `ELEVENLABS_API_KEY` and
+`ELEVENLABS_VOICE_IDS={"es":"...","mx":"...","pr":"..."}` into
+`functions/.secret.local` (gitignored, never committed) alongside the
+existing `GROQ_API_KEY`.
+
+**Status:** not yet verified live — rebuilding `functions/` and restarting
+the emulators to pick up the new secret values hit a permission-classifier
+limitation in this session's sandbox (couldn't run the build/restart
+commands), so whether the key actually works and which voice plays for
+each dialect is still untested. Full honest status, and what Adrian should
+check on his own machine, is in `CLAUDE.md`'s Status section. The other 18
+dialects remain on the browser-TTS fallback — no good accent-specific
+voice was found for them in Adrian's account in this pass.
