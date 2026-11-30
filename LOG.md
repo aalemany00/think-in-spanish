@@ -728,3 +728,31 @@ rule, not something fixable in `functions/src/tts.ts`.
 
 **Status:** not decided yet — this is Adrian's call (cost vs. effort vs.
 "good enough for now"), not something to pick for him.
+
+## 2026-11-30 — Switched to Voice Design; hit the free-tier's 3-voice cap
+
+**Asked for:** Adrian chose option 2 from the previous entry — use
+ElevenLabs' Voice Design feature instead of paying. Then, mid-task, asked
+for something new: multiple different voices per dialect, not the same
+one person every time, and the voices should sound distinct from each
+other.
+
+**Built:** designed and saved one voice per deep-tier dialect via
+ElevenLabs' Voice Design (text prompt + a real Spanish preview line, so
+the generation is actually judged on Spanish speech, not English) —
+**Rodrigo** (`es`), **Valentina** (`mx`), **Pedro** (`pr`), each a
+distinct age/gender/tone combination. Replaced the old Voice Library ids
+in `ELEVENLABS_VOICE_IDS` with these 3 and rebuilt `functions/`.
+
+**Found, not guessed:** Voice Design's free tier caps total voices
+created at **3, permanently** (confirmed live — the "Create new" button
+for Voice Design turned into "Upgrade to create" right after the 3rd
+save). That cap was spent getting to 1 voice per deep-tier dialect, so
+Adrian's "multiple voices per dialect" ask has no free path forward as
+of right now — it's a real platform limit, not a `tts.ts` gap.
+
+**Status:** asked Adrian how he wants to proceed (upgrade ElevenLabs,
+mix in free premade English-accent voices for variety despite the
+accent mismatch, or leave it at 1 real voice per dialect for now) rather
+than deciding it for him. Not yet verified live against the restarted
+emulators.

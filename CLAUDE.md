@@ -311,8 +311,32 @@ is working correctly. This changes the real options, not just a detail:
 ElevenLabs' **Voice Design** feature instead — designed voices are
 API-callable on free tier, so a text-prompted "warm, friendly, Puerto
 Rican-accented man" voice would work without paying, (3) accept the
-honest browser-TTS fallback as the real shadowing voice for now. This is
-Adrian's call to make — see `LOG.md` for the dated decision, once made.
+honest browser-TTS fallback as the real shadowing voice for now.
+
+**Adrian chose Voice Design.** Designed one free-tier-API-callable voice
+per deep-tier dialect with ElevenLabs' Voice Design tool (a text prompt +
+a Spanish preview line, not an existing Library pick): **Rodrigo**
+(`es`, Peninsular Spanish, confident/professional male), **Valentina**
+(`mx`, warm/upbeat female), **Pedro** (`pr`, warm/friendly male, Caribbean
+cadence). `ELEVENLABS_VOICE_IDS` now points at these 3 designed voice ids
+instead of the earlier Voice Library picks (Emilio/Silverio/Danny, which
+stay unusable on free tier). `functions/` rebuilt; emulator restart +
+live re-verification of "Play phrase" with the new ids is still pending.
+
+**Real constraint discovered, not yet resolved: Adrian then asked for
+multiple distinct voices per dialect** (so it isn't always the same
+person) instead of one. Voice Design's free tier caps creation at **3
+voices total, ever** — confirmed live: right after saving the 3rd
+(Rodrigo), the Voice Design card in "Voice Creation" switched from
+"Create new" to "Upgrade to create." So the 3 slots used are already
+spent on 1-per-dialect for the 3 deep-tier dialects; there is no free way
+to design additional ones right now. Real options, not decided yet: (1)
+pay to unlock more Voice Design generations, (2) mix in ElevenLabs'
+~22 free premade voices (English-labeled, no real Spanish accent, but
+API-usable and at least a different "person") as a second/third voice
+per dialect, accepting the accent tradeoff, (3) leave it at one real
+voice per dialect for now and revisit if Adrian upgrades later. See
+`LOG.md` for whichever Adrian picks.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
