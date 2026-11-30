@@ -780,8 +780,25 @@ time. Updated the README's voice-setup instructions to match (the array
 shape, and the corrected Voice Design/premade-vs-Library guidance from
 the entry above).
 
-**Status:** `npm run build --prefix functions` typechecks clean. Not
-yet re-verified live — needs another emulator restart (Adrian's own
-terminal) to pick up the new array-shaped secret, then re-testing
-shadowing across a couple of different phrases in the same dialect to
-confirm the voice actually varies.
+**Verified live**, after Adrian restarted the emulators: shadowing's
+"Play phrase" for `pr` returned real audio with no fallback note — the
+array-shaped secret and new selection code both work.
+
+**Found and fixed a real quality gap before calling this done:** checked
+the hash-of-text selection against the actual 9 `pr` phrases in a plain
+Node script rather than assuming it would spread evenly — it didn't.
+6 of 9 phrases hashed to the same voice, and one of the 3 voices never
+got picked across the whole set. That's "not literally one voice" but
+still not what Adrian asked for. Switched to a round-robin: the client
+now sends which position the phrase is at in its own dialect's phrase
+list (`phraseIndex`), and the server picks `voiceIds[index % n]` —
+verified with the same kind of script to produce a perfect 3/3/3 split
+across all 9 `pr` phrases. Kept the old hash as a fallback for any
+future caller that doesn't have an index to send.
+
+**Status:** re-verified live after the fix — "Play phrase" still
+returns real audio (no fallback). The round-robin math is proven
+correct against the real phrase content; actually listening through all
+9 phrases to hear 3 distinct voices wasn't done (this sandbox has no
+speakers/mic to cycle through phrases, which requires completing each
+one). Everything built, typechecked, and pushed.

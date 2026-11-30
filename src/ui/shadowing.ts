@@ -2,7 +2,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
 import { completeShadowing } from '../logic/shadowing.ts'
 import { saveProfile } from '../data/profile.ts'
-import type { ShadowingPhrase } from '../content/shadowing.ts'
+import { shadowingPhrasesForDialect, type ShadowingPhrase } from '../content/shadowing.ts'
 import type { UserProfile } from '../types.ts'
 
 interface TtsResponse {
@@ -10,7 +10,10 @@ interface TtsResponse {
   mimeType: string
 }
 
-const ttsSpeak = httpsCallable<{ text: string; dialect: string }, TtsResponse>(functions, 'ttsSpeak')
+const ttsSpeak = httpsCallable<{ text: string; dialect: string; phraseIndex?: number }, TtsResponse>(
+  functions,
+  'ttsSpeak',
+)
 
 // Session-only cache, keyed by phrase + dialect: a "shared" phrase is voiced
 // in whichever dialect the current learner picked, not one fixed accent, so
@@ -194,7 +197,17 @@ export function mountShadowing(
     }
 
     try {
-      const result = await ttsSpeak({ text: phrase.spanish, dialect: profile.dialect })
+      // A round-robin index within this dialect's own phrase list (not a
+      // hash of the text) — guarantees the dialect's voices actually get
+      // spread across its handful of phrases, instead of hash luck
+      // leaving one voice picked almost every time on a small phrase set.
+      const dialectPhrases = shadowingPhrasesForDialect(profile.dialect)
+      const phraseIndex = dialectPhrases.findIndex((p) => p.id === phrase.id)
+      const result = await ttsSpeak({
+        text: phrase.spanish,
+        dialect: profile.dialect,
+        ...(phraseIndex >= 0 ? { phraseIndex } : {}),
+      })
       const { audioBase64, mimeType } = result.data
       const byteChars = atob(audioBase64)
       const bytes = new Uint8Array(byteChars.length)

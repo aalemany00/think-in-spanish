@@ -349,8 +349,24 @@ hashing the phrase's own text — deterministic per phrase (so the
 client's existing `phraseId:dialect` audio cache stays correct, a given
 phrase doesn't change voice on replay) while different phrases spread
 across the dialect's voices, so a learner genuinely hears more than one
-person. Typechecks clean; not yet re-verified live against the restarted
-emulators with the new array-shaped secret.
+person. **Verified live**, and found and fixed a real quality problem before
+calling it done: with the emulators restarted and the array-shaped
+secret loaded, shadowing's "Play phrase" for `pr` returned real audio
+(200, no fallback note) — the multi-voice setup works. But the first
+selection approach (hashing the phrase's Spanish text) was checked
+against the actual 9-phrase `pr` content in a standalone script and
+turned out lumpy by chance — 6 of 9 phrases landed on the same voice,
+one voice never got picked at all. That would have technically satisfied
+"not always the same person" while still mostly failing Adrian's actual
+ask. Fixed by having the client (`src/ui/shadowing.ts`) send the
+phrase's round-robin position within its own dialect's phrase list
+(`phraseIndex`), and `pickVoiceId` (`functions/src/tts.ts`) uses
+`index % voiceCount` when given an index — a guaranteed even spread
+(verified: a perfect 3/3/3 split across the 9 `pr` phrases) instead of
+hash luck. Falls back to the old text-hash approach when no index is
+given, for any future caller (e.g. a tutor-chat read-aloud) that doesn't
+track one. Re-verified live after this fix: "Play phrase" still returns
+real audio (200, no fallback) with `phraseIndex` wired through.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
