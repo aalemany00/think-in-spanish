@@ -9,7 +9,9 @@ import { lessonsForDialect } from './content/lessons.ts'
 import { shadowingPhrasesForDialect } from './content/shadowing.ts'
 import { cultureEntryForDialect } from './content/culture.ts'
 import { createProfile, getProfile } from './data/profile.ts'
-import type { UserProfile } from './types.ts'
+import { dialectName } from './logic/dialects.ts'
+import { themeForDialect } from './logic/dialectTheme.ts'
+import type { Goal, SkillId, UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
 import { mountCulture } from './ui/culture.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
@@ -18,7 +20,76 @@ import { mountOnboarding } from './ui/onboarding.ts'
 import { mountShadowing } from './ui/shadowing.ts'
 import { mountTutorChat } from './ui/tutorChat.ts'
 
+import prHero from './assets/pr-hero.webp'
+import prSidebar from './assets/pr-sidebar.webp'
+import prPostcard from './assets/pr-postcard.webp'
+import mxHero from './assets/mx-hero.webp'
+import esHero from './assets/es-hero.webp'
+import tileChat from './assets/tile-chat.webp'
+import tileShadowing from './assets/tile-shadowing.webp'
+import tileCulture from './assets/tile-culture.webp'
+import tileFlashcards from './assets/tile-flashcards.webp'
+
+/** Maps the filenames in dialectTheme.ts to the actual Vite-resolved asset URLs — only the 3 deep-tier dialects have entries, by design. */
+const HERO_IMAGES: Record<string, string> = { 'pr-hero.webp': prHero, 'mx-hero.webp': mxHero, 'es-hero.webp': esHero }
+const SIDE_IMAGES: Record<string, string> = { 'pr-sidebar.webp': prSidebar }
+
 const app = document.querySelector<HTMLDivElement>('#app')!
+
+type ViewId = 'home' | 'lesson' | 'chat' | 'shadowing' | 'culture' | 'flashcards'
+
+const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'lesson', label: 'Lessons', icon: 'lessons' },
+  { id: 'chat', label: 'Tutor Chat', icon: 'chat' },
+  { id: 'shadowing', label: 'Shadowing', icon: 'shadowing' },
+  { id: 'culture', label: 'Culture', icon: 'culture' },
+  { id: 'flashcards', label: 'Flashcards', icon: 'flashcards' },
+]
+
+const ICON_PATHS: Record<string, string> = {
+  home: '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
+  lessons: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15"/>',
+  chat: '<path d="M21 11a9 9 0 0 1-9 8H8l-5 3 1-6a9 9 0 1 1 17-5Z"/><path d="M7 11h.1m5 0h.1m5 0h.1"/>',
+  shadowing: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+  culture: '<path d="m3 8 9-5 9 5H3zm1 12h16M2 22h20M6 9v9m6-9v9m6-9v9"/>',
+  flashcards:
+    '<rect x="5" y="4" width="15" height="16" rx="2" transform="rotate(8 12 12)"/><path d="m4 7-2 11 3 2M9 9h7m-7 4h5"/>',
+  'sign-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  progress: '<path d="M3 20V10h4v10zm7 0V5h4v15zm7 0V2h4v18z"/>',
+  target: '<circle cx="10" cy="14" r="9"/><circle cx="10" cy="14" r="5"/><path d="m10 14 10-10m-4 0h4v4"/>',
+}
+
+function icon(name: string): string {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] ?? ''}</svg>`
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+}
+
+/** One phrase per goal the learner picked in onboarding — falls back to a generic one for a goal not in this list, or none picked. */
+const GOAL_TEXT: Partial<Record<Goal, string>> = {
+  connect_with_family: 'Conversar con mi familia con más confianza.',
+  hold_conversation: 'Sostener una conversación real, sin traducir primero.',
+  understand_media: 'Entender películas, música y shows en español.',
+  read_novels: 'Leer una novela completa en español.',
+  write_fluently: 'Escribir con fluidez y naturalidad.',
+  travel_comfortably: 'Viajar y desenvolverme con comodidad en español.',
+  school_or_work: 'Usar el español con confianza en la escuela o el trabajo.',
+}
+
+function goalText(profile: UserProfile): string {
+  const known = profile.goals.find((goal) => GOAL_TEXT[goal])
+  return (known && GOAL_TEXT[known]) ?? 'Pensar en español, un poco más cada día.'
+}
+
+const SKILL_LABELS: [SkillId, string][] = [
+  ['reading', 'Lectura'],
+  ['listening', 'Escucha'],
+  ['speaking', 'Habla'],
+  ['writing', 'Escritura'],
+]
 
 function renderLoading(): void {
   app.innerHTML = '<p class="hint">Loading…</p>'
@@ -39,115 +110,231 @@ function renderBackendUnreachable(error: unknown): void {
   `
 }
 
+/**
+ * Renders the persistent sidebar + top bar once per navigation (re-rendering
+ * the whole shell is simpler and safe for an app this size than patching it
+ * in place) and returns the empty `#view` element each screen mounts into.
+ */
+function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
+  const theme = themeForDialect(profile.dialect)
+  const root = document.documentElement.style
+  root.setProperty('--accent', theme.accent)
+  root.setProperty('--secondary', theme.secondary)
+  root.setProperty('--soft', theme.soft)
+
+  const sideImageUrl = theme.sideImage ? SIDE_IMAGES[theme.sideImage] : undefined
+
+  app.innerHTML = `
+    <div class="shell">
+      <aside class="side">
+        <button class="brand" type="button" data-go="home" aria-label="Home"><span class="flower-logo" aria-hidden="true">✿</span><span aria-hidden="true">Think in<br><em>Spanish</em></span></button>
+        <nav class="shell-nav" aria-label="Main navigation">
+          ${NAV_ITEMS.map(
+            (item) =>
+              `<button type="button" data-go="${item.id}" class="${item.id === active ? 'active' : ''}" aria-current="${item.id === active ? 'page' : 'false'}" aria-label="${item.label}">${icon(item.icon)}<span aria-hidden="true">${item.label}</span></button>`,
+          ).join('')}
+          <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
+        </nav>
+        <hr class="side-rule">
+        <button class="side-action" type="button" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
+        ${sideImageUrl ? `<div class="side-art" style="background-image:url('${sideImageUrl}')" aria-hidden="true"></div>` : ''}
+      </aside>
+      <main class="workspace">
+        <header class="top">
+          <span class="dialect-badge">Español · ${escapeHtml(dialectName(profile.dialect))}</span>
+        </header>
+        <div id="view"></div>
+      </main>
+    </div>
+  `
+
+  app.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((btn) => {
+    btn.addEventListener('click', () => navigateTo(btn.dataset.go as ViewId, profile))
+  })
+  app.querySelectorAll('[data-role="sign-out"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      void signOut()
+    })
+  })
+
+  return app.querySelector<HTMLElement>('#view')!
+}
+
+function navigateTo(id: ViewId, profile: UserProfile): void {
+  switch (id) {
+    case 'home':
+      renderHome(profile)
+      break
+    case 'lesson':
+      openLesson(profile)
+      break
+    case 'chat': {
+      const view = renderShell(profile, 'chat')
+      mountTutorChat(view, profile, () => renderHome(profile))
+      break
+    }
+    case 'shadowing':
+      openShadowing(profile)
+      break
+    case 'culture':
+      openCulture(profile)
+      break
+    case 'flashcards': {
+      const view = renderShell(profile, 'flashcards')
+      mountFlashcards(view, profile, () => renderHome(profile))
+      break
+    }
+  }
+}
+
 function openLesson(profile: UserProfile): void {
+  const view = renderShell(profile, 'lesson')
   const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
   if (!lesson) {
-    app.innerHTML = `
+    view.innerHTML = `
       <div class="onboarding">
         <h1>No lessons due</h1>
         <p class="hint">You've completed every lesson available for your dialect so far — more are on the way.</p>
-        <div class="nav"><button type="button" data-role="back">Back</button></div>
       </div>
     `
-    app.querySelector('[data-role="back"]')?.addEventListener('click', () => renderHome(profile))
     return
   }
-  mountLesson(app, profile, lesson, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  mountLesson(view, profile, lesson, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
 function openShadowing(profile: UserProfile): void {
+  const view = renderShell(profile, 'shadowing')
   const phrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
   if (!phrase) {
-    app.innerHTML = `
+    view.innerHTML = `
       <div class="onboarding">
         <h1>No shadowing phrases due</h1>
         <p class="hint">You've practiced every phrase available for your dialect so far — more are on the way.</p>
-        <div class="nav"><button type="button" data-role="back">Back</button></div>
       </div>
     `
-    app.querySelector('[data-role="back"]')?.addEventListener('click', () => renderHome(profile))
     return
   }
-  mountShadowing(app, profile, phrase, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  mountShadowing(view, profile, phrase, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
 function openCulture(profile: UserProfile): void {
+  const view = renderShell(profile, 'culture')
   const rawEntry = cultureEntryForDialect(profile.dialect)
   const entry = nextCultureEntry(rawEntry, profile.completedCultureIds)
   if (!entry) {
     const message = rawEntry
       ? "You've already gone through your dialect's Culture page — nothing new yet."
       : "There's no researched Culture content for your dialect yet (only Spain, Mexico, and Puerto Rico have it so far) — rather than guess at history, this just stays empty for now."
-    app.innerHTML = `
+    view.innerHTML = `
       <div class="onboarding">
         <h1>Culture</h1>
         <p class="hint">${message}</p>
-        <div class="nav"><button type="button" data-role="back">Back</button></div>
       </div>
     `
-    app.querySelector('[data-role="back"]')?.addEventListener('click', () => renderHome(profile))
     return
   }
-  mountCulture(app, profile, entry, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  mountCulture(view, profile, entry, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
 function renderHome(profile: UserProfile): void {
+  const view = renderShell(profile, 'home')
   const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
   const shadowingPhrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
   const cultureEntry = nextCultureEntry(cultureEntryForDialect(profile.dialect), profile.completedCultureIds)
+  const theme = themeForDialect(profile.dialect)
+  const isOpen = profile.stage === 'open'
 
-  const guidedSection = `
-    <div class="skill-row">
-      <span class="hint">Today's lesson</span>
-      <h2 style="margin:0; font-size:20px;">${lesson ? lesson.title : "You're caught up"}</h2>
-      <p class="hint">${lesson ? lesson.objective : 'No new lessons for your dialect right now.'}</p>
-      ${lesson ? '<div class="nav"><button type="button" data-role="lesson">Start</button></div>' : ''}
-    </div>
-    <p class="hint">Tutor chat, shadowing, culture, and flashcards are also open any time if you'd rather do those first.</p>
-    <div class="nav">
-      <button type="button" data-role="tutor">Tutor chat</button>
-      <button type="button" data-role="shadowing">Shadowing</button>
-      <button type="button" data-role="culture">Culture</button>
-      <button type="button" data-role="flashcards">Flashcards</button>
-    </div>
-  `
+  const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art: string; done: boolean }[] = [
+    ...(isOpen
+      ? [{ id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson }]
+      : []),
+    { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
+    { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
+    { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
+    { id: 'flashcards', iconName: 'flashcards', label: 'Flashcards', desc: 'Repasa lo que has aprendido.', cls: 'flashcards', art: tileFlashcards, done: false },
+  ]
 
-  const openSection = `
-    <p class="hint">You've got enough of a base to pick what to practice yourself.</p>
-    <div class="nav">
-      <button type="button" data-role="lesson">Lessons${lesson ? '' : ' (done)'}</button>
-      <button type="button" data-role="tutor">Tutor chat</button>
-      <button type="button" data-role="shadowing">Shadowing${shadowingPhrase ? '' : ' (done)'}</button>
-      <button type="button" data-role="culture">Culture${cultureEntry ? '' : ' (done)'}</button>
-      <button type="button" data-role="flashcards">Flashcards</button>
-    </div>
-  `
+  const heroImageUrl = theme.heroImage ? HERO_IMAGES[theme.heroImage] : undefined
+  // Light-tier dialects have no commissioned photo, but the hero should still
+  // look like *their* dialect, not one fixed generic gradient — built from
+  // this dialect's own accent/secondary rather than a hardcoded pair.
+  const heroBg = heroImageUrl ? '' : `background-image:linear-gradient(135deg, ${theme.secondary}, ${theme.accent})`
 
-  app.innerHTML = `
-    <div class="onboarding">
-      <h1>Welcome back</h1>
-      <dl class="review">
-        <dt>Dialect</dt><dd>${profile.dialect}</dd>
-        <dt>Level</dt><dd>${profile.level.replace('_', ' ')}</dd>
-        <dt>Stage</dt><dd>${profile.stage}</dd>
-      </dl>
-      ${profile.stage === 'guided' ? guidedSection : openSection}
-      <div class="nav">
-        <button type="button" data-role="sign-out">Sign out</button>
+  view.innerHTML = `
+    <div class="greeting">
+      <h1>¡Qué bueno verte!</h1>
+      <p>Un poco más cerca de pensar en español.</p>
+    </div>
+    <div class="home-grid">
+      <div>
+        ${
+          !isOpen
+            ? `
+        <div class="hero" style="${heroBg}">
+          ${heroImageUrl ? `<div class="hero-photo" style="background-image:url('${heroImageUrl}')"></div>` : ''}
+          <div class="hero-text">
+            <div class="eyebrow">Tu próxima lección</div>
+            <h2>${lesson ? escapeHtml(lesson.title) : 'Ya estás al día'}</h2>
+            <p>${lesson ? escapeHtml(lesson.objective) : 'No hay lecciones nuevas para tu dialecto en este momento.'}</p>
+            ${lesson ? '<button type="button" class="primary" data-go="lesson">Comenzar lección <span>→</span></button>' : ''}
+          </div>
+        </div>
+        `
+            : ''
+        }
+        <div class="section-title"><h2>${isOpen ? '¿Qué hacemos hoy?' : 'Sigue practicando'}</h2></div>
+        <div class="tiles${isOpen ? ' all-tiles' : ''}">
+          ${tiles
+            .map(
+              (tile) => `
+            <button type="button" class="tile ${tile.cls}" data-go="${tile.id}" aria-label="${tile.label}${tile.done ? ' (done)' : ''}">
+              ${icon(tile.iconName)}
+              <h3 aria-hidden="true">${tile.label}${tile.done ? ' <span class="hint" style="font-size:11px;">(done)</span>' : ''}</h3>
+              <p aria-hidden="true">${tile.desc}</p>
+              <img class="art" src="${tile.art}" alt="">
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+        <div class="bottom-note">
+          <span>Poco a poco, palabra a palabra.</span>
+          <span>Tu espacio para pensar en español.</span>
+        </div>
       </div>
+      <aside class="rail">
+        <div class="panel">
+          <h2>${icon('progress')} Mi progreso</h2>
+          ${SKILL_LABELS.map(
+            ([key, label]) => `
+            <div class="skill">
+              <div class="skill-label"><span>${label}</span><span>${profile.skillsAtStart[key]} / 4</span></div>
+              <div class="track"><b style="width:${profile.skillsAtStart[key] * 25}%"></b></div>
+            </div>
+          `,
+          ).join('')}
+        </div>
+        <div class="panel goal">
+          <h2>${icon('target')} Mi meta</h2>
+          <p>${escapeHtml(goalText(profile))}</p>
+          <span class="flower-logo" aria-hidden="true">✿</span>
+        </div>
+        ${
+          profile.dialect === 'pr'
+            ? `
+        <figure class="postcard">
+          <img src="${prPostcard}" alt="Illustration of a Puerto Rico coastal sunset">
+          <figcaption>Un día a la vez.</figcaption>
+        </figure>
+        `
+            : ''
+        }
+      </aside>
     </div>
   `
-  app.querySelector('[data-role="lesson"]')?.addEventListener('click', () => openLesson(profile))
-  app.querySelector('[data-role="tutor"]')?.addEventListener('click', () => {
-    mountTutorChat(app, profile, () => renderHome(profile))
-  })
-  app.querySelector('[data-role="shadowing"]')?.addEventListener('click', () => openShadowing(profile))
-  app.querySelector('[data-role="culture"]')?.addEventListener('click', () => openCulture(profile))
-  app.querySelector('[data-role="flashcards"]')?.addEventListener('click', () => {
-    mountFlashcards(app, profile, () => renderHome(profile))
-  })
-  app.querySelector('[data-role="sign-out"]')?.addEventListener('click', () => {
-    void signOut()
+
+  view.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => {
+    el.addEventListener('click', () => navigateTo(el.dataset.go as ViewId, profile))
   })
 }
 

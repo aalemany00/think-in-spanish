@@ -417,6 +417,76 @@ shape that shouldn't exist once real users are on the current schema
 (same reasoning as every earlier instance of this). 54 tests pass (10
 new), clean typecheck.
 
-Visual design is being handled separately via ChatGPT; the app currently
-has plain neutral placeholder styling. Public repo:
+## Visual design
+
+Real design, not placeholder styling anymore. Adrian brought back a
+ChatGPT-generated interactive HTML/CSS/JS mockup (from the design-brief
+prompt handed off earlier) showing a persistent sidebar shell, warm
+paper/parchment background, Newsreader serif headings + Manrope sans
+body, and dialect-adaptive accent colors with real commissioned imagery
+for Puerto Rico (and texture-based imagery for Mexico/Spain). Interrogated
+scope before building (per this project's own practice): Adrian chose (1)
+the full persistent-sidebar layout over keeping the old page-by-page
+navigation, and (2) left the dialect-theming scope ("all 21 vs. deep-tier
+only") to my judgment.
+
+**Decided:** every one of the 21 dialects gets its own distinct accent
+color pair — not just the 3 deep-tier ones — because CLAUDE.md's own
+original "Dialect coverage" section already promised light-tier dialects
+"its own accent color, not a placeholder" back when the tier system was
+first designed; this is that promise kept at the visual layer
+(`src/logic/dialectTheme.ts`). Only the 3 deep-tier dialects additionally
+get real imagery (hero photo/art, from the ChatGPT mockup's actual
+generated assets, extracted and saved under `src/assets/`) — there's no
+commissioned visual for the other 18, so they get color only, honestly,
+not a stand-in photo pretending to be one.
+
+**Built:**
+- `src/style.css` — full rewrite: design tokens as CSS custom properties
+  (`--paper`/`--ink`/`--accent`/`--secondary`/`--soft`/`--line`, swapped
+  live per dialect), the persistent `.shell`/`.side`/`.workspace` layout,
+  `.hero`/`.tiles`/`.panel`/`.rail` home-screen components, and a mobile
+  breakpoint that collapses the sidebar into a bottom tab bar (matching
+  the mockup exactly, including reduced-motion handling). Existing
+  screens' classes (`.onboarding`, `.skill-row`, `.chat-bubble`, etc.)
+  were reskinned in place with the new tokens rather than rewritten —
+  lower risk than rewriting 7 already-tested UI files' markup for a
+  visual-only change.
+- `src/main.ts` — restructured from "each screen replaces the whole
+  page" to a persistent shell: `renderShell()` renders the sidebar/top
+  bar once per navigation and returns the empty `#view` container each
+  screen mounts into; `navigateTo()` routes sidebar clicks. Applies the
+  active dialect's theme as CSS custom properties on every render. The
+  home screen itself was rebuilt to the mockup's hero/tiles/rail layout,
+  driven by real profile data (next lesson, skill bars from
+  `skillsAtStart`, a goal sentence derived from `profile.goals`, and the
+  Puerto Rico-only postcard illustration) — nothing fabricated (no fake
+  notifications/profile-editing modals from the mockup; those aren't
+  real features here, so they aren't shown).
+- `src/logic/dialectTheme.ts` — the accent/secondary/soft color (all 21)
+  and hero/sidebar imagery (deep tier only) per dialect, with a test
+  verifying every dialect has a distinct color and only deep-tier
+  dialects claim imagery.
+
+**Verified live**, and found and fixed two real bugs before calling it
+done, not just eyeballing a success case: (1) the light-tier hero
+fallback was a single hardcoded gradient regardless of dialect — fixed
+to build the gradient from that dialect's own accent/secondary, checked
+against Argentina (light tier, no imagery) and confirmed its hero now
+reflects its own slate-blue/tan pair; (2) icon+text sidebar/nav/tile
+buttons had **no accessible name at all** (confirmed via the
+accessibility tree, not assumed) — browsers don't reliably fold
+`aria-hidden` icon markup into a button's computed name the way the
+first draft assumed. Fixed with explicit `aria-label`s on every such
+button, re-verified via the accessibility tree that every nav/tile/
+sign-out button now reports its real name. Also caught, before shipping,
+that the mobile bottom bar hid the "Sign out" action entirely (the
+mockup's own layout assumed a profile-icon path to it that this app
+doesn't have) — added a mobile-only duplicate so signing out is always
+reachable. Manually walked a fresh Puerto Rico account through Home →
+Lesson → Culture → Shadowing → Tutor Chat → Flashcards and a fresh
+Argentina (light-tier) account through Home, at both desktop and mobile
+widths. 57 tests pass (3 new), clean typecheck.
+
+Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

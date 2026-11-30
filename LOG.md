@@ -892,3 +892,59 @@ profile shape real users won't have.
 live. Not yet covered: the reflection prompts are brand new UX, not yet
 checked by Adrian himself for whether "light engagement" actually feels
 right in practice.
+
+## 2026-12-01 — Real visual design applied (ChatGPT mockup → the app)
+
+**Asked for:** apply the visual design. Adrian had asked ChatGPT for a
+design using a prompt I wrote (describing the app/content/audience, no
+visual direction baked in) and brought back a full interactive HTML/CSS/
+JS mockup — a persistent sidebar shell, warm paper background, Newsreader
+serif + Manrope sans, dialect-adaptive colors and imagery.
+
+**Interrogated before building:** asked whether to adopt the mockup's
+full persistent-sidebar navigation or keep the existing page-by-page
+navigation with just new colors/fonts. Adrian chose the full sidebar
+layout. Asked whether all 21 dialects should get their own accent color
+or just the 3 deep-tier ones; Adrian left that call to me — went with
+**all 21 get a distinct color, only the 3 deep-tier ones also get real
+imagery**, since CLAUDE.md's original "Dialect coverage" section already
+promised every light-tier dialect "its own accent color, not a
+placeholder" back when the tier system was designed. This is that
+promise kept at the visual layer, not a new decision.
+
+**Built:** extracted the mockup's actual embedded image assets (decoded
+the base64 `data:` URIs it generated) into `src/assets/` — real Puerto
+Rico photography and a sentry-tower sidebar illustration, plus texture
+images for Mexico/Spain and activity-tile art. New
+`src/logic/dialectTheme.ts` maps all 21 dialects to an
+accent/secondary/soft color triple (imagery only for es/mx/pr). Full
+rewrite of `src/style.css` to the mockup's design tokens and component
+system. Restructured `src/main.ts` from "each screen replaces the whole
+page" to a persistent shell (`renderShell()`/`navigateTo()`) that
+applies the active dialect's theme as CSS custom properties and mounts
+each screen into a shared `#view` container. Rebuilt the home screen to
+the mockup's hero/tiles/rail layout using real profile data — no
+fabricated features (the mockup's demo notifications/profile-editing
+modals aren't real here, so they're not shown).
+
+**Found and fixed two real bugs via live verification, not assumed
+correct:**
+1. The light-tier hero fallback used one hardcoded gradient for every
+   dialect without imagery, ignoring that dialect's own theme color —
+   fixed to build the gradient from the dialect's actual
+   accent/secondary, checked against Argentina.
+2. Sidebar/nav/tile buttons mixing an icon and a text label had **no
+   accessible name** — checked the actual accessibility tree rather than
+   assuming icon+`aria-hidden`-text patterns work, found every such
+   button reported blank, fixed with explicit `aria-label`s, and
+   re-verified the tree reports correct names afterward. Also caught
+   that the mobile bottom nav bar hid "Sign out" entirely (the mockup
+   assumed a profile-icon path this app doesn't have) — added a
+   mobile-only duplicate control so signing out is always reachable.
+
+**Status:** 57 tests pass (3 new), clean typecheck. Verified live: a
+fresh Puerto Rico account through Home → Lesson → Culture → Shadowing →
+Tutor Chat → Flashcards (real photo, sidebar art, postcard, and correct
+teal/rust theme throughout), and a fresh Argentina (light-tier) account
+confirming its own distinct color shows with no imagery. Checked both
+desktop and mobile-width layouts.
