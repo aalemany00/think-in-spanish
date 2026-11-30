@@ -15,10 +15,13 @@ const ELEVENLABS_API_KEY = defineSecret('ELEVENLABS_API_KEY')
 // voices per dialect and the exact JSON shape.
 const ELEVENLABS_VOICE_IDS = defineSecret('ELEVENLABS_VOICE_IDS')
 
-// Chosen for Spanish quality over eleven_flash_v2.5/turbo — this is a
-// pronunciation reference the learner listens closely to, so quality
-// matters more than latency.
-const ELEVENLABS_MODEL = 'eleven_multilingual_v2'
+// eleven_v3 — chosen by ear, not guessed: generated the same phrase with
+// the same voice through eleven_multilingual_v2 (default and tuned
+// voice_settings), eleven_turbo_v2_5 (tuned), and eleven_v3, and Adrian
+// picked v3 as the least robotic-sounding after listening to all four.
+// Costs the same as multilingual_v2 (1 credit/char via the API, per
+// ElevenLabs' pricing page) — no free-tier budget tradeoff either way.
+const ELEVENLABS_MODEL = 'eleven_v3'
 
 interface TtsRequest {
   text: string

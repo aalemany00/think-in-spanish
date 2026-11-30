@@ -368,6 +368,25 @@ given, for any future caller (e.g. a tutor-chat read-aloud) that doesn't
 track one. Re-verified live after this fix: "Play phrase" still returns
 real audio (200, no fallback) with `phraseIndex` wired through.
 
+**Then Adrian listened to all 9 and said they sound robotic — a real
+quality problem, not a false alarm.** Investigated rather than guessed:
+`functions/src/tts.ts` was calling ElevenLabs with no `voice_settings` at
+all, so every voice used flat defaults, which tends toward monotone
+delivery. Generated the *same* phrase through the *same* voice (Pedro)
+four different ways — (A) current setup, (B) `eleven_multilingual_v2`
+with tuned `voice_settings` (lower stability, added style), (C)
+`eleven_v3` (ElevenLabs' newer, more expressive model), (D)
+`eleven_turbo_v2_5` with the same tuning as B — played all four for
+Adrian through the Browser pane (temporarily copied into
+`public/voice-samples/`, served by the real dev server so playback
+actually reaches his speakers; removed again afterward, never
+committed). **Adrian picked (C), eleven_v3.** Switched
+`ELEVENLABS_MODEL` in `tts.ts` from `eleven_multilingual_v2` to
+`eleven_v3` — confirmed via ElevenLabs' pricing page that v3 costs the
+same 1 credit/character as multilingual_v2, so this isn't a free-tier
+budget tradeoff. Rebuilt and **re-verified live**: shadowing's "Play
+phrase" still returns real audio (200, no fallback) with the new model.
+
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

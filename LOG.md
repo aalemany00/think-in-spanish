@@ -802,3 +802,36 @@ correct against the real phrase content; actually listening through all
 9 phrases to hear 3 distinct voices wasn't done (this sandbox has no
 speakers/mic to cycle through phrases, which requires completing each
 one). Everything built, typechecked, and pushed.
+
+## 2026-12-01 — Adrian listened: "they all sound robotic"
+
+**Found, not assumed:** Adrian asked to actually hear all 9 phrases
+confirmed distinct, so real audio for the 9 `pr` phrases was generated
+directly from ElevenLabs' API (same voice IDs, same call shape as the
+app) and played for him through the Browser pane — temporarily copying
+the files + a tiny player page into `public/voice-samples/` so a real
+dev-server-served page (not a sandboxed static snapshot) could actually
+reach his speakers; removed again right after, nothing committed. His
+verdict: all of them sound robotic. Investigated why instead of
+guessing a fix: `functions/src/tts.ts` has never set `voice_settings` on
+the ElevenLabs request, so every voice has been running on flat
+defaults, which pushes toward monotone delivery regardless of which
+voice is speaking.
+
+**Compared models/settings by ear, not by spec:** generated the exact
+same phrase through the exact same voice (Pedro) four ways — current
+setup, `eleven_multilingual_v2` with tuned `voice_settings` (stability
+0.3, style 0.4), `eleven_v3`, and `eleven_turbo_v2_5` with the same
+tuning — and played all four back to back. Adrian picked `eleven_v3`.
+
+**Built:** switched `ELEVENLABS_MODEL` to `eleven_v3` in
+`functions/src/tts.ts`. Checked ElevenLabs' pricing page before treating
+this as free — v3 and multilingual_v2 both cost 1 credit/character via
+the API, so this doesn't eat into the free-tier budget any faster.
+
+**Status:** rebuilt, re-verified live — shadowing's "Play phrase" still
+returns real audio (no fallback) with the new model. Not yet re-checked
+whether `eleven_v3` actually sounds *better* across the other 8 phrases
+or the `es`/`mx` voices too, just the one Adrian explicitly approved —
+worth a broader listen later, but the immediate "it sounds robotic"
+complaint is addressed with his own sign-off on the fix.
