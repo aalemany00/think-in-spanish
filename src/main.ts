@@ -4,11 +4,14 @@ import { computeInitialProfile } from './logic/onboarding.ts'
 import { computeRoute } from './logic/route.ts'
 import { nextLesson } from './logic/curriculum.ts'
 import { nextShadowingPhrase } from './logic/shadowing.ts'
+import { nextCultureEntry } from './logic/culture.ts'
 import { lessonsForDialect } from './content/lessons.ts'
 import { shadowingPhrasesForDialect } from './content/shadowing.ts'
+import { cultureEntryForDialect } from './content/culture.ts'
 import { createProfile, getProfile } from './data/profile.ts'
 import type { UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
+import { mountCulture } from './ui/culture.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
 import { mountLesson } from './ui/lesson.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
@@ -68,9 +71,30 @@ function openShadowing(profile: UserProfile): void {
   mountShadowing(app, profile, phrase, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
+function openCulture(profile: UserProfile): void {
+  const rawEntry = cultureEntryForDialect(profile.dialect)
+  const entry = nextCultureEntry(rawEntry, profile.completedCultureIds)
+  if (!entry) {
+    const message = rawEntry
+      ? "You've already gone through your dialect's Culture page — nothing new yet."
+      : "There's no researched Culture content for your dialect yet (only Spain, Mexico, and Puerto Rico have it so far) — rather than guess at history, this just stays empty for now."
+    app.innerHTML = `
+      <div class="onboarding">
+        <h1>Culture</h1>
+        <p class="hint">${message}</p>
+        <div class="nav"><button type="button" data-role="back">Back</button></div>
+      </div>
+    `
+    app.querySelector('[data-role="back"]')?.addEventListener('click', () => renderHome(profile))
+    return
+  }
+  mountCulture(app, profile, entry, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+}
+
 function renderHome(profile: UserProfile): void {
   const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
   const shadowingPhrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
+  const cultureEntry = nextCultureEntry(cultureEntryForDialect(profile.dialect), profile.completedCultureIds)
 
   const guidedSection = `
     <div class="skill-row">
@@ -79,10 +103,11 @@ function renderHome(profile: UserProfile): void {
       <p class="hint">${lesson ? lesson.objective : 'No new lessons for your dialect right now.'}</p>
       ${lesson ? '<div class="nav"><button type="button" data-role="lesson">Start</button></div>' : ''}
     </div>
-    <p class="hint">Tutor chat, shadowing, and flashcards are also open any time if you'd rather do those first.</p>
+    <p class="hint">Tutor chat, shadowing, culture, and flashcards are also open any time if you'd rather do those first.</p>
     <div class="nav">
       <button type="button" data-role="tutor">Tutor chat</button>
       <button type="button" data-role="shadowing">Shadowing</button>
+      <button type="button" data-role="culture">Culture</button>
       <button type="button" data-role="flashcards">Flashcards</button>
     </div>
   `
@@ -93,6 +118,7 @@ function renderHome(profile: UserProfile): void {
       <button type="button" data-role="lesson">Lessons${lesson ? '' : ' (done)'}</button>
       <button type="button" data-role="tutor">Tutor chat</button>
       <button type="button" data-role="shadowing">Shadowing${shadowingPhrase ? '' : ' (done)'}</button>
+      <button type="button" data-role="culture">Culture${cultureEntry ? '' : ' (done)'}</button>
       <button type="button" data-role="flashcards">Flashcards</button>
     </div>
   `
@@ -116,6 +142,7 @@ function renderHome(profile: UserProfile): void {
     mountTutorChat(app, profile, () => renderHome(profile))
   })
   app.querySelector('[data-role="shadowing"]')?.addEventListener('click', () => openShadowing(profile))
+  app.querySelector('[data-role="culture"]')?.addEventListener('click', () => openCulture(profile))
   app.querySelector('[data-role="flashcards"]')?.addEventListener('click', () => {
     mountFlashcards(app, profile, () => renderHome(profile))
   })

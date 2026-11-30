@@ -835,3 +835,60 @@ whether `eleven_v3` actually sounds *better* across the other 8 phrases
 or the `es`/`mx` voices too, just the one Adrian explicitly approved —
 worth a broader listen later, but the immediate "it sounds robotic"
 complaint is addressed with his own sign-off on the fix.
+
+## 2026-12-01 — Built the Culture pillar
+
+**Asked for:** picked "Build Culture pillar" from a short list of what's
+next (the alternatives were applying the ChatGPT visual design, or
+pausing for Adrian to verify shadowing himself). Interrogated before
+building, per course guidance and this project's own practice:
+
+- Engagement style — Adrian chose **light engagement**: still mostly
+  reading, but each dialect ends in one small reflection prompt, and
+  completing it counts toward `proficiencyScore`/stage (not a full
+  lesson-style forced-production task).
+- Scope — asked "deep tier only" vs. "deep tier + a lighter note for all
+  21"; Adrian said "whichever is the most effective in learning" rather
+  than picking directly. Went with **deep tier only (es/mx/pr)**,
+  matching the existing lessons/shadowing precedent and the project's
+  own stated reasoning (CLAUDE.md "Dialect coverage") that spreading
+  thin across 21 dialects isn't actually more useful than real depth on
+  the 3 that matter for Adrian's actual goals.
+
+**Researched before writing anything** (per CLAUDE.md's own "no invented
+history" rule): ran real searches for Puerto Rican, Mexican, and
+Peninsular Spanish's documented linguistic history — Canarian/Andalusian
+migration roots and the English-instruction policy era for `pr`, Nahuatl
+contact for `mx`, distinción/seseo (and debunking the "lisping king"
+myth) and the loss of vosotros for `es`. Where sources disagreed or a
+claim was tentative (exact Puerto Rico policy dates, how much Nahuatl
+specifically shaped Mexican Spanish's overall accent vs. just
+vocabulary), the content says so explicitly rather than picking one
+source and stating it as settled. Every entry lists its sources.
+
+**Built:** `src/content/culture.ts` (3 entries: history paragraphs,
+common phrases, a reflection prompt, and sources), `src/logic/culture.ts`
+(`nextCultureEntry`/`completeCulture`, same no-double-count pattern as
+lessons/shadowing), a new `culture_completed` progress event (2 points),
+`src/ui/culture.ts` (reading view + collapsed sources + reflection
+gate), and wired a "Culture" button into the home screen (both guided
+and open modes, alongside Tutor chat/Shadowing/Flashcards). Added
+`completedCultureIds` to `UserProfile` — updated every existing
+`UserProfile` construction site (`computeInitialProfile` and two test
+fixtures) rather than letting it default to `undefined` anywhere.
+
+**Verified live:** fresh Mexico account → read the Culture page → wrote
+a reflection → "Mark complete" → home screen → reopened Culture and
+confirmed it correctly says already done → reloaded the page and
+confirmed the completion survived. Fresh Argentina (light-tier) account
+→ Culture shows the honest "no researched content yet" placeholder, not
+a crash or invented content. Hit the same known issue as every previous
+feature here — an old test profile from before this field existed
+crashed on `undefined.includes(...)` — fixed the same honest way as
+always: signed up a fresh account instead of adding defensive code for a
+profile shape real users won't have.
+
+**Status:** 54 tests pass (10 new), clean typecheck, built and verified
+live. Not yet covered: the reflection prompts are brand new UX, not yet
+checked by Adrian himself for whether "light engagement" actually feels
+right in practice.

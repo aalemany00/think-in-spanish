@@ -387,6 +387,36 @@ same 1 credit/character as multilingual_v2, so this isn't a free-tier
 budget tradeoff. Rebuilt and **re-verified live**: shadowing's "Play
 phrase" still returns real audio (200, no fallback) with the new model.
 
+**The Culture pillar is built** (`src/content/culture.ts`,
+`src/logic/culture.ts`, `src/ui/culture.ts`): real, researched history +
+common phrases for the 3 deep-tier dialects (Spain, Mexico, Puerto
+Rico) — the scope Adrian chose when asked (deep tier only, matching the
+existing lessons/shadowing precedent, over spreading thin "light" notes
+across all 21). "Light engagement" per Adrian's own choice: read the
+history and phrases, write one short reflection, "Mark complete" gated
+on having written something (same forced-production-lite gate as
+lessons/shadowing, just a smaller ask) — counts toward
+`proficiencyScore` via a new `culture_completed` event (2 points,
+between shadowing's 3 and a review's 1, since it's reading + a single
+line rather than a full production task). Each entry lists its sources
+openly (collapsed by default) so the research can actually be checked,
+not just claimed. A light-tier dialect with no entry gets an honest
+"no researched content yet" message, never a guess dressed up as one —
+same pattern as a dialect missing a shadowing voice.
+
+**Verified live**: completed Mexico's Culture page end to end (history →
+phrases → reflection → Mark complete), confirmed it correctly showed
+"already done" on a second visit, confirmed the completion survived a
+page reload, and confirmed a light-tier dialect (Argentina) gets the
+honest placeholder instead of a crash or fabricated content. Also hit
+and fixed the same known issue as before — a pre-existing test profile
+in the emulator predated the new `completedCultureIds` field and crashed
+`nextCultureEntry` on `undefined.includes(...)`; fixed by signing up
+fresh test accounts again, not by adding defensive code for a profile
+shape that shouldn't exist once real users are on the current schema
+(same reasoning as every earlier instance of this). 54 tests pass (10
+new), clean typecheck.
+
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

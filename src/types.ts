@@ -67,6 +67,8 @@ export interface UserProfile {
   lessonsCompleted: number
   completedLessonIds: string[]
   completedShadowingIds: string[]
+  /** Dialect ids whose Culture entry has been completed — at most one per dialect, since there's one entry each. */
+  completedCultureIds: string[]
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime

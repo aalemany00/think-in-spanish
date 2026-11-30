@@ -17,6 +17,7 @@ const baseProfile: UserProfile = {
   lessonsCompleted: 0,
   completedLessonIds: [],
   completedShadowingIds: [],
+  completedCultureIds: [],
   streakCount: 0,
   lastActiveDate: '2026-11-27',
   createdAt: '2026-11-27T00:00:00.000Z',
