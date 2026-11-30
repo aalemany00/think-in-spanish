@@ -35,18 +35,34 @@ restarting the emulators — the emulator runs the compiled `functions/lib/`,
 not the TypeScript source directly.
 
 To try shadowing's higher-quality voice locally, get a free
-[ElevenLabs](https://elevenlabs.io/) API key, then add one voice per
-dialect you want covered — every dialect gets its own voice, not one
-generic "Spanish" voice for everything:
+[ElevenLabs](https://elevenlabs.io/) API key, then add one or more voices
+per dialect you want covered — every dialect gets its own voice(s), not
+one generic "Spanish" voice for everything.
 
-1. Go to the [Voice Library](https://elevenlabs.io/app/voice-library),
-   filter by Spanish, then by accent/nationality. Click "Add to my voices"
-   on one you like per dialect (the API can't use a voice you haven't
-   added to your own account). Suggested search terms, one per dialect —
-   not every one will have good (or any) results, and that's fine, a
-   dialect with no voice yet just falls back to your browser's voice:
+**Important — free-tier limitation, found the hard way:** ElevenLabs'
+[Voice Library](https://elevenlabs.io/app/voice-library) (the
+shared/community voices you browse and "Add to my voices") is **not
+usable via the API on the free tier**, even once a voice is added —
+confirmed against
+[their own docs](https://elevenlabs.io/docs/overview/capabilities/voices)
+and a real `402 paid_plan_required` response. Free-tier API access only
+works with:
+- ElevenLabs' own ~22 **premade** voices (always in your account, no
+  setup — e.g. `Sarah`, `George`, `Charlie`; English-accented, no real
+  Spanish accent, but genuinely different voices/people), or
+- a voice you create yourself with **Voice Design** (Voice Creation →
+  Voice Design — type a description like "warm, friendly, middle-aged
+  Puerto Rican man" plus a Spanish preview line, and it generates a
+  voice in your own account). **Free tier caps this at 3 voices, ever**
+  — plan which dialects matter most before using them up.
 
-   | Dialect | Search term | | Dialect | Search term |
+1. Pick a mix: a Voice Design voice per deep-tier dialect for a real
+   accent, plus a couple of premade voices per dialect for variety (so
+   it isn't always the same person). Suggested Voice Design prompts —
+   not every dialect needs one, a dialect with no voice yet just falls
+   back to your browser's voice:
+
+   | Dialect | Suggested accent prompt | | Dialect | Suggested accent prompt |
    |---|---|---|---|---|
    | `ar` Argentina | Argentinian | | `ni` Nicaragua | Nicaraguan |
    | `bo` Bolivia | Bolivian | | `pa` Panama | Panamanian |
@@ -60,15 +76,21 @@ generic "Spanish" voice for everything:
    | `gt` Guatemala | Guatemalan | | `mx` Mexico | Mexican |
    | `hn` Honduras | Honduran | | | |
 
-2. Open "My Voices" in your ElevenLabs dashboard and copy each voice's id.
-3. Add all of it to `functions/.secret.local` — `ELEVENLABS_VOICE_IDS` is
-   one JSON object mapping dialect id → voice id, not one id:
+2. Open "My Voices" in your ElevenLabs dashboard (My Voices tab, not
+   Explore) and copy each voice's id — "⋮" → "Copy voice ID".
+3. Add it to `functions/.secret.local` — `ELEVENLABS_VOICE_IDS` is one
+   JSON object mapping dialect id → **a voice id, or an array of voice
+   ids** for multiple speakers per dialect:
    ```
    GROQ_API_KEY=your-groq-key-here
    ELEVENLABS_API_KEY=your-elevenlabs-key-here
-   ELEVENLABS_VOICE_IDS={"pr":"voice-id-for-pr","mx":"voice-id-for-mx"}
+   ELEVENLABS_VOICE_IDS={"pr":["voice-id-1","voice-id-2"],"mx":"single-voice-id"}
    ```
-   Add dialects to that JSON object as you go — you don't need all 21 at
+   When a dialect has several ids, which one plays for a given phrase is
+   picked deterministically from the phrase's text (same phrase always
+   sounds like the same speaker; different phrases spread across the
+   dialect's voices) — see `pickVoiceId` in `functions/src/tts.ts`. Add
+   dialects to that JSON object as you go — you don't need all 21 at
    once. Restart the emulators after editing `.secret.local` (it's only
    read at startup).
 

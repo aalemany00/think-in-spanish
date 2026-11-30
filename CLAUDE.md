@@ -335,8 +335,22 @@ pay to unlock more Voice Design generations, (2) mix in ElevenLabs'
 ~22 free premade voices (English-labeled, no real Spanish accent, but
 API-usable and at least a different "person") as a second/third voice
 per dialect, accepting the accent tradeoff, (3) leave it at one real
-voice per dialect for now and revisit if Adrian upgrades later. See
-`LOG.md` for whichever Adrian picks.
+voice per dialect for now and revisit if Adrian upgrades later.
+
+**Adrian chose option 2.** `ELEVENLABS_VOICE_IDS` now maps each deep-tier
+dialect to an *array* of voice ids, not just one:
+`es` → [Rodrigo (designed), Bella, Roger], `mx` → [Valentina (designed),
+Sarah, Laura], `pr` → [Pedro (designed), Charlie, George] — one real
+accented voice plus two free premade voices per dialect, all 9 distinct
+so no voice repeats across dialects. `functions/src/tts.ts`'s
+`parseVoiceMap` accepts either a single id or an array per dialect
+(backward compatible), and a new `pickVoiceId` picks which one plays by
+hashing the phrase's own text — deterministic per phrase (so the
+client's existing `phraseId:dialect` audio cache stays correct, a given
+phrase doesn't change voice on replay) while different phrases spread
+across the dialect's voices, so a learner genuinely hears more than one
+person. Typechecks clean; not yet re-verified live against the restarted
+emulators with the new array-shaped secret.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:

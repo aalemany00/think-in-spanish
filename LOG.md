@@ -756,3 +756,32 @@ mix in free premade English-accent voices for variety despite the
 accent mismatch, or leave it at 1 real voice per dialect for now) rather
 than deciding it for him. Not yet verified live against the restarted
 emulators.
+
+## 2026-11-30 — Multiple voices per dialect, mixing designed + premade
+
+**Decided:** Adrian picked mixing in ElevenLabs' free premade voices.
+Added 2 premade voices per deep-tier dialect alongside the 1 designed
+voice each already has, picking a different pair per dialect so none of
+the 9 voices repeat: `es` gets Bella + Roger, `mx` gets Sarah + Laura,
+`pr` gets Charlie + George (all retrieved the same "Copy voice ID" way
+as before).
+
+**Built:** `ELEVENLABS_VOICE_IDS` now maps each dialect to an array of
+voice ids instead of one. Rewrote `parseVoiceMap` in
+`functions/src/tts.ts` to accept either shape (a lone string still
+works, so this isn't a breaking change for a dialect with only one
+voice), and added `pickVoiceId`, which hashes the phrase's own text to
+choose which of a dialect's voices plays — same phrase always gets the
+same speaker (so the client's existing per-phrase audio cache stays
+correct and a replay doesn't suddenly sound like someone else), but
+different phrases land on different voices, so the learner actually
+hears variety across the shadowing phrases rather than one person every
+time. Updated the README's voice-setup instructions to match (the array
+shape, and the corrected Voice Design/premade-vs-Library guidance from
+the entry above).
+
+**Status:** `npm run build --prefix functions` typechecks clean. Not
+yet re-verified live — needs another emulator restart (Adrian's own
+terminal) to pick up the new array-shaped secret, then re-testing
+shadowing across a couple of different phrases in the same dialect to
+confirm the voice actually varies.

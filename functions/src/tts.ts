@@ -2,9 +2,11 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { defineSecret } from 'firebase-functions/params'
 
 const ELEVENLABS_API_KEY = defineSecret('ELEVENLABS_API_KEY')
-// One voice per dialect, not one voice for everything — "every dialect
-// should have their own person" (Adrian's own words). A single secret
-// holding a JSON map {dialectId: voiceId} rather than 21 separate secrets:
+// One or more voices per dialect, not one voice for everything — "every
+// dialect should have their own person" (Adrian's own words), and later,
+// "multiple different voices for each dialect so it isn't always the
+// same person." A single secret holding a JSON map
+// {dialectId: voiceId | voiceId[]} rather than 21+ separate secrets:
 // much less boilerplate, and dialects without a voice yet just aren't in
 // the map (see below) instead of needing an explicit placeholder.
 // Not actually sensitive — a voice id is meaningless without the account
@@ -31,20 +33,42 @@ interface TtsResponse {
 /**
  * Plain-code boundary: never trust the secret's raw JSON blindly — a typo
  * in .secret.local degrades to "no voice configured" (the client's
- * existing browser-TTS fallback), never a crashed function.
+ * existing browser-TTS fallback), never a crashed function. Each dialect
+ * maps to a *list* of voice ids (a single string is accepted too, for the
+ * simpler one-voice-per-dialect case) so a dialect can have several
+ * distinct speakers, not just one person every time.
  */
-function parseVoiceMap(raw: string): Record<string, string> {
+function parseVoiceMap(raw: string): Record<string, string[]> {
   try {
     const obj: unknown = JSON.parse(raw)
     if (!obj || typeof obj !== 'object') return {}
-    return Object.fromEntries(
-      Object.entries(obj as Record<string, unknown>).filter(
-        (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0,
-      ),
-    )
+    const result: Record<string, string[]> = {}
+    for (const [dialect, value] of Object.entries(obj as Record<string, unknown>)) {
+      const ids = Array.isArray(value)
+        ? value.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+        : typeof value === 'string' && value.trim().length > 0
+          ? [value]
+          : []
+      if (ids.length > 0) result[dialect] = ids
+    }
+    return result
   } catch {
     return {}
   }
+}
+
+/**
+ * Picks one of a dialect's voices deterministically from the phrase text,
+ * not randomly on every call — so the same phrase always sounds like the
+ * same speaker (consistent for the client's per-phrase audio cache) while
+ * different phrases spread across the dialect's different voices.
+ */
+function pickVoiceId(voiceIds: string[], seedText: string): string {
+  let hash = 0
+  for (let i = 0; i < seedText.length; i++) {
+    hash = (hash * 31 + seedText.charCodeAt(i)) | 0
+  }
+  return voiceIds[Math.abs(hash) % voiceIds.length]
 }
 
 export const ttsSpeak = onCall(
@@ -62,14 +86,15 @@ export const ttsSpeak = onCall(
     }
 
     const voiceMap = parseVoiceMap(ELEVENLABS_VOICE_IDS.value())
-    const voiceId = voiceMap[dialect]
-    if (!voiceId) {
+    const voiceIds = voiceMap[dialect]
+    if (!voiceIds || voiceIds.length === 0) {
       throw new HttpsError(
         'failed-precondition',
-        `No ElevenLabs voice configured for dialect "${dialect}" yet — add one from the Voice Library and ` +
-          'include it in ELEVENLABS_VOICE_IDS (see README).',
+        `No ElevenLabs voice configured for dialect "${dialect}" yet — add one (Voice Design or a cloned/` +
+          'premade voice, not a Library voice — see README) and include it in ELEVENLABS_VOICE_IDS.',
       )
     }
+    const voiceId = pickVoiceId(voiceIds, text)
 
     const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
       method: 'POST',
