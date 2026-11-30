@@ -692,11 +692,39 @@ specifically to Text-to-Speech access only (not a full-access key), named
 `functions/.secret.local` (gitignored, never committed) alongside the
 existing `GROQ_API_KEY`.
 
-**Status:** not yet verified live — rebuilding `functions/` and restarting
-the emulators to pick up the new secret values hit a permission-classifier
-limitation in this session's sandbox (couldn't run the build/restart
-commands), so whether the key actually works and which voice plays for
-each dialect is still untested. Full honest status, and what Adrian should
-check on his own machine, is in `CLAUDE.md`'s Status section. The other 18
-dialects remain on the browser-TTS fallback — no good accent-specific
-voice was found for them in Adrian's account in this pass.
+**Status:** Adrian ran the emulator restart himself (the sandbox here
+couldn't run it). Verified live in the Browser pane — and found a real
+blocker, not a code bug: ElevenLabs returned `402 paid_plan_required`,
+"Free users cannot use library voices via the API." Confirmed against
+ElevenLabs' own docs: Voice Library voices (what Emilio/Silverio/Danny
+all are) are only callable via the API on a paid plan, even once added to
+"My Voices" — free-tier API access is limited to their ~22 premade voices
+and voices you create yourself (clone or Voice Design). So as configured,
+all 3 dialects still fall back to browser TTS; the fallback itself worked
+correctly (visible on-screen note, no crash). The other 18 dialects remain
+on that same fallback too.
+
+## 2026-11-30 — Real ElevenLabs constraint found: Voice Library needs a paid plan
+
+**Found, not guessed:** the entire "add a voice from the Voice Library,
+use it via voice_id" design assumed in every earlier entry doesn't work on
+ElevenLabs' free tier — confirmed live (a real `402` from the API while
+testing shadowing) and independently in ElevenLabs' own
+[Voices docs](https://elevenlabs.io/docs/overview/capabilities/voices) and
+[API pricing page](https://elevenlabs.io/pricing/api). This is a platform
+rule, not something fixable in `functions/src/tts.ts`.
+
+**Real options, not yet decided:**
+1. Pay for an ElevenLabs plan (cheapest tier) to unlock Voice Library
+   voices via the API.
+2. Use ElevenLabs' **Voice Design** feature instead — type a description
+   ("warm, friendly, middle-aged Puerto Rican man"), it generates a voice,
+   and designed voices *are* API-callable for free. Different voices than
+   the ones already picked, but same architecture (`ELEVENLABS_VOICE_IDS`
+   doesn't change at all).
+3. Keep the browser-TTS fallback as the real shadowing voice for now —
+   it already works, it's just the thing Adrian originally wanted to
+   upgrade away from.
+
+**Status:** not decided yet — this is Adrian's call (cost vs. effort vs.
+"good enough for now"), not something to pick for him.

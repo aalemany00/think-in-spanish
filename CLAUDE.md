@@ -288,16 +288,31 @@ ElevenLabs account, and wrote both the key and the
 ("light" tier) dialects have no dedicated voice in Adrian's account yet —
 ElevenLabs' library didn't surface a convincing accent-specific voice for
 them in a first pass, so they still fall back to browser TTS, same as
-before. **Still unverified**: the emulators haven't been restarted to pick
-up the new secret values yet (this session's sandbox couldn't run the
-rebuild/restart commands — a permission-classifier limitation, not a code
-issue), so the actual ElevenLabs API call (does the key work, does audio
-come back, does it sound like the right accent) is still untested.
-**Adrian should verify both on his own machine**: that recording →
-playback → "Mark complete" actually works, and, after running
-`npm run build --prefix functions` and restarting the emulators, that
-shadowing's "Play phrase" for Spain/Mexico/Puerto Rico uses the real voice
-and sounds right before trusting it's solid.
+before. **Verified live, and found a real blocker**: once the emulators were
+restarted with the new secrets, clicking "Play phrase" for the `pr` voice
+correctly fell back to browser TTS with the visible note — exactly the
+designed behavior — but the *reason* it fell back is new information:
+ElevenLabs returned `402 payment_required` /
+`paid_plan_required`: **"Free users cannot use library voices via the API.
+Please upgrade your subscription to use this voice."** This isn't a bug in
+`ELEVENLABS_VOICE_IDS`/`tts.ts` — it's a real ElevenLabs platform
+restriction, confirmed independently: their own
+[Voices docs](https://elevenlabs.io/docs/overview/capabilities/voices) and
+[API pricing page](https://elevenlabs.io/pricing/api) both state that
+Voice Library (shared/community) voices are API-callable only on a paid
+plan, even once added to "My Voices" — free-tier API access is limited to
+ElevenLabs' own ~22 premade voices and voices Adrian creates himself
+(Instant Voice Clone, Professional Clone, or Voice Design). Emilio/
+Silverio/Danny are all Voice Library voices, so **none of the 3 configured
+voices can actually be used on the free tier as currently set up** — the
+fallback path (browser TTS) is the only one that works right now, and it
+is working correctly. This changes the real options, not just a detail:
+(1) pay for an ElevenLabs plan to unlock Voice Library API access, (2) use
+ElevenLabs' **Voice Design** feature instead — designed voices are
+API-callable on free tier, so a text-prompted "warm, friendly, Puerto
+Rican-accented man" voice would work without paying, (3) accept the
+honest browser-TTS fallback as the real shadowing voice for now. This is
+Adrian's call to make — see `LOG.md` for the dated decision, once made.
 
 Visual design is being handled separately via ChatGPT; the app currently
 has plain neutral placeholder styling. Public repo:
