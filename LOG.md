@@ -1008,3 +1008,65 @@ auto-logged the onboarding milestone and accepted a manual note.
 Deliberately left Flashcards as-is (its only V2 change was a cosmetic
 lined-paper background, not worth the risk/time here) — noted honestly,
 not silently skipped.
+
+The now-superseded `design-v2` branch (the second ChatGPT mockup this
+pass was built from) was deleted from GitHub once V2 shipped to
+`master` — nothing of value left on it unreimplemented.
+
+## 2026-11-30 — Book/textbook/workbook research (no code changes)
+
+**Asked for:** novels/readers to learn from across different learning
+stages and dialects, then — in a follow-up — general grammar textbooks
+and workbooks too, explicitly *not* tied to a specific dialect ("the
+dialect will have to be added later, or it's more of an accent thing").
+
+**Done:** ran verified (not fabricated) research via parallel agents —
+one batch for dialect/stage-tagged literature and readers (delivered
+earlier in chat), then two more for dialect-neutral grammar textbooks
+and workbooks. Every title was checked against a real retailer/publisher
+listing rather than recalled from memory, and anything that couldn't be
+confirmed (an ISBN that didn't match across sources, a title with no
+verifiable author/edition) was flagged as unconfirmed instead of being
+presented as solid.
+
+**Result — grammar textbooks (dialect-neutral):**
+- *A New Reference Grammar of Modern Spanish* — Butt, Benjamin &
+  Moreira Rodríguez (Routledge). Comprehensive reference; ISBN varies by
+  edition across retailers, confirm before buying.
+- *Practice Makes Perfect: Complete Spanish Grammar* — Gilda Nissenberg
+  (McGraw-Hill), Premium 4th ed., ISBN 9781260463156. Strongest single
+  self-study core text found.
+- *Easy Spanish Step-by-Step* — Barbara Bregstein (McGraw-Hill), ISBN
+  9780071463386.
+- *Madrigal's Magic Key to Spanish* — Margarita Madrigal, ISBN
+  9780385410953. Beginner-friendly, mnemonic-heavy.
+- *Spanish Grammar in Context* — Kattán-Ibarra & Howkins (Routledge),
+  3rd ed., ISBN 9780415723473. University-level; no companion workbook
+  exists for this one.
+
+**Result — workbooks (exercise-focused):**
+- *Practice Makes Perfect: Spanish Verb Tenses* — Dorothy Richmond
+  (McGraw-Hill), Premium 5th ed., ISBN 9781265097943.
+- *501 Spanish Verbs* — Kendris & Kendris (Barron's), 10th ed., ISBN
+  9781506293561. Conjugation reference, not exercises.
+- *Practice Makes Perfect: Spanish Pronouns and Prepositions* — Dorothy
+  Richmond (McGraw-Hill), Premium 4th ed. Retailer ISBN 9781260467543
+  **unconfirmed against the publisher** — verify before buying.
+- *Practice Makes Perfect: The Spanish Subjunctive Up Close* — Eric W.
+  Vogt (McGraw-Hill), 2nd ed., ISBN 9781260010749, answer key included.
+- *Practising Spanish Grammar* 4th ed. (Routledge) — companion to the
+  Routledge grammar line; ISBN unverified beyond the product page.
+
+Suggested pairing to actually start with: *Complete Spanish Grammar* +
+*Spanish Verb Tenses*, adding the Subjunctive book once that becomes the
+sticking point. No ranking/"best" data exists for these beyond retailer
+marketing copy — said so rather than inventing a verdict.
+
+**Status / where this was left off:** this was pure research, no repo
+changes. Not yet decided: whether to turn the reading list into an
+actual in-app "Reading List" feature (dialect/stage-aware, like Culture)
+or keep it as a one-off chat reference — still open. Still pending from
+the prior entry: Adrian's own hands-on test of Shadowing
+recording/playback on a real machine (handed off, no report back yet),
+and adding this artifact's card (title, live link, reflection) to the
+`project-world-main` portfolio site ahead of the Dec 13 deadline.
