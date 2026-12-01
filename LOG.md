@@ -948,3 +948,63 @@ Tutor Chat → Flashcards (real photo, sidebar art, postcard, and correct
 teal/rust theme throughout), and a fresh Argentina (light-tier) account
 confirming its own distinct color shows with no imagery. Checked both
 desktop and mobile-width layouts.
+
+## 2026-12-01 — V2 redesign: Journal feature + editorial layouts
+
+**Asked for:** Adrian found a second, bigger ChatGPT mockup on a
+`design-v2` GitHub branch he'd started (not something I made) — asked me
+to check what was in it and decide whether to merge it. Found it was
+another full interactive HTML/CSS/JS prototype (not real app code, same
+situation as the first mockup), this one much bigger: a richer
+onboarding wizard, a whole new "Journal" feature, magazine-style reading
+layouts for Lessons/Culture, a 3-step Shadowing studio, a nicer Tutor
+Chat, and a split-screen sign-in. Reported the actual scope honestly
+(it's not just an onboarding tweak) and asked Adrian how much of it to
+build; he said build all of it.
+
+**Built, in order:**
+1. **Onboarding rewrite** — picture-cards for es/mx/pr (real photos),
+   dropdown for the other 18, circular 0–4 skill buttons, a visual
+   stepper. Same underlying `WizardState`/validation, new rendering only.
+2. **Journal** — a genuinely new, unscored personal record
+   (`JournalEntry`: expression/correction/reflection/milestone),
+   auto-logged from real events (lesson completed, culture reflection
+   saved, tutor correction made, onboarding finished) plus a real manual
+   "write a note" form. New Firestore subcollection + security rule.
+   Deliberately kept separate from `proficiencyScore`/SRS — it's a diary,
+   not another progress metric.
+3. **Lessons catalog** — a new view showing every lesson's *real*
+   done/current/locked state (locked ones are actually `disabled`, not
+   just styled to look that way) — richer browsing without abandoning
+   the sequential "Output-first" design the course values.
+4. **Editorial Lesson/Culture/Shadowing layouts** — drop caps, margin
+   notes, chapter numbering, a 3-step shadowing progress tracker with a
+   decorative (explicitly labeled as such) waveform, real dialect
+   imagery where it exists.
+5. **Tutor Chat** — real conversation-starter buttons (fill the
+   composer, not decorative), restyled chat layout.
+6. **Split-screen auth** — Puerto Rico's own imagery as the default
+   backdrop (no dialect is known yet at sign-in, so this is just the
+   app's existing default accent, not a guess at who's signing in).
+
+**Found and fixed, not just styled around:** verifying Tutor Chat live
+hit a real, pre-existing bug — Groq had been failing with "Failed to
+validate JSON" / "max completion tokens reached" on *every* message
+tried. Root cause: `gpt-oss-120b` is a reasoning model that burns hidden
+"thinking" tokens before writing the final JSON reply, and
+`max_tokens: 500` (set back when the tutor chat was first built) was too
+tight. Bumped to `2000` in `functions/src/index.ts`. This had nothing to
+do with the redesign — it surfaced only because actually testing the
+restyled chat meant actually sending messages, not just eyeballing the
+new layout.
+
+**Status:** 57 tests pass, clean typecheck on both the app and
+`functions/`. Verified live end to end: full onboarding wizard → Puerto
+Rico profile → completed a real lesson (catalog lock-state updated
+correctly) → read Culture → played a real `eleven_v3` Shadowing phrase
+(fresh `200` network response, not assumed) → sent and received a real
+Groq tutor turn after the `max_tokens` fix → confirmed Journal
+auto-logged the onboarding milestone and accepted a manual note.
+Deliberately left Flashcards as-is (its only V2 change was a cosmetic
+lined-paper background, not worth the risk/time here) — noted honestly,
+not silently skipped.

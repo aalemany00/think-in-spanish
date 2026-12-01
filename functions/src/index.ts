@@ -118,7 +118,12 @@ export const tutorTurn = onCall({ secrets: [GROQ_API_KEY] }, async (request) => 
       model: GROQ_MODEL,
       messages: [{ role: 'system', content: systemPrompt(data) }, ...data.messages],
       temperature: 0.6,
-      max_tokens: 500,
+      // gpt-oss-120b is a reasoning model — it spends hidden "thinking"
+      // tokens before emitting the final JSON, and those count against this
+      // limit too. 500 was too tight: found live, failing consistently with
+      // "Failed to validate JSON" / "max completion tokens reached before
+      // generating a valid document" once the reasoning alone used it up.
+      max_tokens: 2000,
       response_format: { type: 'json_object' },
     }),
   })

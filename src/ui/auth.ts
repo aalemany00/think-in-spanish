@@ -34,33 +34,52 @@ function escapeHtml(value: string): string {
   return escapeAttr(value).replace(/</g, '&lt;')
 }
 
-export function mountAuth(root: HTMLElement): void {
+/**
+ * No dialect is known yet at sign-in, so there's no real per-user theme to
+ * show — this heroImage is just the default :root accent's own imagery
+ * (Puerto Rico), the same default color already applied before any profile
+ * exists, not a guess at who's signing in.
+ */
+export function mountAuth(root: HTMLElement, heroImageUrl: string): void {
   const state: AuthState = { mode: 'signIn', email: '', password: '', error: null, submitting: false }
 
   function render() {
     root.innerHTML = `
-      <div class="onboarding">
-        <h1>${state.mode === 'signIn' ? 'Sign in' : 'Create your account'}</h1>
-        <form data-role="auth-form" novalidate>
-          <label class="field">
-            <span>Email</span>
-            <input type="email" name="email" required value="${escapeAttr(state.email)}" />
-          </label>
-          <label class="field">
-            <span>Password</span>
-            <input type="password" name="password" required minlength="6" value="${escapeAttr(state.password)}" />
-          </label>
-          ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
-          <div class="nav">
-            <button type="button" data-role="toggle-mode">
-              ${state.mode === 'signIn' ? 'Need an account?' : 'Have an account? Sign in'}
-            </button>
-            <button type="submit" data-role="submit" ${state.submitting ? 'disabled' : ''}>
-              ${state.submitting ? 'Please wait…' : state.mode === 'signIn' ? 'Sign in' : 'Sign up'}
-            </button>
+      <section class="auth-preview">
+        <div class="auth-art" style="background-image:url('${heroImageUrl}')">
+          <div class="brand"><span class="flower-logo" aria-hidden="true">✿</span><span>Think in<br><em>Spanish</em></span></div>
+          <div>
+            <div class="eyebrow">A language to live in</div>
+            <h1>No tienes que empezar de cero.</h1>
+            <p>Reconnect with the language, one conversation at a time.</p>
           </div>
-        </form>
-      </div>
+        </div>
+        <div class="auth-side">
+          <form class="auth-form" data-role="auth-form" novalidate>
+            <div class="small-label">Bienvenido a tu estudio</div>
+            <h1>${state.mode === 'signIn' ? 'Qué bueno verte.' : 'Create your account.'}</h1>
+            <p class="quiet">A little closer to thinking in Spanish.</p>
+            <label class="field">
+              <span>Email address</span>
+              <input type="email" name="email" required value="${escapeAttr(state.email)}" />
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input type="password" name="password" required minlength="6" value="${escapeAttr(state.password)}" />
+            </label>
+            ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
+            <button type="submit" class="primary" data-role="submit" ${state.submitting ? 'disabled' : ''}>
+              ${state.submitting ? 'Please wait…' : state.mode === 'signIn' ? 'Continue →' : 'Sign up →'}
+            </button>
+            <p class="quiet" style="text-align:center;">
+              ${state.mode === 'signIn' ? 'New here?' : 'Already have an account?'}
+              <button type="button" class="secondary" data-role="toggle-mode" style="border:0; background:none; font-weight:800; color:var(--secondary); padding:0;">
+                ${state.mode === 'signIn' ? 'Create an account' : 'Sign in'}
+              </button>
+            </p>
+          </form>
+        </div>
+      </section>
     `
 
     root.querySelector('[data-role="toggle-mode"]')?.addEventListener('click', () => {

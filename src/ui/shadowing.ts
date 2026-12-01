@@ -2,6 +2,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
 import { completeShadowing } from '../logic/shadowing.ts'
 import { saveProfile } from '../data/profile.ts'
+import { dialectName } from '../logic/dialects.ts'
 import { shadowingPhrasesForDialect, type ShadowingPhrase } from '../content/shadowing.ts'
 import type { UserProfile } from '../types.ts'
 
@@ -21,6 +22,13 @@ const ttsSpeak = httpsCallable<{ text: string; dialect: string; phraseIndex?: nu
 // dialect. These ~9 phrases are static content either way, so replaying one
 // shouldn't spend another ElevenLabs credit — cleared on page reload.
 const audioUrlCache = new Map<string, string>()
+
+/** Decorative only — not a real waveform rendering of the audio (the Browser pane can't measure that), just visual texture while something plays. Same bar heights every time, by design, so it never looks like a measurement it isn't. */
+const WAVE_HEIGHTS = [8, 17, 12, 24, 36, 18, 30, 44, 28, 18, 10, 22, 34, 40, 25, 13, 31, 46, 33, 17, 12, 28, 38, 18]
+
+function waveBars(): string {
+  return WAVE_HEIGHTS.map((h) => `<i style="height:${h}px"></i>`).join('')
+}
 
 interface ShadowState {
   revealed: boolean
@@ -62,6 +70,9 @@ export function mountShadowing(
   root: HTMLElement,
   profile: UserProfile,
   phrase: ShadowingPhrase,
+  phraseNo: number,
+  totalPhrases: number,
+  postcardUrl: string | undefined,
   onComplete: (updatedProfile: UserProfile) => void,
   onBack: () => void,
 ): void {
@@ -78,76 +89,103 @@ export function mountShadowing(
   }
   let mediaRecorder: MediaRecorder | null = null
 
+  function currentStage(): 0 | 1 | 2 {
+    if (state.recordedUrl) return 2
+    if (state.revealed) return 1
+    return 0
+  }
+
   function render() {
     const canComplete = state.recordedUrl !== null && !state.saving
+    const stage = currentStage()
 
     root.innerHTML = `
-      <div class="onboarding">
-        <div class="nav">
-          <button type="button" data-role="back">Back</button>
-        </div>
-        <p class="step-count">Shadowing</p>
-        <h1>Listen, repeat, compare</h1>
-        <p class="hint">
-          Listen as many times as you want. When you're ready, reveal the
-          text, then record yourself saying it the same way.
-        </p>
-
-        <div class="nav">
-          <button type="button" data-role="play" ${state.playState === 'loading' ? 'disabled' : ''}>
-            ${state.playState === 'loading' ? 'Loading…' : '▶ Play phrase'}
-          </button>
-        </div>
-        ${
-          state.usedFallbackVoice
-            ? `<p class="hint">Using your browser's built-in voice — the higher-quality voice wasn't available (no ElevenLabs key set yet, or a request failed).</p>`
-            : ''
-        }
-
-        <div class="skill-row">
-          ${
-            state.revealed
-              ? `<h2 style="margin:0; font-size:22px;">${escapeHtml(phrase.spanish)}</h2>
-                 <p class="hint">${escapeHtml(phrase.english)}</p>
-                 ${phrase.note ? `<p class="hint">${escapeHtml(phrase.note)}</p>` : ''}`
-              : `<p class="hint">Text hidden — listen first, then reveal it.</p>
-                 <div class="nav"><button type="button" data-role="reveal">Show text &amp; translation</button></div>`
-          }
-        </div>
-
-        ${
-          state.revealed
-            ? `
-              <div class="skill-row">
-                <span style="font-weight:600;">Now you try</span>
-                ${state.micError ? `<p class="hint error">${escapeHtml(state.micError)}</p>` : ''}
-                <div class="nav">
-                  <button type="button" data-role="record">
-                    ${state.recording ? '■ Stop recording' : '● Record yourself'}
-                  </button>
-                </div>
-                ${
-                  state.recordedUrl
-                    ? `<p class="hint">Your recording:</p><audio controls src="${state.recordedUrl}"></audio>`
-                    : ''
-                }
-              </div>
-            `
-            : ''
-        }
-
-        ${state.saveError ? `<p class="hint error">${escapeHtml(state.saveError)}</p>` : ''}
-
-        <div class="nav">
-          <button type="button" data-role="complete" ${canComplete ? '' : 'disabled'}>
-            ${state.saving ? 'Saving…' : 'Mark complete'}
-          </button>
-        </div>
+      <div class="subhead">
+        <div class="eyebrow">Estudio de pronunciación</div>
+        <h1>Encuentra tu voz.</h1>
+        <p>Listen closely. Repeat naturally. Find your own rhythm.</p>
       </div>
+      <div class="studio-grid">
+        <div class="studio-board">
+          <div class="studio-header">
+            <div class="small-label">Listening room / 01</div>
+            <span>${escapeHtml(dialectName(profile.dialect))}</span>
+          </div>
+          <div class="studio-phrase phrase">
+            <div class="eyebrow" style="justify-content:center;">Frase ${String(phraseNo).padStart(2, '0')} de ${String(totalPhrases).padStart(2, '0')}</div>
+            ${
+              state.revealed
+                ? `<h2 style="font-size:clamp(28px,4vw,44px); font-weight:500; font-style:italic; margin:12px 0;">${escapeHtml(phrase.spanish)}</h2>
+                   <p>${escapeHtml(phrase.english)}</p>
+                   ${phrase.note ? `<p class="quiet">${escapeHtml(phrase.note)}</p>` : ''}`
+                : `<h2 style="font-size:clamp(28px,4vw,44px); font-weight:500; font-style:italic; margin:12px 0;">Escucha primero.</h2>
+                   <button type="button" class="secondary" data-role="reveal">Reveal phrase &amp; translation</button>`
+            }
+          </div>
+          <div class="studio-audio">
+            <div class="small-label">01 / Original audio</div>
+            <div class="audio-row">
+              <button type="button" class="round" data-role="play" aria-label="Play phrase" ${state.playState === 'loading' ? 'disabled' : ''}>▶</button>
+              <div class="wave ${state.playState === 'playing' ? 'playing' : ''}" aria-hidden="true">${waveBars()}</div>
+              <span class="audio-meta">${state.playState === 'loading' ? 'Loading' : state.playState === 'playing' ? 'Playing' : 'Listen'}</span>
+            </div>
+            ${
+              state.usedFallbackVoice
+                ? `<p class="notice">Using your browser's built-in voice — the higher-quality voice wasn't available (no ElevenLabs key set yet, or a request failed).</p>`
+                : ''
+            }
+          </div>
+          <div class="record-deck">
+            <button type="button" class="round ${state.recording ? 'recording' : ''}" data-role="record" aria-label="Record your voice">●</button>
+            <div>
+              <div class="small-label">02 / Record your voice</div>
+              <h3>Graba tu versión.</h3>
+              <p class="quiet">${state.micError ? escapeHtml(state.micError) : state.recording ? 'Recording… press to stop' : state.recordedUrl ? 'Record again' : 'Press to start recording'}</p>
+            </div>
+          </div>
+          <div class="studio-audio" style="padding-top:20px;">
+            <div class="small-label">03 / Compare</div>
+            <div class="audio-row">
+              <button type="button" class="round" data-role="play-recorded" aria-label="Play your recording" ${state.recordedUrl ? '' : 'disabled'}>▶</button>
+              <div class="wave user ${state.recordedUrl ? '' : 'muted-wave'}" aria-hidden="true">${waveBars()}</div>
+              <span class="audio-meta">Your take</span>
+            </div>
+            ${state.recordedUrl ? `<audio controls src="${state.recordedUrl}" style="width:100%; margin-top:8px;"></audio>` : ''}
+            ${state.saveError ? `<p class="status error">${escapeHtml(state.saveError)}</p>` : ''}
+          </div>
+          <div class="studio-footer">
+            <p class="quiet">Listen for rhythm and stress, not perfection.</p>
+            <button type="button" class="primary" data-role="complete" ${canComplete ? '' : 'disabled'}>
+              ${state.saving ? 'Saving…' : 'Mark complete →'}
+            </button>
+          </div>
+        </div>
+        <aside class="studio-aside">
+          <div class="panel">
+            <div class="small-label">Your session</div>
+            <h2 style="margin-top:10px;">Tres pasos.</h2>
+            <div class="stage-list">
+              <div class="${stage === 0 ? 'current' : ''}"><b>${stage > 0 ? '✓' : '1'}</b>Listen</div>
+              <div class="${stage === 1 ? 'current' : ''}"><b>${stage > 1 ? '✓' : '2'}</b>Record</div>
+              <div class="${stage === 2 ? 'current' : ''}"><b>3</b>Compare</div>
+            </div>
+          </div>
+          ${
+            postcardUrl
+              ? `<figure class="postcard"><img src="${postcardUrl}" alt=""><figcaption>Escucha el ritmo.</figcaption></figure>`
+              : ''
+          }
+          <p class="notice">Browser voice preview may not match the chosen dialect. Waveforms are decorative, not measured audio. Microphone availability depends on browser permissions.</p>
+        </aside>
+      </div>
+      <button type="button" class="secondary" data-role="back" style="margin-top:20px;">← Back</button>
     `
 
     root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
     root.querySelector('[data-role="play"]')?.addEventListener('click', () => void play())
+    root.querySelector('[data-role="play-recorded"]')?.addEventListener('click', () => {
+      if (state.recordedUrl) new Audio(state.recordedUrl).play().catch(() => {})
+    })
     root.querySelector('[data-role="reveal"]')?.addEventListener('click', () => {
       state.revealed = true
       render()

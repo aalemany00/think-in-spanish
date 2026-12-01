@@ -104,3 +104,19 @@ export interface TutorMessage {
   content: string
   createdAt: string
 }
+
+/**
+ * A personal, unscored record of progress — distinct from SrsCard (which
+ * drives spaced-repetition review) and proficiencyScore (which drives
+ * guided→open stage). The journal doesn't feed either; it's just a record
+ * for the learner to look back on (see CLAUDE.md "Visual design" / Journal).
+ */
+export type JournalEntryKind = 'expression' | 'correction' | 'reflection' | 'milestone'
+
+export interface JournalEntry {
+  id: string
+  kind: JournalEntryKind
+  title: string
+  body: string
+  createdAt: string
+}

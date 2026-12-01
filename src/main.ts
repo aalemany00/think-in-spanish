@@ -9,12 +9,14 @@ import { lessonsForDialect } from './content/lessons.ts'
 import { shadowingPhrasesForDialect } from './content/shadowing.ts'
 import { cultureEntryForDialect } from './content/culture.ts'
 import { createProfile, getProfile } from './data/profile.ts'
+import { addJournalEntry } from './data/journal.ts'
 import { dialectName } from './logic/dialects.ts'
 import { themeForDialect } from './logic/dialectTheme.ts'
 import type { Goal, SkillId, UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
 import { mountCulture } from './ui/culture.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
+import { mountJournal } from './ui/journal.ts'
 import { mountLesson } from './ui/lesson.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
 import { mountShadowing } from './ui/shadowing.ts'
@@ -36,7 +38,7 @@ const SIDE_IMAGES: Record<string, string> = { 'pr-sidebar.webp': prSidebar }
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
-type ViewId = 'home' | 'lesson' | 'chat' | 'shadowing' | 'culture' | 'flashcards'
+type ViewId = 'home' | 'lesson' | 'lesson-start' | 'chat' | 'shadowing' | 'culture' | 'flashcards' | 'journal'
 
 const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -58,6 +60,7 @@ const ICON_PATHS: Record<string, string> = {
   'sign-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   progress: '<path d="M3 20V10h4v10zm7 0V5h4v15zm7 0V2h4v18z"/>',
   target: '<circle cx="10" cy="14" r="9"/><circle cx="10" cy="14" r="5"/><path d="m10 14 10-10m-4 0h4v4"/>',
+  journal: '<path d="M8 2h8l4 4v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
 }
 
 function icon(name: string): string {
@@ -129,13 +132,17 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
       <aside class="side">
         <button class="brand" type="button" data-go="home" aria-label="Home"><span class="flower-logo" aria-hidden="true">✿</span><span aria-hidden="true">Think in<br><em>Spanish</em></span></button>
         <nav class="shell-nav" aria-label="Main navigation">
-          ${NAV_ITEMS.map(
-            (item) =>
-              `<button type="button" data-go="${item.id}" class="${item.id === active ? 'active' : ''}" aria-current="${item.id === active ? 'page' : 'false'}" aria-label="${item.label}">${icon(item.icon)}<span aria-hidden="true">${item.label}</span></button>`,
-          ).join('')}
+          ${NAV_ITEMS.map((item) => {
+            // Reading a specific lesson (active === 'lesson-start') still
+            // highlights the "Lessons" nav item, same as browsing its catalog.
+            const isActive = item.id === active || (item.id === 'lesson' && active === 'lesson-start')
+            return `<button type="button" data-go="${item.id}" class="${isActive ? 'active' : ''}" aria-current="${isActive ? 'page' : 'false'}" aria-label="${item.label}">${icon(item.icon)}<span aria-hidden="true">${item.label}</span></button>`
+          }).join('')}
+          <button type="button" class="mobile-only-navitem" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">Journal</span></button>
           <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         </nav>
         <hr class="side-rule">
+        <button class="side-action" type="button" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">My journal</span></button>
         <button class="side-action" type="button" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         ${sideImageUrl ? `<div class="side-art" style="background-image:url('${sideImageUrl}')" aria-hidden="true"></div>` : ''}
       </aside>
@@ -166,6 +173,9 @@ function navigateTo(id: ViewId, profile: UserProfile): void {
       renderHome(profile)
       break
     case 'lesson':
+      openLessonsCatalog(profile)
+      break
+    case 'lesson-start':
       openLesson(profile)
       break
     case 'chat': {
@@ -184,12 +194,26 @@ function navigateTo(id: ViewId, profile: UserProfile): void {
       mountFlashcards(view, profile, () => renderHome(profile))
       break
     }
+    case 'journal': {
+      const view = renderShell(profile, 'journal')
+      mountJournal(view, profile, () => renderHome(profile))
+      break
+    }
   }
 }
 
-function openLesson(profile: UserProfile): void {
-  const view = renderShell(profile, 'lesson')
-  const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
+/**
+ * With no `lessonId`, opens the single next-due lesson (the home hero CTA's
+ * one-click path). With one, opens that specific lesson instead — used by
+ * the catalog to let a learner re-read a lesson they've already completed.
+ * Either way it goes through `renderShell(..., 'lesson-start')`, not
+ * `'lesson'`, so the Lessons nav item still highlights (see renderShell)
+ * without the catalog view itself being what's on screen.
+ */
+function openLesson(profile: UserProfile, lessonId?: string): void {
+  const view = renderShell(profile, 'lesson-start')
+  const available = lessonsForDialect(profile.dialect)
+  const lesson = lessonId ? available.find((l) => l.id === lessonId) : nextLesson(available, profile.completedLessonIds)
   if (!lesson) {
     view.innerHTML = `
       <div class="onboarding">
@@ -199,12 +223,53 @@ function openLesson(profile: UserProfile): void {
     `
     return
   }
-  mountLesson(view, profile, lesson, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  const chapterNo = available.findIndex((l) => l.id === lesson.id) + 1
+  const theme = themeForDialect(profile.dialect)
+  const heroImageUrl = theme.heroImage ? HERO_IMAGES[theme.heroImage] : undefined
+  mountLesson(view, profile, lesson, chapterNo, heroImageUrl, (updatedProfile) => renderHome(updatedProfile), () => openLessonsCatalog(profile))
+}
+
+/** The V2 "editorial" lesson catalog: every lesson in order, with real completed/current/locked state — not a demo list that lets you jump anywhere. */
+function openLessonsCatalog(profile: UserProfile): void {
+  const view = renderShell(profile, 'lesson')
+  const available = lessonsForDialect(profile.dialect)
+  const current = nextLesson(available, profile.completedLessonIds)
+
+  view.innerHTML = `
+    <div class="subhead">
+      <div class="eyebrow">Tu camino · the lesson library</div>
+      <h1>Aprende a tu ritmo.</h1>
+      <p>Understand the language, then make it your own.</p>
+    </div>
+    <div class="lesson-catalog">
+      ${available
+        .map((lesson, i) => {
+          const done = profile.completedLessonIds.includes(lesson.id)
+          const isCurrent = current?.id === lesson.id
+          const locked = !done && !isCurrent
+          return `
+          <button type="button" class="lesson-cover ${locked ? 'locked' : ''}" ${locked ? 'disabled aria-disabled="true"' : `data-lesson-id="${lesson.id}"`} aria-label="${escapeHtml(lesson.title)}${done ? ' (completed)' : locked ? ' (locked)' : ''}">
+            <div class="cover-placeholder" aria-hidden="true">${done ? '✓' : String(i + 1).padStart(2, '0')}</div>
+            <div aria-hidden="true">
+              <span class="cover-no">CAPÍTULO ${String(i + 1).padStart(2, '0')}${done ? ' · DONE' : locked ? ' · LOCKED' : ' · UP NEXT'}</span>
+              <h3>${escapeHtml(lesson.title)}</h3>
+              <p>${escapeHtml(lesson.objective)}</p>
+            </div>
+          </button>`
+        })
+        .join('')}
+    </div>
+  `
+
+  view.querySelectorAll<HTMLButtonElement>('[data-lesson-id]').forEach((btn) => {
+    btn.addEventListener('click', () => openLesson(profile, btn.dataset.lessonId))
+  })
 }
 
 function openShadowing(profile: UserProfile): void {
   const view = renderShell(profile, 'shadowing')
-  const phrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
+  const available = shadowingPhrasesForDialect(profile.dialect)
+  const phrase = nextShadowingPhrase(available, profile.completedShadowingIds)
   if (!phrase) {
     view.innerHTML = `
       <div class="onboarding">
@@ -214,7 +279,20 @@ function openShadowing(profile: UserProfile): void {
     `
     return
   }
-  mountShadowing(view, profile, phrase, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  const phraseNo = available.findIndex((p) => p.id === phrase.id) + 1
+  // Only Puerto Rico has a commissioned postcard illustration — same honest
+  // "no imagery for a dialect we didn't design one for" rule as everywhere else.
+  const postcardUrl = profile.dialect === 'pr' ? prPostcard : undefined
+  mountShadowing(
+    view,
+    profile,
+    phrase,
+    phraseNo,
+    available.length,
+    postcardUrl,
+    (updatedProfile) => renderHome(updatedProfile),
+    () => renderHome(profile),
+  )
 }
 
 function openCulture(profile: UserProfile): void {
@@ -233,7 +311,9 @@ function openCulture(profile: UserProfile): void {
     `
     return
   }
-  mountCulture(view, profile, entry, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+  const cultureTheme = themeForDialect(profile.dialect)
+  const cultureHeroUrl = cultureTheme.heroImage ? HERO_IMAGES[cultureTheme.heroImage] : undefined
+  mountCulture(view, profile, entry, cultureHeroUrl, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
 function renderHome(profile: UserProfile): void {
@@ -276,7 +356,7 @@ function renderHome(profile: UserProfile): void {
             <div class="eyebrow">Tu próxima lección</div>
             <h2>${lesson ? escapeHtml(lesson.title) : 'Ya estás al día'}</h2>
             <p>${lesson ? escapeHtml(lesson.objective) : 'No hay lecciones nuevas para tu dialecto en este momento.'}</p>
-            ${lesson ? '<button type="button" class="primary" data-go="lesson">Comenzar lección <span>→</span></button>' : ''}
+            ${lesson ? '<button type="button" class="primary" data-go="lesson-start">Comenzar lección <span>→</span></button>' : ''}
           </div>
         </div>
         `
@@ -297,6 +377,10 @@ function renderHome(profile: UserProfile): void {
             )
             .join('')}
         </div>
+        <button type="button" class="home-journal-link" data-go="journal" aria-label="Mi diario de español — Words, reflections and little victories.">
+          <div aria-hidden="true"><strong>Mi diario de español</strong><br><span>Words, reflections and little victories.</span></div>
+          <b aria-hidden="true">↗</b>
+        </button>
         <div class="bottom-note">
           <span>Poco a poco, palabra a palabra.</span>
           <span>Tu espacio para pensar en español.</span>
@@ -342,7 +426,7 @@ renderLoading()
 
 watchAuthState((user) => {
   if (!user) {
-    mountAuth(app)
+    mountAuth(app, prHero)
     return
   }
 
@@ -361,7 +445,10 @@ watchAuthState((user) => {
       mountOnboarding(app, (answers) => {
         const newProfile = computeInitialProfile(user.uid, answers)
         createProfile(newProfile)
-          .then(() => renderHome(newProfile))
+          .then(() => {
+            void addJournalEntry(newProfile.uid, 'milestone', 'Created a learning plan', goalText(newProfile))
+            renderHome(newProfile)
+          })
           .catch(renderBackendUnreachable)
       })
     })

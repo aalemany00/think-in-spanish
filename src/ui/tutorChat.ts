@@ -2,6 +2,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
 import { addTutorMessage, getTutorMessages } from '../data/tutorMessages.ts'
 import { addCard } from '../data/srsCards.ts'
+import { addJournalEntry } from '../data/journal.ts'
 import { createCardFromMistake } from '../logic/srs.ts'
 import { dialectName } from '../logic/dialects.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
@@ -34,6 +35,13 @@ function focusAreaLabels(profile: UserProfile): string[] {
   return profile.focusAreas.map((id) => STRUGGLE_OPTIONS.find((o) => o.id === id)?.label ?? id)
 }
 
+/** Real buttons, not decorative: clicking one fills the composer so starting is less of a blank-page problem. */
+const CONVERSATION_STARTERS: { label: string; text: string }[] = [
+  { label: 'My day', text: 'Hoy hice…' },
+  { label: 'Family', text: 'Mi familia…' },
+  { label: 'Things I enjoy', text: 'Me gusta…' },
+]
+
 /**
  * The model decided *what* the mistake was and how to phrase the card;
  * this is the "plain code checks it" half — same SM-2 seeding every other
@@ -49,7 +57,10 @@ function saveCorrectionsAsCards(uid: string, dialect: UserProfile['dialect'], co
         dialect,
         source: 'tutor_chat',
       })
-      return addCard(uid, card)
+      // Same correction also becomes a Journal entry — a personal record to
+      // look back on, separate from (and not a substitute for) the SRS card
+      // that actually drives spaced-repetition review.
+      return Promise.all([addCard(uid, card), addJournalEntry(uid, 'correction', c.front, c.back)])
     }),
   )
 }
@@ -81,45 +92,75 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
 
   function render() {
     root.innerHTML = `
-      <div class="onboarding">
-        <div class="nav">
-          <button type="button" data-role="back">Back</button>
-        </div>
-        <h1>Tutor chat — ${escapeHtml(dialectName(profile.dialect))}</h1>
-        <p class="hint">Talk in Spanish or English — mistakes become flashcards automatically.</p>
-
-        ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
-
-        <div class="chat-log">
-          ${
-            state.loadingHistory
-              ? '<p class="hint">Loading…</p>'
-              : state.messages.length === 0
-                ? '<p class="hint">Say something to start.</p>'
-                : state.messages
-                    .map(
-                      (m) =>
-                        `<div class="chat-bubble chat-bubble-${m.role}"><span>${escapeHtml(m.content)}</span></div>`,
-                    )
-                    .join('')
-          }
-          ${state.sending ? '<p class="hint">Thinking…</p>' : ''}
-        </div>
-
-        ${
-          state.lastCardsAdded
-            ? `<p class="hint">+${state.lastCardsAdded} flashcard${state.lastCardsAdded > 1 ? 's' : ''} added from that reply.</p>`
-            : ''
-        }
-
-        <div class="nav">
-          <input type="text" data-role="chat-input" placeholder="Escribe algo…" value="${escapeHtml(state.input)}" ${state.sending ? 'disabled' : ''} />
-          <button type="button" data-role="send" ${state.sending || !state.input.trim() ? 'disabled' : ''}>Send</button>
-        </div>
+      <div class="subhead">
+        <div class="eyebrow">Conversa sin miedo</div>
+        <h1>Un rato de conversación.</h1>
+        <p>Practice naturally, without pressure.</p>
       </div>
+      <div class="chat-layout">
+        <div class="panel chatbox">
+          <div class="chat-top">
+            <div class="tutor-seal" aria-hidden="true">¡!</div>
+            <div><h3>Tu tutor</h3><span class="quiet">Conversation partner · ${escapeHtml(dialectName(profile.dialect))}</span></div>
+          </div>
+
+          ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
+
+          <div class="chat-log messages">
+            ${
+              state.loadingHistory
+                ? '<p class="hint">Loading…</p>'
+                : state.messages.length === 0
+                  ? '<p class="hint">Say something to start.</p>'
+                  : state.messages
+                      .map(
+                        (m) =>
+                          `<div class="chat-bubble chat-bubble-${m.role} bubble ${m.role === 'user' ? 'me' : ''}"><span>${escapeHtml(m.content)}</span></div>`,
+                      )
+                      .join('')
+            }
+            ${state.sending ? '<p class="hint">Thinking…</p>' : ''}
+          </div>
+
+          ${
+            state.lastCardsAdded
+              ? `<p class="hint">+${state.lastCardsAdded} flashcard${state.lastCardsAdded > 1 ? 's' : ''} added from that reply — also saved to your journal.</p>`
+              : ''
+          }
+
+          <form class="composer" data-role="composer">
+            <input type="text" data-role="chat-input" placeholder="Escribe en español…" value="${escapeHtml(state.input)}" ${state.sending ? 'disabled' : ''} />
+            <button type="button" class="primary" data-role="send" ${state.sending || !state.input.trim() ? 'disabled' : ''}>Enviar →</button>
+          </form>
+          <p class="notice">Real conversation — the tutor replies via Groq, matching your dialect.</p>
+        </div>
+        <aside class="chat-aside">
+          <div class="note-card">
+            <div class="small-label">Conversation starters</div>
+            <h3>¿De qué hablamos?</h3>
+            ${CONVERSATION_STARTERS.map(
+              (s) => `<button type="button" class="secondary" data-starter="${escapeHtml(s.text)}">${escapeHtml(s.label)}</button>`,
+            ).join('')}
+          </div>
+          <div class="margin-note">
+            <div class="small-label">Sin prisa</div>
+            <h3>Mistakes are welcome.</h3>
+            <p>Corrections are saved automatically as flashcards and journal notes — come back to them whenever you like.</p>
+          </div>
+        </aside>
+      </div>
+      <button type="button" class="secondary" data-role="back" style="margin-top:20px;">← Back</button>
     `
 
     root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
+    root.querySelector('[data-role="composer"]')?.addEventListener('submit', (e) => e.preventDefault())
+    root.querySelectorAll<HTMLButtonElement>('[data-starter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.input = btn.dataset.starter ?? ''
+        render()
+        root.querySelector<HTMLInputElement>('[data-role="chat-input"]')?.focus()
+      })
+    })
 
     const input = root.querySelector<HTMLInputElement>('[data-role="chat-input"]')
     input?.addEventListener('input', () => {

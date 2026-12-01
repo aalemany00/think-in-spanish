@@ -1,6 +1,7 @@
-import { DIALECT_REGIONS, CONTENT_TIER, dialectName } from '../logic/dialects.ts'
+import { DIALECT_REGIONS, CONTENT_TIER, dialectName, type DialectId as DialectIdType } from '../logic/dialects.ts'
 import { SKILL_IDS, SKILL_LABELS, COMFORT_LABELS, deriveLevel } from '../logic/skills.ts'
 import { computeStage } from '../logic/stage.ts'
+import { themeForDialect } from '../logic/dialectTheme.ts'
 import type {
   DialectId,
   Goal,
@@ -12,6 +13,17 @@ import type {
   TimeCommitment,
 } from '../types.ts'
 import { GOAL_OPTIONS, MOTIVATION_OPTIONS, STRUGGLE_OPTIONS, TIME_OPTIONS } from './onboardingContent.ts'
+
+import prHeroCard from '../assets/pr-hero.webp'
+import mxHeroCard from '../assets/mx-hero.webp'
+import esHeroCard from '../assets/es-hero.webp'
+
+/** The 3 deep-tier dialects get a real picture-card; everyone else is reached through the dropdown below. */
+const CARD_DIALECTS: { id: DialectIdType; image: string; blurb: string }[] = [
+  { id: 'es', image: esHeroCard, blurb: 'Everyday expressions and the diversity of Spanish in Spain.' },
+  { id: 'mx', image: mxHeroCard, blurb: 'The language of everyday life across Mexican communities.' },
+  { id: 'pr', image: prHeroCard, blurb: 'Caribbean rhythms, expressions, and everyday Puerto Rican Spanish.' },
+]
 
 interface WizardState {
   step: number
@@ -27,14 +39,26 @@ interface WizardState {
 }
 
 const STEP_TITLES = [
-  "Which Spanish do you want to learn?",
-  'Why this one?',
-  'Where are you starting from?',
-  "What does “success” look like to you?",
-  "What's hardest for you right now?",
-  'How much time can you realistically give this?',
-  'Your starting point',
+  'Which <em>Spanish</em> do you want to learn?',
+  'What brings you <em>here?</em>',
+  'Where are you <em>today?</em>',
+  "What would you love to <em>do?</em>",
+  "What feels <em>hardest?</em>",
+  'Make a little <em>time.</em>',
+  'Your studio is <em>ready.</em>',
 ]
+
+const STEP_DESCRIPTIONS = [
+  'Choose the variety you want to focus on. Your learning space will adapt to you.',
+  'Choose the reasons Spanish matters to you.',
+  'Rate each skill from 0 (just starting) to 4 (very confident).',
+  'Choose the goals that matter to you.',
+  'Tell us what you want more help with.',
+  'Choose a daily routine that feels realistic.',
+  'Review your choices before beginning.',
+]
+
+const STEP_LABELS = ['Dialect', 'Motivation', 'Skills', 'Goals', 'Struggles', 'Time', 'Review']
 
 const TOTAL_STEPS = STEP_TITLES.length
 
@@ -93,23 +117,25 @@ function toAnswers(state: WizardState): OnboardingAnswers {
   }
 }
 
-function checkboxGroup(
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+}
+
+/** A row of toggle buttons for a multi-select step (motivations/goals/struggles), replacing checkbox cards. */
+function optionButtons(
   name: string,
   options: { id: string; label: string }[],
   selected: string[],
   otherValue: string,
 ): string {
   return `
-    <div class="option-grid" role="group">
+    <div class="wizard-options" role="group" aria-label="${name}">
       ${options
         .map(
           (opt) => `
-        <label class="option-card">
-          <input type="checkbox" name="${name}" value="${opt.id}" ${
-            selected.includes(opt.id) ? 'checked' : ''
-          } />
-          <span>${opt.label}</span>
-        </label>`,
+        <button type="button" class="wizard-option ${selected.includes(opt.id) ? 'active' : ''}" data-option="${name}:${opt.id}" aria-pressed="${selected.includes(opt.id)}">
+          <b aria-hidden="true">${selected.includes(opt.id) ? '✓' : ''}</b>${escapeHtml(opt.label)}
+        </button>`,
         )
         .join('')}
     </div>
@@ -117,20 +143,37 @@ function checkboxGroup(
       options.some((o) => o.id === 'other') && selected.includes('other')
         ? `<label class="other-field">
             <span>Tell us more</span>
-            <input type="text" data-role="other-text" value="${escapeAttr(otherValue)}" />
+            <input type="text" data-role="other-text" value="${escapeHtml(otherValue)}" />
           </label>`
         : ''
     }
   `
 }
 
-function escapeAttr(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-}
-
 function renderDialectStep(state: WizardState): string {
-  const options = DIALECT_REGIONS.map(
-    (group) => `
+  const otherGroups = DIALECT_REGIONS.map((group) => ({
+    region: group.region,
+    ids: group.ids.filter((id) => !CARD_DIALECTS.some((c) => c.id === id)),
+  })).filter((group) => group.ids.length > 0)
+
+  const isOtherSelected = state.dialectGoal !== null && !CARD_DIALECTS.some((c) => c.id === state.dialectGoal)
+
+  const cards = CARD_DIALECTS.map((card) => {
+    const active = state.dialectGoal === card.id
+    return `
+      <button type="button" class="dialect-card ${active ? 'active' : ''}" data-pick-dialect="${card.id}">
+        <img src="${card.image}" alt="">
+        <span class="check" aria-hidden="true">${active ? '✓' : ''}</span>
+        <div>
+          <h3>${dialectName(card.id)}</h3>
+          <p>${card.blurb}</p>
+        </div>
+      </button>`
+  }).join('')
+
+  const otherOptions = otherGroups
+    .map(
+      (group) => `
       <optgroup label="${group.region}">
         ${group.ids
           .map(
@@ -139,72 +182,59 @@ function renderDialectStep(state: WizardState): string {
           )
           .join('')}
       </optgroup>`,
-  ).join('')
+    )
+    .join('')
 
   const tierNote =
     state.dialectGoal && CONTENT_TIER[state.dialectGoal] === 'light'
-      ? `<p class="hint">Puerto Rican, Mexican, and Spain content is the most developed right now. ${dialectName(
-          state.dialectGoal,
-        )} already gets a full core curriculum plus real pronunciation and vocabulary notes — more dialect-specific content is on the way.</p>`
-      : ''
+      ? `<div class="wizard-tip"><span><b>${escapeHtml(dialectName(state.dialectGoal))} content is on the way.</b><br>Puerto Rican, Mexican, and Spain content is the most developed right now — ${escapeHtml(
+          dialectName(state.dialectGoal),
+        )} already gets a full core curriculum plus real pronunciation and vocabulary notes.</span></div>`
+      : `<div class="wizard-tip"><span><b>Your studio will adapt to ${
+          state.dialectGoal ? escapeHtml(dialectName(state.dialectGoal)) : 'your choice'
+        }.</b><br>Regional accents, vocabulary, and cultural content will shape your experience.</span></div>`
 
   return `
-    <label class="field">
-      <span>Dialect</span>
+    <div class="dialect-cards">${cards}</div>
+    <label class="other-dialect">
+      Explore all other dialects
       <select data-role="dialect-select">
-        <option value="" disabled ${state.dialectGoal === null ? 'selected' : ''}>Choose a country...</option>
-        ${options}
+        <option value="" ${isOtherSelected ? '' : 'selected'}>Choose a country or region</option>
+        ${otherOptions}
       </select>
     </label>
-    ${tierNote}
+    ${state.dialectGoal ? tierNote : ''}
   `
 }
 
-function renderMotivationStep(state: WizardState): string {
-  return checkboxGroup('motivation', MOTIVATION_OPTIONS, state.motivations, state.motivationOther)
-}
-
 function renderSkillsStep(state: WizardState): string {
-  return SKILL_IDS.map((id) => {
-    const current = state.skills[id]
-    return `
-      <fieldset class="skill-row">
-        <legend>${SKILL_LABELS[id]}</legend>
-        <div class="scale">
-          ${COMFORT_LABELS.map(
-            (comfortLabel, value) => `
-            <label class="scale-option">
-              <input type="radio" name="skill-${id}" value="${value}" ${
-                current === value ? 'checked' : ''
-              } />
-              <span>${comfortLabel}</span>
-            </label>`,
-          ).join('')}
-        </div>
-      </fieldset>
-    `
-  }).join('')
-}
-
-function renderGoalsStep(state: WizardState): string {
-  return checkboxGroup('goal', GOAL_OPTIONS, state.goals, state.goalOther)
-}
-
-function renderStrugglesStep(state: WizardState): string {
-  return checkboxGroup('struggle', STRUGGLE_OPTIONS, state.struggles, state.struggleOther)
+  return `
+    <div class="wizard-skills">
+      ${SKILL_IDS.map((id) => {
+        const current = state.skills[id]
+        return `
+        <div class="wizard-skill">
+          <h3>${SKILL_LABELS[id]}</h3>
+          <div class="wizard-scale">
+            ${COMFORT_LABELS.map(
+              (comfortLabel, value) => `
+              <button type="button" data-skill="${id}" data-value="${value}" class="${current === value ? 'active' : ''}" aria-label="${SKILL_LABELS[id]}: ${comfortLabel}" aria-pressed="${current === value}">${value}</button>`,
+            ).join('')}
+          </div>
+        </div>`
+      }).join('')}
+    </div>
+  `
 }
 
 function renderTimeStep(state: WizardState): string {
   return `
-    <div class="option-grid" role="radiogroup">
+    <div class="wizard-options" role="radiogroup" aria-label="time commitment">
       ${TIME_OPTIONS.map(
         (opt) => `
-        <label class="option-card">
-          <input type="radio" name="time" value="${opt.id}" ${
-            state.timeCommitment === opt.id ? 'checked' : ''
-          } />
-          <span>${opt.label}</span>
-        </label>`,
+        <button type="button" class="wizard-option ${state.timeCommitment === opt.id ? 'active' : ''}" data-time="${opt.id}" aria-pressed="${state.timeCommitment === opt.id}">
+          <b aria-hidden="true">${state.timeCommitment === opt.id ? '✓' : ''}</b>${escapeHtml(opt.label)}
+        </button>`,
       ).join('')}
     </div>
   `
@@ -224,16 +254,20 @@ function renderReviewStep(state: WizardState): string {
   const seedScore = { beginner: 0, false_beginner: 15, intermediate: 35, advanced: 60 }[level]
   const stage = computeStage(seedScore)
 
+  const rows: [string, string][] = [
+    ['Dialect', state.dialectGoal ? dialectName(state.dialectGoal) : '—'],
+    ['Why', label(MOTIVATION_OPTIONS, state.motivations, state.motivationOther)],
+    ['Starting level', level.replace('_', ' ')],
+    ['Goals', label(GOAL_OPTIONS, state.goals, state.goalOther)],
+    ['Focus', label(STRUGGLE_OPTIONS, state.struggles, state.struggleOther)],
+    ['Daily time', label(TIME_OPTIONS, state.timeCommitment ? [state.timeCommitment] : [])],
+  ]
+
   return `
-    <dl class="review">
-      <dt>Dialect</dt><dd>${state.dialectGoal ? dialectName(state.dialectGoal) : '—'}</dd>
-      <dt>Why</dt><dd>${label(MOTIVATION_OPTIONS, state.motivations, state.motivationOther)}</dd>
-      <dt>Starting level (from your skills)</dt><dd>${level.replace('_', ' ')}</dd>
-      <dt>Goals</dt><dd>${label(GOAL_OPTIONS, state.goals, state.goalOther)}</dd>
-      <dt>Biggest struggles</dt><dd>${label(STRUGGLE_OPTIONS, state.struggles, state.struggleOther)}</dd>
-      <dt>Daily time</dt><dd>${label(TIME_OPTIONS, state.timeCommitment ? [state.timeCommitment] : [])}</dd>
-    </dl>
-    <p class="hint">
+    <div class="wizard-review">
+      ${rows.map(([k, v]) => `<div class="wizard-review-row"><b>${k}</b><span>${escapeHtml(v)}</span></div>`).join('')}
+    </div>
+    <p class="hint" style="text-align:center; max-width:660px; margin:16px auto 0;">
       ${
         stage === 'guided'
           ? "You'll start in guided mode: one clear next lesson each day, no guesswork."
@@ -248,13 +282,13 @@ function renderStepBody(state: WizardState): string {
     case 0:
       return renderDialectStep(state)
     case 1:
-      return renderMotivationStep(state)
+      return optionButtons('motivation', MOTIVATION_OPTIONS, state.motivations, state.motivationOther)
     case 2:
       return renderSkillsStep(state)
     case 3:
-      return renderGoalsStep(state)
+      return optionButtons('goal', GOAL_OPTIONS, state.goals, state.goalOther)
     case 4:
-      return renderStrugglesStep(state)
+      return optionButtons('struggle', STRUGGLE_OPTIONS, state.struggles, state.struggleOther)
     case 5:
       return renderTimeStep(state)
     default:
@@ -266,15 +300,35 @@ function render(root: HTMLElement, state: WizardState, onComplete: (answers: Onb
   const isLast = state.step === TOTAL_STEPS - 1
   const canAdvance = isStepValid(state)
 
+  // Preview the chosen dialect's theme on the wizard itself, same as the live app.
+  if (state.dialectGoal) {
+    const theme = themeForDialect(state.dialectGoal)
+    const rootStyle = document.documentElement.style
+    rootStyle.setProperty('--accent', theme.accent)
+    rootStyle.setProperty('--secondary', theme.secondary)
+    rootStyle.setProperty('--soft', theme.soft)
+  }
+
   root.innerHTML = `
-    <div class="onboarding">
-      <p class="step-count">Step ${state.step + 1} of ${TOTAL_STEPS}</p>
-      <h1>${STEP_TITLES[state.step]}</h1>
+    <div class="onboard-preview">
+      <div class="stepper">
+        ${STEP_LABELS.map(
+          (lbl, i) => `
+          <div class="step ${i === state.step ? 'current' : i < state.step ? 'done' : ''}">
+            <b>${i < state.step ? '✓' : i + 1}</b><span>${lbl}</span>
+          </div>`,
+        ).join('')}
+      </div>
+      <div class="wizard-title">
+        <div class="small-label">Step ${state.step + 1} of ${TOTAL_STEPS}</div>
+        <h1>${STEP_TITLES[state.step]}</h1>
+        <p>${STEP_DESCRIPTIONS[state.step]}</p>
+      </div>
       <div class="step-body">${renderStepBody(state)}</div>
-      <div class="nav">
-        <button type="button" data-role="back" ${state.step === 0 ? 'disabled' : ''}>Back</button>
-        <button type="button" data-role="next" ${canAdvance ? '' : 'disabled'}>
-          ${isLast ? "Let's go" : 'Next'}
+      <div class="wizard-footer">
+        <button type="button" class="secondary" data-role="back" ${state.step === 0 ? 'disabled' : ''}>← Back</button>
+        <button type="button" class="primary" data-role="next" ${canAdvance ? '' : 'disabled'}>
+          ${isLast ? 'Enter my studio' : 'Continue'} →
         </button>
       </div>
     </div>
@@ -297,45 +351,45 @@ function render(root: HTMLElement, state: WizardState, onComplete: (answers: Onb
     rerender()
   })
 
+  root.querySelectorAll<HTMLButtonElement>('[data-pick-dialect]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dialectGoal = btn.dataset.pickDialect as DialectId
+      rerender()
+    })
+  })
+
   root.querySelector('[data-role="dialect-select"]')?.addEventListener('change', (e) => {
-    state.dialectGoal = (e.target as HTMLSelectElement).value as DialectId
+    const value = (e.target as HTMLSelectElement).value
+    if (value) state.dialectGoal = value as DialectId
     rerender()
   })
 
-  root.querySelectorAll<HTMLInputElement>('input[name="motivation"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      state.motivations = checkedValues(root, 'motivation') as Motivation[]
+  root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [group, id] = (btn.dataset.option ?? '').split(':')
+      if (group === 'motivation') {
+        state.motivations = toggle(state.motivations, id as Motivation)
+      } else if (group === 'goal') {
+        state.goals = toggle(state.goals, id as Goal)
+      } else if (group === 'struggle') {
+        state.struggles = toggle(state.struggles, id as Struggle)
+      }
       rerender()
     })
   })
 
-  root.querySelectorAll<HTMLInputElement>('input[name="goal"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      state.goals = checkedValues(root, 'goal') as Goal[]
+  root.querySelectorAll<HTMLButtonElement>('[data-time]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.timeCommitment = btn.dataset.time as TimeCommitment
       rerender()
     })
   })
 
-  root.querySelectorAll<HTMLInputElement>('input[name="struggle"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      state.struggles = checkedValues(root, 'struggle') as Struggle[]
+  root.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.skill as SkillId
+      state.skills[id] = Number(btn.dataset.value) as SkillComfort
       rerender()
-    })
-  })
-
-  root.querySelectorAll<HTMLInputElement>('input[name="time"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      state.timeCommitment = input.value as TimeCommitment
-      rerender()
-    })
-  })
-
-  SKILL_IDS.forEach((id) => {
-    root.querySelectorAll<HTMLInputElement>(`input[name="skill-${id}"]`).forEach((input) => {
-      input.addEventListener('change', () => {
-        state.skills[id] = Number(input.value) as SkillComfort
-        rerender()
-      })
     })
   })
 
@@ -347,10 +401,8 @@ function render(root: HTMLElement, state: WizardState, onComplete: (answers: Onb
   })
 }
 
-function checkedValues(root: HTMLElement, name: string): string[] {
-  return Array.from(root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map(
-    (el) => el.value,
-  )
+function toggle<T extends string>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 }
 
 export function mountOnboarding(root: HTMLElement, onComplete: (answers: OnboardingAnswers) => void): void {

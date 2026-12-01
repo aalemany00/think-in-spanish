@@ -1,5 +1,6 @@
 import { completeCulture } from '../logic/culture.ts'
 import { saveProfile } from '../data/profile.ts'
+import { addJournalEntry } from '../data/journal.ts'
 import type { CultureEntry } from '../content/culture.ts'
 import type { UserProfile } from '../types.ts'
 
@@ -17,63 +18,74 @@ export function mountCulture(
   root: HTMLElement,
   profile: UserProfile,
   entry: CultureEntry,
+  heroImageUrl: string | undefined,
   onComplete: (updatedProfile: UserProfile) => void,
   onBack: () => void,
 ): void {
   const state: CultureState = { reflection: '', saving: false, error: null }
+  const [firstParagraph, ...restParagraphs] = entry.history
+  const wordOfTheDay = entry.phrases[0]
 
   function render() {
     const canComplete = state.reflection.trim().length > 0 && !state.saving
 
     root.innerHTML = `
-      <div class="onboarding">
-        <div class="nav">
-          <button type="button" data-role="back">Back</button>
+      <button type="button" class="secondary" data-role="back">← Back</button>
+      <div class="culture-cover" style="${heroImageUrl ? `background-image:url('${heroImageUrl}')` : 'background:var(--accent)'}">
+        <div>
+          <div class="small-label">People, places &amp; language</div>
+          <h1>${escapeHtml(entry.title)}</h1>
+          <p>Discover the history, people, and everyday expressions behind the words.</p>
         </div>
-        <p class="step-count">Culture</p>
-        <h1>${escapeHtml(entry.title)}</h1>
+      </div>
 
-        <div class="skill-row">
-          ${entry.history.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
-        </div>
+      <div class="editorial-grid">
+        <article class="article-main">
+          <div class="small-label">01 / A living language</div>
+          <p class="drop">${escapeHtml(firstParagraph)}</p>
+          ${restParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
 
-        <div class="skill-row">
-          <span style="font-weight:600;">Common phrases</span>
-          <ul>
-            ${entry.phrases
-              .map(
-                (phrase) =>
-                  `<li><strong>${escapeHtml(phrase.spanish)}</strong> — ${escapeHtml(phrase.english)}${
-                    phrase.note ? ` <span class="hint">(${escapeHtml(phrase.note)})</span>` : ''
-                  }</li>`,
-              )
-              .join('')}
-          </ul>
-        </div>
+          <details class="margin-note" style="border-top:none; padding-top:0;">
+            <summary style="cursor:pointer; font-weight:800; color:var(--secondary);">Sources checked for this history</summary>
+            <ul>
+              ${entry.sources.map((source) => `<li class="hint">${escapeHtml(source)}</li>`).join('')}
+            </ul>
+          </details>
 
-        <details class="skill-row">
-          <summary style="cursor:pointer; font-weight:600;">Sources checked for this history</summary>
-          <ul>
-            ${entry.sources.map((source) => `<li class="hint">${escapeHtml(source)}</li>`).join('')}
-          </ul>
-        </details>
-
-        <div class="skill-row">
-          <span style="font-weight:600;">Your turn</span>
-          <p class="hint">${escapeHtml(entry.reflectionPrompt)}</p>
-          <label class="field">
-            <span>Write it here</span>
-            <textarea data-role="reflection" rows="3" style="font:inherit; padding:0.5rem 0.75rem; border:1px solid var(--border); border-radius:0.4rem;">${escapeHtml(state.reflection)}</textarea>
-          </label>
-        </div>
-
-        ${state.error ? `<p class="hint error">${escapeHtml(state.error)}</p>` : ''}
-
-        <div class="nav">
-          <button type="button" data-role="complete" ${canComplete ? '' : 'disabled'}>
-            ${state.saving ? 'Saving…' : 'Mark complete'}
-          </button>
-        </div>
+          <div class="writing-paper">
+            <div class="small-label">02 / Una reflexión</div>
+            <h2>${escapeHtml(entry.reflectionPrompt)}</h2>
+            <textarea data-role="reflection" placeholder="Escribe tu reflexión…">${escapeHtml(state.reflection)}</textarea>
+            <button type="button" class="primary" data-role="complete" ${canComplete ? '' : 'disabled'}>
+              ${state.saving ? 'Saving…' : 'Save to my journal →'}
+            </button>
+            <p class="status" role="status">${state.error ? escapeHtml(state.error) : ''}</p>
+          </div>
+        </article>
+        <aside>
+          ${
+            wordOfTheDay
+              ? `
+          <div class="margin-note">
+            <div class="small-label">Palabra del día</div>
+            <h3>${escapeHtml(wordOfTheDay.spanish)}</h3>
+            <p>${escapeHtml(wordOfTheDay.english)}${wordOfTheDay.note ? ` — ${escapeHtml(wordOfTheDay.note)}` : ''}</p>
+          </div>
+          `
+              : ''
+          }
+          <div class="note-card">
+            <div class="small-label">Common phrases</div>
+            <ul style="padding-left:18px; margin:10px 0 0; font-size:13px; line-height:1.6;">
+              ${entry.phrases
+                .map(
+                  (phrase) =>
+                    `<li><strong>${escapeHtml(phrase.spanish)}</strong> — ${escapeHtml(phrase.english)}</li>`,
+                )
+                .join('')}
+            </ul>
+          </div>
+        </aside>
       </div>
     `
 
@@ -94,7 +106,10 @@ export function mountCulture(
 
       const patch = completeCulture(profile, entry.dialect)
       saveProfile(profile.uid, patch)
-        .then(() => onComplete({ ...profile, ...patch }))
+        .then(() => {
+          void addJournalEntry(profile.uid, 'reflection', `A cultural reflection · ${entry.dialect}`, state.reflection.trim())
+          onComplete({ ...profile, ...patch })
+        })
         .catch((err: unknown) => {
           state.error = err instanceof Error ? err.message : String(err)
           state.saving = false

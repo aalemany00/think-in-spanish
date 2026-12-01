@@ -488,5 +488,81 @@ Lesson → Culture → Shadowing → Tutor Chat → Flashcards and a fresh
 Argentina (light-tier) account through Home, at both desktop and mobile
 widths. 57 tests pass (3 new), clean typecheck.
 
+## Visual design, V2 — the "editorial" pass + a real Journal feature
+
+Adrian brought back a *second*, more ambitious ChatGPT mockup (pushed to
+its own `design-v2` branch on GitHub as a standalone prototype file,
+`public/design-v2/index.html` — not merged, since merging it as-is would
+just add an inert static demo page, not change the live app). It added: a
+picture-card + circular-button onboarding wizard, a real personal
+**Journal** feature, "editorial" magazine-style reading layouts (drop
+caps, margin notes, chapter numbering) for Lessons/Culture, a 3-step
+Shadowing "studio" with a decorative waveform, a richer Tutor Chat
+layout, and a split-screen sign-in page. Adrian chose to build the full
+thing, not just the onboarding piece he originally flagged.
+
+**Journal** (`src/types.ts` `JournalEntry`, `src/data/journal.ts`,
+`src/ui/journal.ts`) is a genuinely new feature, not a re-skin: a
+personal, **unscored** record (`kind`: expression/correction/
+reflection/milestone) that doesn't feed `proficiencyScore` or SRS
+scheduling — it's a thing to look back on, not another progress metric.
+Auto-logged from real events (a completed lesson → milestone, a saved
+Culture reflection → reflection, a tutor-chat correction → correction,
+same turn the SRS card is created), plus a real manual "write a note"
+form. New Firestore subcollection `users/{uid}/journalEntries` with its
+own security rule in `firestore.rules`, same per-user isolation as
+everything else.
+
+**Onboarding** (`src/ui/onboarding.ts`) was rewritten, not just
+reskinned: a visual stepper, picture-cards for the 3 deep-tier dialects
+(real imagery, same assets as the home screen) with a dropdown for the
+other 18, and circular 0–4 buttons for the skill self-assessment,
+replacing the old `<select>`/checkbox/radio markup with real toggle
+buttons. All the underlying `WizardState`/validation/`toAnswers` logic
+is untouched — only how each step renders changed.
+
+**Lessons** gained a real catalog view (`openLessonsCatalog` in
+`src/main.ts`) showing every lesson with its *actual* state — done
+(✓), the current next one ("UP NEXT"), or locked — not a demo list that
+lets you jump anywhere. Locked lessons are genuinely non-interactive
+(`disabled`), preserving the sequential "Output-first" design on purpose
+rather than opening up free browsing the mockup's own demo didn't really
+have either (it faked a catalog by swapping one lesson's displayed text).
+Lessons, Culture, and Shadowing all now use the editorial-grid/studio-grid
+layouts with a dialect's real hero imagery where one exists (deep tier
+only — same honest "no imagery for a dialect without one" rule as
+everywhere else), and Tutor Chat gained real (non-decorative)
+conversation-starter buttons that fill the composer.
+
+**A real bug found and fixed along the way, unrelated to styling**:
+verifying the restyled Tutor Chat live surfaced a genuine, pre-existing
+backend failure — Groq requests failing with "Failed to validate JSON" /
+"max completion tokens reached." `gpt-oss-120b` is a reasoning model that
+spends hidden "thinking" tokens before emitting the final JSON, and
+`max_tokens: 500` (set when the tutor was first built) was too tight once
+reasoning alone used it up — `functions/src/index.ts` now uses `2000`.
+Confirmed via ElevenLabs-style research-before-changing: checked
+Groq/ElevenLabs pricing wasn't affected (same 1-credit-equivalent
+behavior either way) before just bumping the number. Re-verified live: a
+real multi-turn conversation worked end to end after the fix.
+
+**Verified live, end to end, after all of the above**: a fresh account
+through the full picture-card/circular-button onboarding wizard into a
+Puerto Rico profile; completed a real lesson (production text →
+"Mark complete" → advanced to lesson 2, correctly reflected in the
+catalog's lock states); read the Culture page (drop cap, palabra del
+día, common-phrases aside); played a real `eleven_v3` Shadowing phrase in
+the new studio layout (confirmed via a fresh `200` network response, not
+assumed); sent and received a real Groq-backed Tutor Chat turn after the
+`max_tokens` fix; and confirmed the Journal auto-logged the onboarding
+milestone, then accepted a manual written note. 57 tests pass, clean
+typecheck on both the app and `functions/`.
+
+**Scope cut, stated honestly rather than silently skipped**: Flashcards
+was left with its existing (already-reskinned) styling — V2's mockup
+only added a cosmetic lined-paper background and a flip animation to it,
+no structural change, and it was a reasonable place to stop given
+everything else above.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
