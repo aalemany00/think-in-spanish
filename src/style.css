@@ -432,8 +432,12 @@ input[data-role='chat-input'] {
 
 /* Duplicate of .side-action for the mobile bottom bar — the desktop one
    lives below a divider that's hidden on mobile, so without this there'd be
-   no way to sign out once the sidebar collapses to a bottom nav. */
-.mobile-only-navitem {
+   no way to sign out once the sidebar collapses to a bottom nav.
+   Selector is `.shell-nav .mobile-only-navitem`, not just `.mobile-only-navitem`,
+   so this wins the specificity match against `.shell-nav button` (which sets
+   display:flex on every button in the nav) — a plain class-only selector here
+   silently lost that fight and showed these on desktop too (bug, 2026-12-02). */
+.shell-nav .mobile-only-navitem {
   display: none;
 }
 
@@ -845,7 +849,7 @@ input[data-role='chat-input'] {
     font-size: 9px;
     border-radius: 7px;
   }
-  .mobile-only-navitem {
+  .shell-nav .mobile-only-navitem {
     display: flex;
   }
   .shell-nav .ico {
