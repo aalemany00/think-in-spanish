@@ -172,11 +172,17 @@ needed, nothing leaves your machine):
 ```bash
 npm run emulators   # if not already running
 ```
-Open the emulator's Auth UI at `http://127.0.0.1:4000/auth`, copy your test
-account's uid, then:
-```bash
-npm run upload-library -- --emulator <uid>
+Make sure you have a test account — sign up through the app itself, or
+"Add user" directly in the emulator's own Auth UI at
+`http://127.0.0.1:4000/auth` — then, in a new terminal (leave the emulators
+running):
+```powershell
+$env:LIBRARY_UPLOAD_EMAIL = 'test@thinkinspanish.local'
+$env:LIBRARY_UPLOAD_PASSWORD = 'Testing123!'
+npm run upload-library -- --emulator
 ```
+(the script signs in with these, same as the app would — it needs a real
+session because `storage.rules` requires one, even on the emulator).
 Reload the app and open Library — each "Open" button should now resolve to
 a real file instead of showing "Not uploaded to your account yet."
 
