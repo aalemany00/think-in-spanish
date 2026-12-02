@@ -101,7 +101,7 @@ export function mountShadowing(
 
     root.innerHTML = `
       <div class="subhead">
-        <div class="eyebrow">Estudio de pronunciación</div>
+        <div class="eyebrow">Estudio de pronunciación · pronunciation workshop</div>
         <h1>Encuentra tu voz.</h1>
         <p>Listen closely. Repeat naturally. Find your own rhythm.</p>
       </div>

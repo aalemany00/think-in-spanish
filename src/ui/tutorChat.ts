@@ -93,7 +93,7 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
   function render() {
     root.innerHTML = `
       <div class="subhead">
-        <div class="eyebrow">Conversa sin miedo</div>
+        <div class="eyebrow">Conversa sin miedo · talk without fear</div>
         <h1>Un rato de conversación.</h1>
         <p>Practice naturally, without pressure.</p>
       </div>
@@ -130,7 +130,7 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
 
           <form class="composer" data-role="composer">
             <input type="text" data-role="chat-input" placeholder="Escribe en español…" value="${escapeHtml(state.input)}" ${state.sending ? 'disabled' : ''} />
-            <button type="button" class="primary" data-role="send" ${state.sending || !state.input.trim() ? 'disabled' : ''}>Enviar →</button>
+            <button type="button" class="primary" data-role="send" ${state.sending || !state.input.trim() ? 'disabled' : ''}>Send →</button>
           </form>
           <p class="notice">Real conversation — the tutor replies via Groq, matching your dialect.</p>
         </div>

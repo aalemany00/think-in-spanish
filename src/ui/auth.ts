@@ -56,7 +56,7 @@ export function mountAuth(root: HTMLElement, heroImageUrl: string): void {
         </div>
         <div class="auth-side">
           <form class="auth-form" data-role="auth-form" novalidate>
-            <div class="small-label">Bienvenido a tu estudio</div>
+            <div class="small-label">Bienvenido a tu estudio · welcome to your studio</div>
             <h1>${state.mode === 'signIn' ? 'Qué bueno verte.' : 'Create your account.'}</h1>
             <p class="quiet">A little closer to thinking in Spanish.</p>
             <label class="field">

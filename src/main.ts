@@ -437,7 +437,7 @@ function renderHome(profile: UserProfile): void {
   view.innerHTML = `
     <div class="greeting">
       <h1>¡Qué bueno verte!</h1>
-      <p>Un poco más cerca de pensar en español.</p>
+      <p>A little closer to thinking in Spanish.</p>
     </div>
     <div class="home-grid">
       <div>
@@ -447,10 +447,10 @@ function renderHome(profile: UserProfile): void {
         <div class="hero" style="${heroBg}">
           ${heroImageUrl ? `<div class="hero-photo" style="background-image:url('${heroImageUrl}')"></div>` : ''}
           <div class="hero-text">
-            <div class="eyebrow">Tu próxima lección</div>
-            <h2>${lesson ? escapeHtml(lesson.title) : 'Ya estás al día'}</h2>
-            <p>${lesson ? escapeHtml(lesson.objective) : 'No hay lecciones nuevas para tu dialecto en este momento.'}</p>
-            ${lesson ? '<button type="button" class="primary" data-go="lesson-start">Comenzar lección <span>→</span></button>' : ''}
+            <div class="eyebrow">Tu próxima lección · your next lesson</div>
+            <h2>${lesson ? escapeHtml(lesson.title) : 'All caught up'}</h2>
+            <p>${lesson ? escapeHtml(lesson.objective) : 'No new lessons for your dialect right now.'}</p>
+            ${lesson ? '<button type="button" class="primary" data-go="lesson-start">Start lesson <span>→</span></button>' : ''}
           </div>
         </div>
         `
