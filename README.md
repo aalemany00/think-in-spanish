@@ -9,7 +9,7 @@ reasoning and architecture.
 
 ```bash
 npm install
-npm run emulators   # separate terminal — Auth + Firestore, local only
+npm run emulators   # separate terminal — Auth + Firestore + Storage, local only
 npm run dev
 ```
 
@@ -125,13 +125,15 @@ The app runs fully against the emulators above with zero setup. To actually
 deploy it for real people to use:
 
 1. Create a free [Firebase](https://firebase.google.com/) project.
-2. Enable **Authentication** (Email/Password) and **Firestore Database**
-   (production mode).
+2. Enable **Authentication** (Email/Password), **Firestore Database**
+   (production mode), and **Storage** (needed only for the personal
+   textbook library below — skip it if you don't want that feature).
 3. Replace the placeholder values in `src/firebase.ts` with your real
    project's config, and remove the `if (import.meta.env.DEV)` emulator
    block (or leave it — it only runs in dev builds).
-4. Deploy `firestore.rules` (Firebase console → Firestore → Rules, or
-   `firebase deploy --only firestore:rules` with the Firebase CLI).
+4. Deploy `firestore.rules` and `storage.rules` (Firebase console → Rules
+   for each product, or `firebase deploy --only firestore:rules,storage`
+   with the Firebase CLI).
 5. Put your project's id in `.firebaserc`.
 6. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
    then `cd functions && npm install` and set the secret:
@@ -153,11 +155,47 @@ deploy it for real people to use:
 8. (Optional, later) A Google AI Studio key if you want to opt in to the
    higher-quality Gemini mode.
 
+## Personal textbook library (optional, your own files only)
+
+The in-app Library page (`src/ui/library.ts`) reads real textbooks, graded
+readers, and research essays from Firebase Storage — scoped to your own
+uid by `storage.rules`, the same per-user-isolation pattern `firestore.rules`
+already uses. Nothing it reads is ever committed to this repo: the actual
+files live only in `resources/textbooks/` and `resources/puerto-rico-diaspora/`
+locally (gitignored — see each folder's own README), and in your own
+Storage bucket once uploaded. The catalog of what's expected to be there
+lives in `src/content/library.ts`; `scripts/uploadLibrary.mjs` walks those
+two local folders and uploads whatever it finds.
+
+**Try it against the local emulator first** (no real Firebase project
+needed, nothing leaves your machine):
+```bash
+npm run emulators   # if not already running
+```
+Open the emulator's Auth UI at `http://127.0.0.1:4000/auth`, copy your test
+account's uid, then:
+```bash
+npm run upload-library -- --emulator <uid>
+```
+Reload the app and open Library — each "Open" button should now resolve to
+a real file instead of showing "Not uploaded to your account yet."
+
+**For your real, deployed account**, once you've completed the real-deployment
+steps above: set the six `FIREBASE_*` config env vars (same six values as
+`src/firebase.ts`) plus `LIBRARY_UPLOAD_EMAIL`/`LIBRARY_UPLOAD_PASSWORD` for
+your own account in your own shell (never commit these), then:
+```bash
+npm run upload-library
+```
+It signs in exactly like the app does, so `storage.rules`' per-uid check
+applies the same way — your files land under your own account automatically,
+nobody else's.
+
 ## Deploy
 
 Push to a GitHub repo and enable GitHub Pages for the built site, same as
-the other artifacts. `firestore.rules` and `functions/` deploy separately
-via the Firebase CLI (step 6 above).
+the other artifacts. `firestore.rules`, `storage.rules`, and `functions/`
+deploy separately via the Firebase CLI (step 4 and step 6 above).
 
 ## Status
 

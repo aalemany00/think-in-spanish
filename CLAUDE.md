@@ -612,5 +612,50 @@ reading cards, dialect-first sorting, working back button) and
 `mountCulture` renders the updated PR entry's all 6 history paragraphs.
 10 new tests, 84 total, clean typecheck.
 
+## Library pillar: the textbook/research collection, made reachable without ever being public
+
+Closes the gap this file flagged two sections up ("31 files... a real
+hosting decision, not a content-file addition") and answers Adrian's own
+question — a way to have the textbooks "accessible in this" without "having
+it completely public on GitHub." The answer isn't an unlisted URL (an
+unadvertised public link is still a public link, and this repo is public
+either way for GitHub Pages) — it's that the files never enter the repo at
+all.
+
+**Storage + per-uid rules** (`storage.rules`, `src/firebase.ts`): same
+"maximum security in practice" pattern `firestore.rules` already uses —
+every file lives under `users/{uid}/library/...`, and `request.auth.uid ==
+uid` is the only way in or out, for anyone, signed in or not. `firebase.json`
+and the emulator suite now include Storage (port 9199) alongside Auth and
+Firestore.
+
+**The catalog** (`src/content/library.ts`) is a lookup tool, same
+not-scored shape as Reference — 31 items across 5 categories (free
+heritage-learner OER, the public-domain FSI Puerto Rico audio course, 14
+grammar/verb references, 8 readers/novels, and the 4 CENTRO diaspora
+essays), honestly labeled `oer` / `public-domain` / `copyrighted` rather
+than presented as uniformly fine to share. `src/ui/library.ts` resolves
+each file to a real download URL only on click, never upfront.
+
+**`scripts/uploadLibrary.mjs`** walks `resources/textbooks/` and
+`resources/puerto-rico-diaspora/` directly and uploads whatever it finds —
+it doesn't read the catalog, so a test (`src/logic/library.test.ts` +
+a one-off verification pass this session) checks the two can't silently
+drift apart. Supports an `--emulator <uid>` smoke-test mode (no real
+sign-in needed) and a real-deployment mode that signs in with your own
+account exactly like the app does, so the same per-uid rule applies.
+README has the full walkthrough for both.
+
+**Deliberately not done by me:** actually uploading Adrian's files anywhere,
+in this pass or any other — that's his own account, his own credentials,
+and (for the 26 copyrighted items) his own call to make about where they
+live. Verified instead the way everything else in this log's sandbox
+limitation requires: dynamically mounted the real compiled `mountLibrary`
+with a fake profile (31 pills/cards/buttons, matching the catalog's real
+counts exactly), confirmed the real app's nav/home-screen wiring through
+actual signed-in navigation, and confirmed every one of the 65 real files
+on disk has exactly one matching catalog entry and vice versa (a small
+Node script, not a guess). 10 new tests, 94 total, clean typecheck.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
