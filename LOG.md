@@ -1413,3 +1413,20 @@ Left alone on purpose: decorative Spanish `h1`s that already sit above an Englis
 **Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 84/84 passing, no regressions. Live-checked against the running emulators: the real Home screen now renders the bilingual eyebrow and English CTA; Tutor Chat/Shadowing/Auth (not reachable yet at Adrian's current guided stage) were verified by dynamically importing the real compiled modules into the live page and mounting them with a fake profile, confirming the exact rendered strings.
 
 **Not yet started:** Problem #3 (Immersion/Culture pages' long single-scroll density) and Problem #4 (the textbook library — still owes Adrian a concrete Firebase Storage + per-uid security rules proposal, not just the "not yet implemented" note above).
+
+## 2026-12-02 — Problem #3: Immersion and Culture read as one undifferentiated wall
+
+Adrian said "Yes, do Problem 3" after reviewing the chrome fix above.
+
+**Diagnosed directly, not guessed:** mounted both pages for real (dynamically importing the compiled `mountImmersion`/`mountCulture` modules into a live overlay on the running dev server, with a fake profile, the same technique used to work around this sandbox's Firestore-emulator limitation all session) and scrolled through them as a reader would. Immersion stacks 3 daily habits + 5 methods + 4 learner stories + a reflection box — 12 full content cards in one continuous scroll with zero section headers visible once you're a couple of cards in, so there's no sense of "where am I" or "how much is left." Culture's Puerto Rico entry (the one this session added 2 paragraphs to earlier today) had grown to 6 dense, topic-jumping paragraphs of unbroken prose with no subheadings at all — phonology, then Taíno vocabulary, then 20th-century language policy, then African influence, then an identity debate, then the Nuyorican diaspora, all reading as one essay instead of six distinct, skimmable ideas.
+
+**Fixed, in both files, with the same pattern:**
+- **Immersion** (`src/ui/immersion.ts`) — added an "On this page" jump-nav (4 pills: Daily habits / Methods & evidence / Real stories / Reflection) right under the subhead, anchored to `id`s already-present on each section's `small-label`. Clicking a pill scrolls straight to that section instead of leaving the reader to guess how far down it is.
+- **Culture** (`src/content/culture.ts`, `src/ui/culture.ts`) — changed `CultureEntry.history` from a flat `string[]` to `{ heading, text }[]`, and gave every paragraph across all three dialects (Puerto Rico: 6, Mexico: 4, Spain: 3) its own short heading (e.g. "Where the accent comes from," "What Taíno left behind," "The Nuyorican movement"). The page now renders each as its own `<h3>` + paragraph, with the same kind of jump-nav as Immersion above it (only shown when an entry has more than one section). Updated `culture.test.ts`'s content-integrity check to match the new shape.
+- Both jump-navs use a new shared `.toc-nav`/`.toc-pill` style in `style.css`, checked at both desktop and a real 375px mobile emulation (pills wrap cleanly, no overflow).
+
+Left alone on purpose: the actual amount of content. The density itself — multiple evidence-graded habits, multiple methods, multiple real people's stories, a 6-part history — is the point of these two pages (depth for whoever wants it), so the fix is wayfinding and structure, not deleting material. Mexico's and Spain's culture entries have fewer, shorter paragraphs already and needed less restructuring, but got the same heading treatment for consistency across dialects.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 84/84 passing (test count unchanged; only the integrity check's field names changed). Live-verified the jump-nav actually scrolls to the right section (clicked "Methods & evidence" on the mounted Immersion overlay, confirmed the URL hash and scroll position both landed on `#immersion-methods`), and confirmed 6/6 pills + 6/6 headings render for Culture's Puerto Rico entry.
+
+**Not yet started:** Problem #4 (the textbook library — still owes Adrian the concrete Firebase Storage + per-uid security rules proposal).

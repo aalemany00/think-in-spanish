@@ -23,7 +23,7 @@ export function mountCulture(
   onBack: () => void,
 ): void {
   const state: CultureState = { reflection: '', saving: false, error: null }
-  const [firstParagraph, ...restParagraphs] = entry.history
+  const [firstSection, ...restSections] = entry.history
   const wordOfTheDay = entry.phrases[0]
 
   function render() {
@@ -42,8 +42,26 @@ export function mountCulture(
       <div class="editorial-grid">
         <article class="article-main">
           <div class="small-label">01 / A living language</div>
-          <p class="drop">${escapeHtml(firstParagraph)}</p>
-          ${restParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+          ${
+            entry.history.length > 1
+              ? `
+          <nav class="toc-nav" aria-label="Jump to a section">
+            <span class="toc-nav-label">On this page</span>
+            ${entry.history.map((section, i) => `<a class="toc-pill" href="#culture-history-${i}">${escapeHtml(section.heading)}</a>`).join('')}
+          </nav>
+          `
+              : ''
+          }
+          <h3 id="culture-history-0">${escapeHtml(firstSection.heading)}</h3>
+          <p class="drop">${escapeHtml(firstSection.text)}</p>
+          ${restSections
+            .map(
+              (section, i) => `
+            <h3 id="culture-history-${i + 1}">${escapeHtml(section.heading)}</h3>
+            <p>${escapeHtml(section.text)}</p>
+          `,
+            )
+            .join('')}
 
           <details class="margin-note" style="border-top:none; padding-top:0;">
             <summary style="cursor:pointer; font-weight:800; color:var(--secondary);">Sources checked for this history</summary>

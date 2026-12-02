@@ -39,7 +39,15 @@ export function mountImmersion(
 
       <div class="editorial-grid">
         <article class="article-main">
-          <div class="small-label">01 / Daily-life habits</div>
+          <nav class="toc-nav" aria-label="Jump to a section">
+            <span class="toc-nav-label">On this page</span>
+            <a class="toc-pill" href="#immersion-habits">Daily habits</a>
+            <a class="toc-pill" href="#immersion-methods">Methods &amp; evidence</a>
+            <a class="toc-pill" href="#immersion-stories">Real stories</a>
+            <a class="toc-pill" href="#immersion-reflection">Reflection</a>
+          </nav>
+
+          <div class="small-label" id="immersion-habits">01 / Daily-life habits</div>
           <h2>Small habits, graded by real evidence</h2>
           ${DAILY_HABITS.map(
             (habit) => `
@@ -53,7 +61,7 @@ export function mountImmersion(
           `,
           ).join('')}
 
-          <div class="small-label">02 / Methods &amp; evidence</div>
+          <div class="small-label" id="immersion-methods">02 / Methods &amp; evidence</div>
           <h2>What's backed by research vs. what's framing</h2>
           ${METHODS.map(
             (method) => `
@@ -67,7 +75,7 @@ export function mountImmersion(
           `,
           ).join('')}
 
-          <div class="small-label">03 / Real stories, different starting points</div>
+          <div class="small-label" id="immersion-stories">03 / Real stories, different starting points</div>
           <h2>People who've done this already</h2>
           ${LEARNER_STORIES.map(
             (story) => `
@@ -81,7 +89,7 @@ export function mountImmersion(
           `,
           ).join('')}
 
-          <div class="writing-paper">
+          <div class="writing-paper" id="immersion-reflection">
             <div class="small-label">04 / Una reflexión</div>
             <h2>${escapeHtml(IMMERSION_REFLECTION_PROMPT)}</h2>
             <textarea data-role="reflection" placeholder="Escribe tu reflexión…">${escapeHtml(state.reflection)}</textarea>

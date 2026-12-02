@@ -36,8 +36,9 @@ describe('CULTURE_ENTRIES content integrity', () => {
   it('has non-empty history, phrases, reflection prompt, and sources for every entry', () => {
     for (const entry of CULTURE_ENTRIES) {
       expect(entry.history.length).toBeGreaterThan(0)
-      for (const paragraph of entry.history) {
-        expect(paragraph.trim().length).toBeGreaterThan(0)
+      for (const section of entry.history) {
+        expect(section.heading.trim().length).toBeGreaterThan(0)
+        expect(section.text.trim().length).toBeGreaterThan(0)
       }
       expect(entry.phrases.length).toBeGreaterThan(0)
       for (const phrase of entry.phrases) {
