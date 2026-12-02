@@ -23,6 +23,7 @@ import { mountImmersion } from './ui/immersion.ts'
 import { mountJournal } from './ui/journal.ts'
 import { mountLesson } from './ui/lesson.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
+import { mountReference } from './ui/reference.ts'
 import { mountShadowing } from './ui/shadowing.ts'
 import { mountTranslationPractice } from './ui/translationPractice.ts'
 import { mountTutorChat } from './ui/tutorChat.ts'
@@ -54,6 +55,7 @@ type ViewId =
   | 'immersion'
   | 'flashcards'
   | 'journal'
+  | 'reference'
 
 const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -81,6 +83,7 @@ const ICON_PATHS: Record<string, string> = {
   progress: '<path d="M3 20V10h4v10zm7 0V5h4v15zm7 0V2h4v18z"/>',
   target: '<circle cx="10" cy="14" r="9"/><circle cx="10" cy="14" r="5"/><path d="m10 14 10-10m-4 0h4v4"/>',
   journal: '<path d="M8 2h8l4 4v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+  reference: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 4.5v16A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 7h7m-7 4h5"/>',
 }
 
 function icon(name: string): string {
@@ -159,10 +162,12 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
             return `<button type="button" data-go="${item.id}" class="${isActive ? 'active' : ''}" aria-current="${isActive ? 'page' : 'false'}" aria-label="${item.label}">${icon(item.icon)}<span aria-hidden="true">${item.label}</span></button>`
           }).join('')}
           <button type="button" class="mobile-only-navitem" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">Journal</span></button>
+          <button type="button" class="mobile-only-navitem" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
           <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         </nav>
         <hr class="side-rule">
         <button class="side-action" type="button" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">My journal</span></button>
+        <button class="side-action" type="button" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
         <button class="side-action" type="button" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         ${sideImageUrl ? `<div class="side-art" style="background-image:url('${sideImageUrl}')" aria-hidden="true"></div>` : ''}
       </aside>
@@ -223,6 +228,11 @@ function navigateTo(id: ViewId, profile: UserProfile): void {
     case 'journal': {
       const view = renderShell(profile, 'journal')
       mountJournal(view, profile, () => renderHome(profile))
+      break
+    }
+    case 'reference': {
+      const view = renderShell(profile, 'reference')
+      mountReference(view, profile, () => renderHome(profile))
       break
     }
   }
@@ -447,6 +457,10 @@ function renderHome(profile: UserProfile): void {
         </div>
         <button type="button" class="home-journal-link" data-go="journal" aria-label="Mi diario de español — Words, reflections and little victories.">
           <div aria-hidden="true"><strong>Mi diario de español</strong><br><span>Words, reflections and little victories.</span></div>
+          <b aria-hidden="true">↗</b>
+        </button>
+        <button type="button" class="home-journal-link" data-go="reference" aria-label="Reference — Grammar quick-lookup and a real reading list, no lesson to complete.">
+          <div aria-hidden="true"><strong>Reference</strong><br><span>Grammar quick-lookup and a real reading list, no lesson to complete.</span></div>
           <b aria-hidden="true">↗</b>
         </button>
         <div class="bottom-note">

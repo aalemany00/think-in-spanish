@@ -1207,6 +1207,54 @@ input[data-role='chat-input'] {
   background: #8a8a78;
 }
 
+.level-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: #fff;
+}
+
+.level-tag.beginner {
+  background: #3e7a4f;
+}
+
+.level-tag.intermediate {
+  background: #a97c2f;
+}
+
+.level-tag.advanced {
+  background: #8a4a3c;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 16px;
+  font-size: 14px;
+}
+
+.ref-table th,
+.ref-table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ref-table thead th {
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.ref-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 .reading-progress {
   height: 3px;
   background: #ddcbb2;

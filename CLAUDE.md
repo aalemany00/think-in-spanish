@@ -564,5 +564,53 @@ only added a cosmetic lined-paper background and a flip animation to it,
 no structural change, and it was a reasonable place to stop given
 everything else above.
 
+## Reference pillar + the PR Culture entry grew real diaspora content
+
+Adrian asked me to look over everything gathered under `resources/` (the
+researched/downloaded textbooks, grammar references, graded readers, and
+the CENTRO Puerto Rico diaspora essays) and "make additions where you
+seem fit... for efficiency but also [to] provide multiple ways of
+learning." Read as: add things that serve a *different learning mode*
+from what already exists, not more of the same.
+
+**Reference** (`src/content/reference.ts`, `src/ui/reference.ts`) is a
+new pillar, but deliberately not a scored one like Lessons/Shadowing/
+Culture/Translate/Immersion — it's a lookup tool, not a "complete once"
+activity, so it doesn't touch `UserProfile` or the stage system at all.
+Two parts: a grammar quick-reference (present tense, ser vs. estar,
+preterite vs. imperfect, the 8 irregular verbs worth knowing first,
+object pronouns, ir+a/gustar, a subjunctive primer) for fast lookup
+instead of Lessons' guided sequence, and a curated reading list of 8
+real books already in Adrian's own `resources/textbooks/` collection
+(graded readers through full novels, tagged by level, sorted with the
+current dialect's own pick first) for extensive reading — a third mode
+again, no forced-production gate. Placed as a side-action next to
+Journal, not a nav tab or home tile, since neither is a scored activity.
+
+**The PR Culture entry** gained two real history paragraphs and a new
+phrase ("nuyorican"), sourced from two of CENTRO (Hunter College)'s own
+Diasporican Educational Program essays — Duany's "ideological premise"
+framing of Puerto Rican language/identity, Zentella's research on
+diaspora-generation dual identity, and the Nuyorican literary movement/
+Nuyorican Poets Café — closing a gap flagged open twice earlier in this
+log.
+
+**Deliberately not built:** the FSI Spanish Headstart audio course is
+public domain (unlike everything else under `resources/`), so it's the
+one resource that could legally ship inside the app/repo rather than
+stay a local-only research source — but 31 files (~219MB) is a real
+hosting decision (Firebase Storage or similar), not a content-file
+addition. Flagged as a real opportunity for a future pass, not dropped.
+
+**Verified, with an honest limitation**: this session's sandbox hit the
+same Java/Firestore loopback-socket failure documented earlier in this
+file, so the full signed-in app flow couldn't be exercised end-to-end.
+Verified instead by importing the real compiled modules into a live
+browser tab and mounting them directly with a realistic profile object
+— `mountReference` renders correctly (all 4 grammar tables, all 8
+reading cards, dialect-first sorting, working back button) and
+`mountCulture` renders the updated PR entry's all 6 history paragraphs.
+10 new tests, 84 total, clean typecheck.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
