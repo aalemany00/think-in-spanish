@@ -1070,3 +1070,236 @@ the prior entry: Adrian's own hands-on test of Shadowing
 recording/playback on a real machine (handed off, no report back yet),
 and adding this artifact's card (title, live link, reflection) to the
 `project-world-main` portfolio site ahead of the Dec 13 deadline.
+
+## 2026-12-01 — Extended book/resource research: grammar, dictionaries,
+spelling, audio courses, readers (no code changes)
+
+**Asked for:** continue the book research — not just grammar books, but
+dictionaries, spelling books, and all-around textbooks with voice
+recordings too, aiming for "the overall best for learning."
+
+**Done:** four parallel research agents, each required to verify claims
+against real retailer/publisher pages (not recall from memory) and flag
+anything unconfirmed. Same honest-sourcing standard as the prior book
+research entry. Full findings below; anything not flagged "unconfirmed"
+was cross-checked across 2+ independent sources.
+
+**Grammar textbooks/workbooks — re-verified + new finds:**
+- All 10 titles from the prior entry re-confirmed, with two corrections:
+  *Practising Spanish Grammar* 4th ed.'s actual authors are **Howkins,
+  Pountain & de Carlos** (not Kattán-Ibarra), and the previously-flagged
+  "unconfirmed" ISBN for *PMP: Spanish Pronouns and Prepositions*
+  (9781260467543) is now confirmed across 6+ sources.
+- **New, strong candidate: *Schaum's Outline of Spanish Grammar*** (Conrad
+  J. Schmitt), 7th ed., ISBN 9781260454222 — reader consensus describes it
+  as fitting almost exactly Adrian's profile ("studied Spanish in school
+  and stopped using it"), ~368 exercises with answers, verb charts, Latin
+  American usage notes.
+- **New, free option for heritage learners specifically:** *Reflexiones
+  sobre nuestra lengua* — an open-access (no-cost) textbook built for
+  heritage speakers, hosted via UT Austin's heritage-Spanish resource site
+  and UMN Open Textbooks.
+- Best-evidenced "combo" for Adrian's actual level (one semester-plus
+  background, not a true beginner): *Practice Makes Perfect: Complete
+  Spanish Grammar* + *Practice Makes Perfect: Spanish Verb Tenses*
+  (both already owned/known from the prior pass) — a single review source
+  specifically flagged PMP Complete Grammar as organized around exactly
+  the ser/estar and preterite/imperfect confusion heritage-adjacent
+  learners hit.
+- Walked back one claim from the prior pass: "Breaking the Spanish
+  Barrier" could not be verified to exist as commonly cited, and no
+  genuine Reddit thread backing any "community consensus" claim was
+  actually retrievable (search results were SEO blogs pretending to
+  summarize Reddit) — treat any such claim in this project with suspicion
+  going forward.
+
+**Dictionaries and spelling/orthography — new category, not in the prior
+research pass:**
+- **Oxford Learner's Spanish Dictionary** (ISBN 9780199116461) is the best
+  fit for Adrian's level — bigger than a pocket dictionary, not the
+  full unabridged academic tome (that's the separate *Oxford Spanish
+  Dictionary*, a later upgrade once more advanced).
+- **RAE's own *Diccionario de la lengua española* (DLE)** — free, official,
+  at dle.rae.es and as a free app, for once he's ready for a monolingual
+  dictionary.
+- Conjugation references beyond *501 Spanish Verbs*: **The Big Red Book of
+  Spanish Verbs** (Gordon & Stillman) as a direct chart-style competitor,
+  and *Spanish Verbs Made Simple(r)* (UT Press) for a pattern-based
+  (rather than rote-lookup) approach.
+- **Real gap found, stated honestly rather than forced:** no spelling/
+  orthography book exists that is both specifically about Spanish
+  spelling/accent rules (tildes, b/v, c/s/z, g/j, h) *and* written for an
+  English-speaking adult learner — the RAE's own *Ortografía* books are
+  native-speaker/school-oriented. The closest fit (a bilingual two-volume
+  "Rules of Accent Marks in Spanish" series) only covers accent marks, not
+  full orthography, and its exact edition/ISBN is unconfirmed — don't cite
+  it as settled.
+- **Puerto Rican-specific:** two real consumer titles exist — *Puerto
+  Rican Spanish 101* (Tamara Marie) and *Speaking Boricua* (Jared Romey,
+  colloquial/informal register, one reviewer flags adult language). No
+  commercially published academic dictionary of PR regionalisms exists;
+  the real scholarly source behind PR lexicography is *Tesoro
+  lexicográfico del español de Puerto Rico* (Tesoro.pr), a free digital
+  research resource, not a retail book.
+
+**Audio courses — the category this research pass was specifically asked
+to add:**
+- **Assimil ("Spanish With Ease")** ranked best overall fit on the
+  evidence — a real book+audio hybrid (not audio-only), matches Adrian's
+  profile of already having reading/grammar foundation but needing to
+  convert it into active listening/speaking.
+- **Pimsleur (Latin American tier specifically, not Castilian)** as the
+  strongest targeted speaking/listening drill — audio-only, no reading
+  component, good supplement rather than sole course given Adrian already
+  reads/writes some.
+- Michel Thomas, FSI (free but dated/inconsistent audio quality, and
+  often bundled by resellers with paid upsells — source from the original
+  government archives or Live Lingua instead), Living Language, and Teach
+  Yourself all ranked lower on thinner/more mixed evidence.
+- **Real gap found, matching the project's existing honest pattern for
+  Puerto Rican voice gaps (shadowing/TTS):** no well-regarded, independently
+  vetted complete audio course exists in actual Puerto Rican/Caribbean
+  Spanish. The three Audible titles claiming PR-specific content have no
+  independent reviews to assess quality. Recommended path: a generic
+  Latin American structured course (Assimil/Pimsleur) for grammar/
+  structure, plus **real PR media** (podcasts, music, news, YouTube) for
+  actual accent exposure — not a course product, since none with verified
+  quality exists. This mirrors the same honest conclusion already reached
+  for Shadowing's ElevenLabs voice coverage.
+
+**Readers and novels — by dialect and stage:**
+- **Graded readers:** Olly Richards' *Short Stories in Spanish* series
+  (Beginner and Intermediate, both with real audiobook companions) is the
+  strongest, most current pick — audio is built into the product line,
+  which matters for how this app already works. *Easy Spanish Reader*
+  (Tardy, McGraw-Hill, Premium 4th ed. ISBN 9781260463606) is a
+  longer-running classic alternative. Penguin/Oxford do **not** appear to
+  have a Spanish-learner graded-reader line comparable to their English
+  ELT series — flagged as likely not existing rather than guessed at.
+- **General "first real novel" picks:** *Sin noticias de Gurb* (Mendoza,
+  Spain, comic/short) and *Marina* (Ruiz Zafón, easier than his *La sombra
+  del viento*) lead the Spain list; *Como agua para chocolate* (Esquivel)
+  for Mexico, intermediate-advanced. *Cien años de soledad* was
+  specifically flagged as NOT a good first-novel pick despite one source
+  claiming otherwise (it's long and dense) — matches Adrian's own
+  instinct not to start there.
+- **Puerto Rico-specific:** *Cuando era puertorriqueña* (Esmeralda
+  Santiago's Spanish-language memoir, confirmed real audiobook, though
+  narrator credits conflict across editions — check before buying) is
+  the best approachable entry point. Rosario Ferré's fiction and Giannina
+  Braschi's deliberately code-switched *Yo-Yo Boing!* are flagged as
+  advanced/novelty, not entry points. **No dedicated Puerto Rican-dialect
+  graded reader exists commercially** — a real, recurring gap for this
+  project (same shape as the missing PR audio course and the missing
+  English-learner PR orthography book): real PR literature/memoir is the
+  only path until the learner's dialect-specific ability is already
+  lower-intermediate.
+
+**Status:** pure research, no repo changes. Real, recurring pattern
+across all four categories worth remembering: **generic/Mexican/Spain
+content is well-served by existing commercial products; genuinely
+Puerto Rican-specific learning material (audio course, graded reader,
+English-learner-friendly orthography guide) does not really exist
+commercially** — this project's own built content (Culture pillar,
+PR-flavored lessons/shadowing phrases, the designed ElevenLabs PR voice)
+is already filling a real gap, not duplicating something that exists
+elsewhere. Not yet decided: whether to turn any of this into an in-app
+"Reading List"/"Resources" feature (same open question as the prior book
+research entry) or keep it as a reference handed to Adrian directly.
+
+## 2026-12-01 — UWT library + college course materials: what was and
+wasn't worth downloading
+
+**Asked for:** check the UW Tacoma library for useful Spanish books, and
+look for lesson plans/slides from actual college Spanish courses. Adrian
+then set an explicit filter mid-task: *"make sure everything is research
+backed, if it doesn't do much or covers the same things i already have,
+then dont download it."* Everything below was screened against that bar,
+not just collected.
+
+**UWT library (UW Libraries Search / Orbis Cascade catalog): nothing
+downloaded.** Searched for grammar and heritage-Spanish-speaker
+textbooks. Real items came back, but each failed the filter for a
+specific, stated reason:
+- *A Reference Grammar of Spanish* (Batchelor, Cambridge) — behind
+  ProQuest Ebook Central / EBSCOhost, needs a real UW NetID login (not
+  something done on Adrian's behalf), and these platforms don't allow
+  full-book PDF export even once signed in — read-online or
+  page-limited only. Also redundant with the Butt/Benjamin/Moreira
+  Rodríguez reference grammar already in this folder.
+- Most "heritage Spanish textbook" results were journal articles/
+  dissertations *analyzing* textbook ideology, not usable study
+  material.
+- *Spanish Grammar Drills*, *The Art of Teaching Spanish* — print-only
+  library copies, no ebook, not downloadable.
+- *Sin fronteras: Inclusive Spanish Grammar Guidebook* (Amherst College
+  Press, open access, confirmed freely downloadable) — real and
+  legitimately free, but a gender-inclusive/voseo grammar supplement,
+  not core to Adrian's actual gap (output practice, PR dialect).
+  Deliberately not downloaded — doesn't clear "does much for him
+  specifically."
+
+**College course materials — two parallel research passes, then
+verified and downloaded the ones that actually held up:**
+
+*Downloaded:*
+- ***Así me expreso: Discovering Your Spanish Proficiency*** (Melissa
+  Dae Murphy & Sarah Jey Whitehead, UT Austin COERLL, CC BY-NC-SA,
+  2025) — a real, free, discovery-based/proficiency-based intermediate
+  textbook (not a grammar-drill book), 4 chapters as ~32 linked Google
+  Docs on the authors' own site. Fetched all 32, merged into one
+  621-page PDF with chapter bookmarks. Spot-checked before trusting it:
+  Chapter 4 ("Quién soy en el mundo") is built entirely around heritage/
+  identity/ancestry, with real pretérito-vs-imperfecto practice woven
+  into biographies of Sonia Sotomayor, Bad Bunny, and others — directly
+  on-topic for Adrian and not duplicated by anything else in this
+  folder.
+- ***Estamos aquí!*** (Spanish-as-Heritage-Language OER, multi-author,
+  CC BY-NC-SA) — Volumen 1 front matter downloaded directly (5MB, via a
+  Wayback Machine copy after the project's live site
+  `estamosaquishl.org` turned out to have a genuinely invalid/expired
+  TLS certificate — confirmed in the real browser too, not a local
+  quirk, so this wasn't forced around). **Capítulo 5 ("La región
+  Noreste")** was fetched separately, section by section (9 docs) and
+  merged into its own 78-page PDF, because it's the one chapter most
+  relevant to Adrian specifically: checked actual content for Puerto
+  Rico/Nuyorican relevance before committing to the download (grepped
+  each section for "Puerto Rico/puertorriqueñx/boricua/Nuyorican" —
+  section 5D, "Arte, cultura e identidad," alone had 25 hits). This is
+  real NY/NJ Puerto Rican diaspora-focused heritage-learner content,
+  which nothing else here covers.
+
+*Found, deliberately NOT downloaded:*
+- *Hecho en Texas / Trayectos* (UT Austin, Pressbooks, fully free) —
+  real and legitimately downloadable, but it's a from-the-alphabet
+  first-year 101/102 sequence; only reaches ser/estar and preterite/
+  imperfect by its second volume. Mostly duplicates what Adrian already
+  knows — fails the "don't download what I already have" rule for most
+  of its length.
+- CUNY Manifold's *Teaching and Learning Spanish at CUNY* — Chapter 4
+  specifically draws on the Center for Puerto Rican Studies (Centro,
+  Hunter College) archives for a Baruch College sociolinguistics course
+  (race, power, Spanglish, "mocking Spanish"). Real and well-sourced,
+  but it's an instructor's description of a course design, not
+  exercises or a lesson Adrian could sit down and do — doesn't clear
+  "does much" as a direct study resource. Link kept for reference, not
+  downloaded: [cuny.manifoldapp.org/projects/teaching-and-learning-spanish-at-cuny](https://cuny.manifoldapp.org/projects/teaching-and-learning-spanish-at-cuny).
+- University of Puerto Rico's own official syllabi (ESPA 3295, ESPA
+  3102, from UPR Mayagüez, no login needed) — real PR-university Spanish
+  courses, but syllabus-only (objectives/textbook/grading, no actual
+  lesson content) — too thin to be worth adding as a file.
+- UTSA's heritage-Spanish OERs ("Actividades para Español de Herencia,"
+  "Somos San Anto") — real, but Texas/Mexican-American focused, which
+  duplicates coverage Adrian doesn't need more of.
+- Ohio State's "Mi idioma, mi comunidad" — a search summary had falsely
+  implied Puerto Rico content; checked directly and it's Midwest-Latino-
+  focused with no PR/Caribbean material. Ruled out as a bad lead, not
+  used.
+
+**Status:** `resources/textbooks/` now also has `Asi me expreso...pdf`
+and two `Estamos aqui!...pdf` files (not tracked by git, same as every
+other file in that folder — see its own `README.md`). Everything above
+was verified by actually opening/reading the source before downloading
+or rejecting it, not taken on a search snippet's word. Same open
+question as before: whether any of this becomes an in-app feature or
+stays reference material handed to Adrian directly.
