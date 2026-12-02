@@ -1349,3 +1349,13 @@ stays reference material handed to Adrian directly.
 ## 2026-12-02 — FSI Spanish Headstart for Puerto Rico (zip Adrian downloaded himself)
 
 Adrian clicked through the FSI course page's own "Download Free Spanish Course" button himself and had the zip in his Downloads folder — this is the one real gap-filling resource that earlier research flagged a possible name/email gate on, so it was left for him to get rather than scripted. Verified the zip's contents before moving anything: 31 files (29 MP3s across 4 modules + self-evaluation quizzes, a Student Text PDF, a Glossary PDF), matching exactly what the earlier research described; confirmed real PDF signatures and genuine ID3-tagged MPEG audio (not disguised/renamed files) before trusting it. Moved into `resources/textbooks/FSI Spanish Headstart for Puerto Rico (Defense Language Institute, 1982, public domain)/` — a real, public-domain, Puerto-Rico-specific audio course, filling a gap this project's research repeatedly found nothing else for.
+
+## 2026-12-02 — Renamed everything in resources/textbooks/
+
+**Asked for:** "fully rename everything in the textbooks section to make it easier to find some resources."
+
+**Did:** Renamed all 24 z-library-sourced PDFs from their original `Title (Author...) (z-library.sk, 1lib.sk, z-lib.sk).pdf` download names to a clean, consistent `Title (Author).pdf` — stripped the repeated site-attribution suffix, normalized edition numbers (`3rd Edition`, `2nd Edition`), and fixed a few source typos (`Subjuctive`→`Subjunctive`, `Madrigals`→`Madrigal's`). Also fixed `Reflexiones-sobre-nuestra-lengua-1769635911.pdf`'s auto-generated numeric-id filename to a readable `Reflexiones sobre nuestra lengua.pdf`. Left the 3 already well-named OER textbooks (`Asi me expreso`, both `Estamos aqui!` files) and the FSI subfolder's internal 31 filenames untouched — already consistent, renaming them would only add churn. Hit and fixed a real Windows MAX_PATH (260-char) issue along the way: 4 of the longest original filenames silently failed a plain `os.rename` on this OneDrive-nested path; fixed by using the `\\?\` extended-length path prefix.
+
+**Left alone, flagged again:** `Unconfirmed 302487.crdownload` — a 29.8MB incomplete Chrome download sitting in the folder, not a real textbook. Not renamed (there's nothing to rename it *to*) and not deleted (that's a permanent-deletion call that's Adrian's to make, not mine) — worth Adrian clearing out himself if it's junk.
+
+**Status:** Complete for the 24 textbooks that needed it. Local filesystem change only — the folder is gitignored except this README, so nothing needed committing beyond this log entry.
