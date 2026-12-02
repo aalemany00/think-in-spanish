@@ -7,15 +7,19 @@ import { connectStorageEmulator, type FirebaseStorage, getStorage } from 'fireba
 // Fill these in from your own Firebase project (Project settings → General →
 // Your apps → SDK setup and configuration) once you deploy for real. Safe to
 // commit: this config is restricted by firestore.rules, not by being secret
-// — see CLAUDE.md. `projectId` can stay as the "demo-" value below for local
-// dev against the emulators (see README "Run locally with real accounts") —
-// the "demo-" prefix is what lets the emulators run with no real project,
-// no login, and no billing.
+// — see CLAUDE.md. `projectId` and `storageBucket` can stay as the "demo-"
+// values below for local dev against the emulators (see README "Run locally
+// with real accounts") — the "demo-" prefix is what lets the emulators run
+// with no real project, no login, and no billing. Unlike the other fields
+// here, `storageBucket` is actually read by the Storage SDK to build its
+// request URL even when talking to the emulator (`connectStorageEmulator`
+// only redirects *where* the request goes, not which bucket it asks for) —
+// leaving it as a literal placeholder 404s every file, found live.
 const firebaseConfig = {
   apiKey: 'YOUR_API_KEY',
   authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
   projectId: 'demo-think-in-spanish',
-  storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+  storageBucket: 'demo-think-in-spanish.appspot.com',
   messagingSenderId: 'YOUR_SENDER_ID',
   appId: 'YOUR_APP_ID',
 }
