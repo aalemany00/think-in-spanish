@@ -20,6 +20,10 @@ firebase-export-*/
 resources/textbooks/*
 !resources/textbooks/README.md
 
+# Same reasoning — CENTRO/Hunter College's own copyrighted curriculum materials
+resources/puerto-rico-diaspora/*
+!resources/puerto-rico-diaspora/README.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
