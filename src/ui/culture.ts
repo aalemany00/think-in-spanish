@@ -1,3 +1,4 @@
+import { regionalArt } from './regionalArt.ts'
 import { completeCulture } from '../logic/culture.ts'
 import { saveProfile } from '../data/profile.ts'
 import { addJournalEntry } from '../data/journal.ts'
@@ -31,7 +32,7 @@ export function mountCulture(
 
     root.innerHTML = `
       <button type="button" class="secondary" data-role="back">← Back</button>
-      <div class="culture-cover" style="${heroImageUrl ? `background-image:url('${heroImageUrl}')` : 'background:var(--accent)'}">
+      <div class="culture-cover">${heroImageUrl ? regionalArt(heroImageUrl, 'banner-art') : ''}
         <div>
           <div class="small-label">People, places &amp; language</div>
           <h1>${escapeHtml(entry.title)}</h1>

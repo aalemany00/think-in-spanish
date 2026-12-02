@@ -17,6 +17,7 @@ import { dialectName } from './logic/dialects.ts'
 import { themeForDialect } from './logic/dialectTheme.ts'
 import type { Goal, SkillId, UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
+import { regionalArt } from './ui/regionalArt.ts'
 import { mountCulture } from './ui/culture.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
 import { mountImmersion } from './ui/immersion.ts'
@@ -34,8 +35,6 @@ import prPostcard from './assets/pr-postcard.webp'
 import mxHero from './assets/mx-hero.webp'
 import esHero from './assets/es-hero.webp'
 import tileChat from './assets/tile-chat.webp'
-import tileShadowing from './assets/tile-shadowing.webp'
-import tileCulture from './assets/tile-culture.webp'
 import tileFlashcards from './assets/tile-flashcards.webp'
 
 /** Maps the filenames in dialectTheme.ts to the actual Vite-resolved asset URLs — only the 3 deep-tier dialects have entries, by design. */
@@ -419,11 +418,11 @@ function renderHome(profile: UserProfile): void {
   const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art?: string; done: boolean }[] = !isOpen
     ? []
     : [
-        { id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson },
-        { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
-        { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
+        { id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', ...(theme.heroImage ? { art: HERO_IMAGES[theme.heroImage] } : {}), done: !lesson },
+        { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', ...(profile.dialect === 'pr' ? { art: tileChat } : {}), done: false },
+        { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', done: !shadowingPhrase },
         { id: 'translation', iconName: 'translate', label: 'Translate', desc: 'Traducción bidireccional — ida y vuelta.', cls: 'translation', done: !translationItem },
-        { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
+        { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', ...(theme.heroImage ? { art: HERO_IMAGES[theme.heroImage] } : {}), done: !cultureEntry },
         { id: 'immersion', iconName: 'immersion', label: 'Immersion', desc: 'Hábitos diarios, métodos reales e historias.', cls: 'immersion', done: !immersionDue(profile.immersionCompleted) },
         { id: 'flashcards', iconName: 'flashcards', label: 'Flashcards', desc: 'Repasa lo que has aprendido.', cls: 'flashcards', art: tileFlashcards, done: false },
       ]
@@ -445,7 +444,7 @@ function renderHome(profile: UserProfile): void {
           !isOpen
             ? `
         <div class="hero" style="${heroBg}">
-          ${heroImageUrl ? `<div class="hero-photo" style="background-image:url('${heroImageUrl}')"></div>` : ''}
+          ${heroImageUrl ? regionalArt(heroImageUrl, 'hero-photo') : ''}
           <div class="hero-text">
             <div class="eyebrow">Tu próxima lección</div>
             <h2>${lesson ? escapeHtml(lesson.title) : 'Ya estás al día'}</h2>
@@ -532,7 +531,7 @@ renderLoading()
 
 watchAuthState((user) => {
   if (!user) {
-    mountAuth(app, prHero)
+    mountAuth(app, prSidebar)
     return
   }
 

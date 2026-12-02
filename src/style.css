@@ -2251,3 +2251,49 @@ input[data-role='chat-input'] {
     font-size: 36px;
   }
 }
+
+
+/* Artwork quality pass. Scale the illustration independently of live text.
+   Respect native raster size on high-density displays; never stretch artwork. */
+.regional-art { position: relative; display: block; overflow: hidden; min-width: 0; background: var(--accent); }
+.regional-art > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: auto; }
+.regional-art > img.local-art { width: min(100%, var(--native-w)); height: min(100%, var(--native-h)); object-fit: contain; margin: auto; }
+.art-credit { position: absolute; right: 7px; bottom: 6px; z-index: 4; max-width: calc(100% - 14px); background: #182c2ce8; color: #fff8ea; padding: 3px 6px; border-radius: 4px; font: 10px/1.35 var(--sans); text-align: right; }
+.art-credit[hidden] { display: none; }
+.art-credit a { color: inherit; }
+.hero > .hero-photo.regional-art { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; height: 100%; clip-path: none; opacity: 1; z-index: 0; }
+.hero-text { z-index: 2; }
+.hero > .hero-photo.regional-art:before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,var(--accent),transparent 18%); pointer-events: none; z-index: 1; }
+.article-banner, .culture-cover { background: var(--accent); isolation: isolate; }
+.article-banner > .banner-art, .culture-cover > .banner-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.article-banner:after, .culture-cover:before { z-index: 1; pointer-events: none; }
+.article-banner .banner-caption, .culture-cover > div { position: relative; z-index: 2; }
+.article-banner .banner-caption { pointer-events: none; }
+.culture-cover > .banner-art { padding: 0; }
+.article-banner > .banner-art > img, .culture-cover > .banner-art > img { position: absolute; inset: 0; }
+.dialect-card .onboard-art { width: 100%; height: 130px; display: block; background: var(--soft); }
+.dialect-card .onboard-art > img { height: 100%; width: 100%; object-fit: contain; }
+.side-art { background-size: contain; mix-blend-mode: normal; background-repeat: no-repeat; }
+.tile .art { width: 42%; height: 58%; object-fit: contain; object-position: right bottom; mix-blend-mode: normal; opacity: .58; }
+.postcard img { height: auto; max-width: 100%; object-fit: contain; aspect-ratio: auto; }
+.postcard { max-width: 270px; align-self: start; }
+.auth-art { background-repeat: no-repeat; background-color: var(--accent); background-size: min(100%, 1254px) auto; }
+@media (min-resolution: 2dppx) {
+  .regional-art > img.local-art { width: min(100%, calc(var(--native-w) / 2)); height: min(100%, calc(var(--native-h) / 2)); }
+  .postcard { max-width: 254px; }
+  .auth-art { background-size: min(100%, 627px) auto; }
+}
+@media (min-resolution: 3dppx) {
+  .regional-art > img.local-art { width: min(100%, calc(var(--native-w) / 3)); height: min(100%, calc(var(--native-h) / 3)); }
+  .postcard { max-width: 169px; }
+  .auth-art { background-size: min(100%, 418px) auto; }
+}
+@media (max-width: 720px) {
+  .hero { display: flex; flex-direction: column; align-items: stretch; }
+  .hero > .hero-photo.regional-art { position: relative; width: 100%; height: clamp(170px, 60vw, 270px); flex: none; }
+  .hero > .hero-photo.regional-art:before { display: none; }
+  .hero .hero-text { width: 100%; }
+  .hero:after { display: none; }
+  .dialect-card .onboard-art { height: 100%; min-height: 110px; }
+  .postcard { transform: none; }
+}

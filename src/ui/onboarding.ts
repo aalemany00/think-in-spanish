@@ -1,3 +1,4 @@
+import { regionalArt } from './regionalArt.ts'
 import { DIALECT_REGIONS, CONTENT_TIER, dialectName, type DialectId as DialectIdType } from '../logic/dialects.ts'
 import { SKILL_IDS, SKILL_LABELS, COMFORT_LABELS, deriveLevel } from '../logic/skills.ts'
 import { computeStage } from '../logic/stage.ts'
@@ -162,7 +163,7 @@ function renderDialectStep(state: WizardState): string {
     const active = state.dialectGoal === card.id
     return `
       <button type="button" class="dialect-card ${active ? 'active' : ''}" data-pick-dialect="${card.id}">
-        <img src="${card.image}" alt="">
+        ${regionalArt(card.image, 'onboard-art', false)}
         <span class="check" aria-hidden="true">${active ? '✓' : ''}</span>
         <div>
           <h3>${dialectName(card.id)}</h3>

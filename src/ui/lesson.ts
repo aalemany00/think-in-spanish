@@ -1,3 +1,4 @@
+import { regionalArt } from './regionalArt.ts'
 import { completeLesson } from '../logic/curriculum.ts'
 import { saveProfile } from '../data/profile.ts'
 import { addJournalEntry } from '../data/journal.ts'
@@ -37,7 +38,7 @@ export function mountLesson(
 
       <div class="editorial-grid">
         <article class="article-main">
-          <div class="article-banner" style="${heroImageUrl ? `background-image:url('${heroImageUrl}')` : 'background:var(--accent)'}">
+          <div class="article-banner">${heroImageUrl ? regionalArt(heroImageUrl, 'banner-art') : ''}
             <span class="banner-caption">Spanish in everyday life</span>
           </div>
           <div class="small-label">01 / Entender</div>
