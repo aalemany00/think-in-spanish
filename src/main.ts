@@ -68,6 +68,17 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'flashcards', label: 'Flashcards', icon: 'flashcards' },
 ]
 
+/**
+ * Guided-stage nav: only Home + Lessons. Everything else (Tutor Chat,
+ * Shadowing, Translate, Culture, Immersion, Flashcards) only shows once a
+ * learner reaches the 'open' stage — restoring the "strict early, free
+ * later" principle CLAUDE.md already describes but that had quietly eroded
+ * as each new pillar was bolted onto the nav/home-tiles list unconditionally.
+ * Journal and Reference aren't gated — they're companion tools, not
+ * sequenced progress, so they stay reachable at every stage.
+ */
+const GUIDED_NAV_IDS: ViewId[] = ['home', 'lesson']
+
 const ICON_PATHS: Record<string, string> = {
   home: '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
   lessons: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15"/>',
@@ -149,13 +160,15 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
   root.setProperty('--soft', theme.soft)
 
   const sideImageUrl = theme.sideImage ? SIDE_IMAGES[theme.sideImage] : undefined
+  const isGuided = profile.stage === 'guided'
+  const visibleNavItems = isGuided ? NAV_ITEMS.filter((item) => GUIDED_NAV_IDS.includes(item.id)) : NAV_ITEMS
 
   app.innerHTML = `
     <div class="shell">
       <aside class="side">
         <button class="brand" type="button" data-go="home" aria-label="Home"><span class="flower-logo" aria-hidden="true">✿</span><span aria-hidden="true">Think in<br><em>Spanish</em></span></button>
         <nav class="shell-nav" aria-label="Main navigation">
-          ${NAV_ITEMS.map((item) => {
+          ${visibleNavItems.map((item) => {
             // Reading a specific lesson (active === 'lesson-start') still
             // highlights the "Lessons" nav item, same as browsing its catalog.
             const isActive = item.id === active || (item.id === 'lesson' && active === 'lesson-start')
@@ -165,6 +178,7 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
           <button type="button" class="mobile-only-navitem" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
           <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         </nav>
+        ${isGuided ? `<p class="guided-note">Guided path — Tutor Chat, Shadowing, and more open up once you're a bit further into Lessons.</p>` : ''}
         <hr class="side-rule">
         <button class="side-action" type="button" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">My journal</span></button>
         <button class="side-action" type="button" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
@@ -400,17 +414,19 @@ function renderHome(profile: UserProfile): void {
   const theme = themeForDialect(profile.dialect)
   const isOpen = profile.stage === 'open'
 
-  const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art?: string; done: boolean }[] = [
-    ...(isOpen
-      ? [{ id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson }]
-      : []),
-    { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
-    { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
-    { id: 'translation', iconName: 'translate', label: 'Translate', desc: 'Traducción bidireccional — ida y vuelta.', cls: 'translation', done: !translationItem },
-    { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
-    { id: 'immersion', iconName: 'immersion', label: 'Immersion', desc: 'Hábitos diarios, métodos reales e historias.', cls: 'immersion', done: !immersionDue(profile.immersionCompleted) },
-    { id: 'flashcards', iconName: 'flashcards', label: 'Flashcards', desc: 'Repasa lo que has aprendido.', cls: 'flashcards', art: tileFlashcards, done: false },
-  ]
+  // Guided stage shows no tiles at all — just the hero lesson CTA below —
+  // same "strict early, free later" gate as the sidebar (see GUIDED_NAV_IDS).
+  const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art?: string; done: boolean }[] = !isOpen
+    ? []
+    : [
+        { id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson },
+        { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
+        { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
+        { id: 'translation', iconName: 'translate', label: 'Translate', desc: 'Traducción bidireccional — ida y vuelta.', cls: 'translation', done: !translationItem },
+        { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
+        { id: 'immersion', iconName: 'immersion', label: 'Immersion', desc: 'Hábitos diarios, métodos reales e historias.', cls: 'immersion', done: !immersionDue(profile.immersionCompleted) },
+        { id: 'flashcards', iconName: 'flashcards', label: 'Flashcards', desc: 'Repasa lo que has aprendido.', cls: 'flashcards', art: tileFlashcards, done: false },
+      ]
 
   const heroImageUrl = theme.heroImage ? HERO_IMAGES[theme.heroImage] : undefined
   // Light-tier dialects have no commissioned photo, but the hero should still
@@ -440,8 +456,11 @@ function renderHome(profile: UserProfile): void {
         `
             : ''
         }
-        <div class="section-title"><h2>${isOpen ? '¿Qué hacemos hoy?' : 'Sigue practicando'}</h2></div>
-        <div class="tiles${isOpen ? ' all-tiles' : ''}">
+        ${
+          isOpen
+            ? `
+        <div class="section-title"><h2>¿Qué hacemos hoy?</h2></div>
+        <div class="tiles all-tiles">
           ${tiles
             .map(
               (tile) => `
@@ -455,6 +474,11 @@ function renderHome(profile: UserProfile): void {
             )
             .join('')}
         </div>
+        `
+            : `
+        <p class="guided-home-note">One lesson at a time for now — Tutor Chat, Shadowing, Translate, Culture, Immersion, and Flashcards all open up together once you're a bit further into Lessons.</p>
+        `
+        }
         <button type="button" class="home-journal-link" data-go="journal" aria-label="Mi diario de español — Words, reflections and little victories.">
           <div aria-hidden="true"><strong>Mi diario de español</strong><br><span>Words, reflections and little victories.</span></div>
           <b aria-hidden="true">↗</b>

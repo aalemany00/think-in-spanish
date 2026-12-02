@@ -393,6 +393,13 @@ input[data-role='chat-input'] {
   flex: none;
 }
 
+.guided-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 2px 8px 10px;
+}
+
 .side-rule {
   border: 0;
   border-top: 1px solid var(--line);
@@ -591,6 +598,18 @@ input[data-role='chat-input'] {
   height: 1px;
   flex: 1;
   background: linear-gradient(90deg, var(--line), transparent);
+}
+
+.guided-home-note {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 46em;
+  margin: 20px 0 0;
+  padding: 16px 18px;
+  background: var(--soft);
+  border-radius: 9px;
+  border: 1px solid #b9b9a055;
 }
 
 .tiles {
