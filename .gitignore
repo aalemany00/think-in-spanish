@@ -16,6 +16,10 @@ dist-ssr
 firebase-export-*/
 .firebase/
 
+# Textbook/reference files — likely copyrighted, never committed to this public repo
+resources/textbooks/*
+!resources/textbooks/README.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
