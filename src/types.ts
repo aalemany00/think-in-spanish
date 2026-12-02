@@ -69,6 +69,10 @@ export interface UserProfile {
   completedShadowingIds: string[]
   /** Dialect ids whose Culture entry has been completed — at most one per dialect, since there's one entry each. */
   completedCultureIds: string[]
+  /** Translation-practice (Bidirectional Translation) item ids completed — see src/content/translationPractice.ts. */
+  completedTranslationIds: string[]
+  /** Whether the Immersion page's single reflection has been saved — there's one page, not one per dialect, so this is a flag, not an id list. */
+  immersionCompleted: boolean
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime

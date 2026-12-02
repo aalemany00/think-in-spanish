@@ -147,6 +147,11 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
             <h3>Mistakes are welcome.</h3>
             <p>Corrections are saved automatically as flashcards and journal notes — come back to them whenever you like.</p>
           </div>
+          <div class="margin-note">
+            <div class="small-label">Antes de escribir</div>
+            <h3>Stop waiting to feel ready.</h3>
+            <p>"Speak from day one" is Benny Lewis' whole philosophy — start talking before you feel ready, mistakes and all. See <strong>Immersion</strong> for more on which methods are research-backed vs. just good framing.</p>
+          </div>
         </aside>
       </div>
       <button type="button" class="secondary" data-role="back" style="margin-top:20px;">← Back</button>

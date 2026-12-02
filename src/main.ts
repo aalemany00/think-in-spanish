@@ -5,9 +5,12 @@ import { computeRoute } from './logic/route.ts'
 import { nextLesson } from './logic/curriculum.ts'
 import { nextShadowingPhrase } from './logic/shadowing.ts'
 import { nextCultureEntry } from './logic/culture.ts'
+import { nextTranslationItem } from './logic/translationPractice.ts'
+import { immersionDue } from './logic/immersion.ts'
 import { lessonsForDialect } from './content/lessons.ts'
 import { shadowingPhrasesForDialect } from './content/shadowing.ts'
 import { cultureEntryForDialect } from './content/culture.ts'
+import { translationItemsForDialect } from './content/translationPractice.ts'
 import { createProfile, getProfile } from './data/profile.ts'
 import { addJournalEntry } from './data/journal.ts'
 import { dialectName } from './logic/dialects.ts'
@@ -16,10 +19,12 @@ import type { Goal, SkillId, UserProfile } from './types.ts'
 import { mountAuth } from './ui/auth.ts'
 import { mountCulture } from './ui/culture.ts'
 import { mountFlashcards } from './ui/flashcards.ts'
+import { mountImmersion } from './ui/immersion.ts'
 import { mountJournal } from './ui/journal.ts'
 import { mountLesson } from './ui/lesson.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
 import { mountShadowing } from './ui/shadowing.ts'
+import { mountTranslationPractice } from './ui/translationPractice.ts'
 import { mountTutorChat } from './ui/tutorChat.ts'
 
 import prHero from './assets/pr-hero.webp'
@@ -38,14 +43,26 @@ const SIDE_IMAGES: Record<string, string> = { 'pr-sidebar.webp': prSidebar }
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
-type ViewId = 'home' | 'lesson' | 'lesson-start' | 'chat' | 'shadowing' | 'culture' | 'flashcards' | 'journal'
+type ViewId =
+  | 'home'
+  | 'lesson'
+  | 'lesson-start'
+  | 'chat'
+  | 'shadowing'
+  | 'culture'
+  | 'translation'
+  | 'immersion'
+  | 'flashcards'
+  | 'journal'
 
 const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'lesson', label: 'Lessons', icon: 'lessons' },
   { id: 'chat', label: 'Tutor Chat', icon: 'chat' },
   { id: 'shadowing', label: 'Shadowing', icon: 'shadowing' },
+  { id: 'translation', label: 'Translate', icon: 'translate' },
   { id: 'culture', label: 'Culture', icon: 'culture' },
+  { id: 'immersion', label: 'Immersion', icon: 'immersion' },
   { id: 'flashcards', label: 'Flashcards', icon: 'flashcards' },
 ]
 
@@ -57,6 +74,9 @@ const ICON_PATHS: Record<string, string> = {
   culture: '<path d="m3 8 9-5 9 5H3zm1 12h16M2 22h20M6 9v9m6-9v9m6-9v9"/>',
   flashcards:
     '<rect x="5" y="4" width="15" height="16" rx="2" transform="rotate(8 12 12)"/><path d="m4 7-2 11 3 2M9 9h7m-7 4h5"/>',
+  translate: '<path d="M7 7h11l-3-3m3 3-3 3"/><path d="M17 17H6l3 3m-3-3 3-3"/>',
+  immersion:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 4 6 4 9s-1.5 6.5-4 9c-2.5-2.5-4-6-4-9s1.5-6.5 4-9z"/>',
   'sign-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   progress: '<path d="M3 20V10h4v10zm7 0V5h4v15zm7 0V2h4v18z"/>',
   target: '<circle cx="10" cy="14" r="9"/><circle cx="10" cy="14" r="5"/><path d="m10 14 10-10m-4 0h4v4"/>',
@@ -189,6 +209,12 @@ function navigateTo(id: ViewId, profile: UserProfile): void {
     case 'culture':
       openCulture(profile)
       break
+    case 'translation':
+      openTranslation(profile)
+      break
+    case 'immersion':
+      openImmersion(profile)
+      break
     case 'flashcards': {
       const view = renderShell(profile, 'flashcards')
       mountFlashcards(view, profile, () => renderHome(profile))
@@ -316,21 +342,63 @@ function openCulture(profile: UserProfile): void {
   mountCulture(view, profile, entry, cultureHeroUrl, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
 }
 
+function openTranslation(profile: UserProfile): void {
+  const view = renderShell(profile, 'translation')
+  const available = translationItemsForDialect(profile.dialect)
+  const item = nextTranslationItem(available, profile.completedTranslationIds)
+  if (!item) {
+    view.innerHTML = `
+      <div class="onboarding">
+        <h1>No translation exercises due</h1>
+        <p class="hint">You've completed every Bidirectional Translation exercise available for your dialect so far — more are on the way.</p>
+      </div>
+    `
+    return
+  }
+  const itemNo = available.findIndex((i) => i.id === item.id) + 1
+  mountTranslationPractice(
+    view,
+    profile,
+    item,
+    itemNo,
+    available.length,
+    (updatedProfile) => renderHome(updatedProfile),
+    () => renderHome(profile),
+  )
+}
+
+function openImmersion(profile: UserProfile): void {
+  const view = renderShell(profile, 'immersion')
+  if (!immersionDue(profile.immersionCompleted)) {
+    view.innerHTML = `
+      <div class="onboarding">
+        <h1>Immersion</h1>
+        <p class="hint">You've already gone through this page and saved your reflection — nothing new yet, but it's always here to revisit.</p>
+      </div>
+    `
+    return
+  }
+  mountImmersion(view, profile, (updatedProfile) => renderHome(updatedProfile), () => renderHome(profile))
+}
+
 function renderHome(profile: UserProfile): void {
   const view = renderShell(profile, 'home')
   const lesson = nextLesson(lessonsForDialect(profile.dialect), profile.completedLessonIds)
   const shadowingPhrase = nextShadowingPhrase(shadowingPhrasesForDialect(profile.dialect), profile.completedShadowingIds)
   const cultureEntry = nextCultureEntry(cultureEntryForDialect(profile.dialect), profile.completedCultureIds)
+  const translationItem = nextTranslationItem(translationItemsForDialect(profile.dialect), profile.completedTranslationIds)
   const theme = themeForDialect(profile.dialect)
   const isOpen = profile.stage === 'open'
 
-  const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art: string; done: boolean }[] = [
+  const tiles: { id: ViewId; iconName: string; label: string; desc: string; cls: string; art?: string; done: boolean }[] = [
     ...(isOpen
       ? [{ id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson }]
       : []),
     { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
     { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
+    { id: 'translation', iconName: 'translate', label: 'Translate', desc: 'Traducción bidireccional — ida y vuelta.', cls: 'translation', done: !translationItem },
     { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
+    { id: 'immersion', iconName: 'immersion', label: 'Immersion', desc: 'Hábitos diarios, métodos reales e historias.', cls: 'immersion', done: !immersionDue(profile.immersionCompleted) },
     { id: 'flashcards', iconName: 'flashcards', label: 'Flashcards', desc: 'Repasa lo que has aprendido.', cls: 'flashcards', art: tileFlashcards, done: false },
   ]
 
@@ -371,7 +439,7 @@ function renderHome(profile: UserProfile): void {
               ${icon(tile.iconName)}
               <h3 aria-hidden="true">${tile.label}${tile.done ? ' <span class="hint" style="font-size:11px;">(done)</span>' : ''}</h3>
               <p aria-hidden="true">${tile.desc}</p>
-              <img class="art" src="${tile.art}" alt="">
+              ${tile.art ? `<img class="art" src="${tile.art}" alt="">` : ''}
             </button>
           `,
             )

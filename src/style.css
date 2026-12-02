@@ -678,6 +678,16 @@ input[data-role='chat-input'] {
   color: #294d40;
 }
 
+.tile.translation {
+  background: #d9dfe8;
+  color: #2b3b56;
+}
+
+.tile.immersion {
+  background: #e3dcc9;
+  color: #564a2b;
+}
+
 .rail {
   display: flex;
   flex-direction: column;
@@ -1167,6 +1177,34 @@ input[data-role='chat-input'] {
 .note-card p {
   font-size: 13px;
   margin: 8px 0;
+}
+
+/* Immersion/Methods evidence grading — honest labels, not decoration (see CLAUDE.md "research-backed, not redundant"). */
+.evidence-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: #fff;
+}
+
+.evidence-tag.strong {
+  background: #3e7a4f;
+}
+
+.evidence-tag.modest {
+  background: #a97c2f;
+}
+
+.evidence-tag.weak {
+  background: #ab5a3c;
+}
+
+.evidence-tag.anecdote {
+  background: #8a8a78;
 }
 
 .reading-progress {
