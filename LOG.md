@@ -1868,3 +1868,63 @@ talked about":** no — only this piece (Level 0 deepened) is real.
 Levels 1-6's actual content and the upload-your-own-book feature are
 still not built; said so plainly rather than let "build everything" be
 read as "it's all done."
+
+## 2026-12-03 — Asked "are all lessons covered, with 2 years of content?" → precise answer, then built Level 1
+
+**Asked, directly:** whether every lesson was covered and in full depth,
+reminding that the real target is ~2 years of content. Answered with an
+exact count rather than an impression: 14 of 48 total roadmap topics had
+real lesson content (Level 0 only); Levels 1-6's 34 topics were titles
+and citations only. Even Level 0, now deepened, is still single-sitting
+material — true 2-year depth needs Levels 1-6 actually written, not just
+Level 0 polished.
+
+**Decided:** build Level 1 (8 topics) next. Adrian authorized parallel
+agents for this specifically.
+
+**Built, via 4 parallel fork agents (2 topics each), then reviewed and
+merged by hand:**
+- preterite-vs-imperfect, object-pronouns, commands,
+  comparatives-superlatives, future-and-conditional, por-vs-para,
+  relative-pronouns, negation-patterns — all 8 as real `Lesson` entries
+  in `src/content/lessons.ts`, same depth/format as the just-deepened
+  Level 0 (6-7 teaching bullets including worked example pairs, 3 checks,
+  2 production prompts each). Each fork was told to read the real
+  `lessons.ts`/`roadmap.ts` first to match format exactly, and to assume
+  the learner already finished Level 0 rather than re-teach it.
+- **Reviewed every lesson myself for grammatical accuracy before
+  merging** — stem changes (querer/poder), the 8 irregular tú affirmative
+  commands, usted/ustedes sharing one form across polarity, pronoun
+  attachment flipping between affirmative/negative commands, irregular
+  future/conditional stems (tendré, pondré, saldré, vendré, diré, haré,
+  podré, querré, sabré and their conditional counterparts), the le→se
+  substitution rule for stacked object pronouns, and the por/para
+  decision rules — all checked, no errors found.
+- `src/content/roadmap.ts` — Level 1's 8 topics each got a real
+  `lessonId` linking to the new lessons (previously citation-only).
+- Fixed 3 tests that assumed Level 1 had no content yet:
+  `roadmap.test.ts`'s "no later level has a lessonId" check, its
+  "a level past Level 0 can never be complete" check (now tests order
+  2+, since Level 1 has content), and added a new case confirming
+  `currentLevel` correctly advances to Level 2 once *both* Level 0 and
+  Level 1 are done. `curriculum.test.ts`'s hardcoded `SHARED_LESSON_IDS`
+  list needed the 8 new ids added, in their real array position (after
+  the PR-specific Level 0 lessons, since the new ones were appended at
+  the end of `LESSONS` — meaning a PR learner finishes all of Level 0,
+  PR-flavor lessons included, before reaching any Level 1 content, which
+  is the intended sequence, not an accident).
+
+**No new wiring needed for the lesson flow itself** — `nextLesson`/
+`completeLesson`/the lesson catalog all just read `LESSONS` in array
+order already, so the 8 new lessons slot into the existing guided→open
+progression, stage system, and catalog automatically.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 114/114 passing
+(2 new/updated test cases beyond the fixes above), and a real
+`npm run build` completes cleanly with the larger lesson set.
+**Not verified live** — same sandbox browser-pane limitation as the
+roadmap and Level-0-deepening passes.
+
+**Status:** 22 of 48 roadmap topics now have real lesson content (Level 0
++ Level 1). 26 topics across Levels 2-6 remain, plus the upload-your-own-
+book feature — both still open, continuing in further passes.

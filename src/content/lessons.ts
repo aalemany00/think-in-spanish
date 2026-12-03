@@ -548,6 +548,316 @@ export const LESSONS: Lesson[] = [
       'Pick one sentence you know how to say, and write out how you think it would actually sound using one of these patterns.',
     ],
   },
+
+  // ---- Level 1: "Having real conversations" (src/content/roadmap.ts) ----
+  // Drafted 2026-12-03 by 4 parallel agents (2 topics each), reviewed for
+  // grammatical accuracy and merged by hand — see LOG.md's "build Level 1"
+  // entry. Same depth bar as Level 0: real teaching content, 3 checks, 2
+  // production prompts each.
+
+  {
+    id: 'preterite-vs-imperfect',
+    scope: 'shared',
+    title: 'Past tense, for real this time',
+    objective: 'You already know both past tenses on their own — this lesson is about the actual decision: which one do you reach for, and why does picking wrong change what you’re really saying.',
+    input: [
+      'The core rule, stated plainly: preterite answers "what happened" — a bounded event with a start and an end. Imperfect answers "what was going on" — an ongoing state, a habit, or the scene something else interrupted.',
+      'Worked pair 1 — habit vs. one-time event, same verb: "Cuando vivía en Puerto Rico, visitaba a mi abuela todos los domingos" (I used to visit her every Sunday — a repeated habit, imperfect) vs. "El domingo pasado, visité a mi abuela" (Last Sunday, I visited her — one specific, finished visit, preterite).',
+      'Worked pair 2 — the interrupted-action shape: "Comía cuando mi hermano llamó" (I was eating when my brother called — comía sets the ongoing scene, llamó is the one event that broke into it). Change comía to comí and the meaning shifts to two things that happened back-to-back ("I ate, then he called"), not an interruption.',
+      'A handful of verbs genuinely change meaning depending on which past tense they take — this trips up a lot of learners because English doesn’t make the same split: sabía (I knew, an ongoing state) vs. supe (I found out / learned, a specific moment); conocía (I knew/was acquainted with someone) vs. conocí (I met someone for the first time); quería (I wanted, ongoing) vs. quise (I tried/decided to) and no quería (I didn’t want to) vs. no quise (I refused).',
+      'A quick decision checklist: can you put a specific time-stamp or clear ending on it (ayer, el sábado, de repente, una vez)? Lean preterite. Are you painting the background, describing a repeated pattern, or giving someone’s age/feelings/the weather at the time? Lean imperfect.',
+      'Real stories almost always blend both: imperfect sets the scene (Era de noche. Llovía. Yo estaba cansado.), and preterite moves the plot forward (Salí de la casa. Vi a mi amigo. Hablamos por una hora.) — neither tense alone tells the whole story.',
+      'This isn’t a new conjugation lesson — if hablé/hablaba or any of the irregular forms feel shaky, that’s worth a quick look back at Level 0’s preterite and imperfect lessons before pushing further here; this lesson assumes those forms, it doesn’t re-teach them.',
+    ],
+    checks: [
+      {
+        prompt: 'Which is correct: "Cuando era niño, ___ en Nueva York." (As a kid, I lived in New York — an ongoing situation, not a one-time move)',
+        options: ['vivía', 'viví'],
+        answer: 'vivía',
+        explanation: 'Living somewhere as a kid, with no stated beginning or end, is an ongoing state — imperfect, not a bounded event.',
+      },
+      {
+        prompt: 'Fill in the blank: "Ayer ___ a mi vecino nuevo." (Yesterday I met my new neighbor — a first-time, one-moment event)',
+        answer: 'conocí',
+        explanation: 'conocí (preterite of conocer) means "met for the first time" — a specific moment, not conocía ("knew/was acquainted with"), which describes an ongoing state.',
+      },
+      {
+        prompt: 'Which sentence means "I was sleeping when the phone rang"?',
+        options: ['Dormía cuando sonó el teléfono.', 'Dormí cuando sonó el teléfono.'],
+        answer: 'Dormía cuando sonó el teléfono.',
+        explanation: 'dormía (imperfect) sets the ongoing background action; sonó (preterite) is the one completed event that interrupted it — switching dormía to dormí changes it to two sequential finished actions instead.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence with sabía and a different one with supe, showing the different meaning (an ongoing state of knowing, vs. the specific moment of finding something out).',
+      'Tell a short, real 2-3 sentence story from your own life that blends both tenses — imperfect to set the scene (what was going on), preterite for the one thing that actually happened.',
+    ],
+  },
+  {
+    id: 'object-pronouns',
+    scope: 'shared',
+    title: 'Replacing nouns with pronouns',
+    objective: 'Repeating the same noun every single time you refer to it is what makes Spanish sound like a textbook instead of a real conversation — pronouns are the fix.',
+    input: [
+      'Direct object pronouns replace the thing or person directly receiving the action: lo (him/it, masc.), la (her/it, fem.), los (them, masc./mixed), las (them, fem.). "¿Tienes el libro? Sí, lo tengo." (Do you have the book? Yes, I have it.)',
+      'Indirect object pronouns mark who the action is done to or for: me, te, le, nos, les. "Le escribo una carta a mi abuela." (I write a letter to my grandmother.)',
+      'le/les are ambiguous on their own (le could mean to him, to her, or to you-formal) — Spanish often states both the pronoun and the actual person, even though it looks redundant: "Le doy el regalo a Juan" (I give the gift to Juan) — le is still grammatically required, not optional, even with "a Juan" right there.',
+      'When an indirect and direct object pronoun appear together, indirect comes first: "Te lo doy" (I give it to you). And whenever le/les would land directly before lo/la/los/las, it changes to se instead — a required substitution, not a style choice: "Se lo doy a ella," never "Le lo doy a ella."',
+      'Placement has real flexibility: a pronoun goes directly before a conjugated verb (Lo veo), or attaches to the end of an infinitive (Voy a verlo) or a gerund (Estoy viéndolo — note the added accent, to keep the stress where it was before anything attached). It attaches to an affirmative command (Dime eso → Dímelo) but can never attach to a negative one (No me lo digas, never "No digasmelo").',
+      'The pronoun always agrees with the noun it’s replacing, not with the speaker or anything else in the sentence: "¿Tienes las llaves? Sí, las tengo." (las llaves is feminine plural, so the pronoun is las.)',
+      'The real payoff: without these, you’d have to keep repeating "el libro," "mi abuela," "las llaves" every time they come up — pronouns are what actually lets a conversation move at a normal pace instead of sounding like a list being read aloud.',
+    ],
+    checks: [
+      {
+        prompt: 'Rewrite replacing "las llaves" with a pronoun: "Busco las llaves." →',
+        answer: 'Las busco',
+        explanation: 'las llaves is feminine plural, so it’s replaced with "las," placed directly before the conjugated verb.',
+      },
+      {
+        prompt: 'Which is correct for "I give it to her" (a gift, to her)?',
+        options: ['Le lo doy.', 'Se lo doy.'],
+        answer: 'Se lo doy.',
+        explanation: 'Whenever le/les would be immediately followed by lo/la/los/las, le/les changes to se — this is a required substitution, not a stylistic option.',
+      },
+      {
+        prompt: 'Where can the pronoun go in "I’m going to tell you" (using decir + te)?',
+        options: ['Before the conjugated verb: Te voy a decir.', 'Attached to the infinitive: Voy a decirte.', 'Both are correct.'],
+        answer: 'Both are correct.',
+        explanation: 'With an infinitive, the pronoun can go either before the conjugated verb or attached to the end of the infinitive — the same flexibility reflexive verbs showed back in Level 0.',
+      },
+    ],
+    productionPrompts: [
+      'Rewrite this to replace the repeated noun with a direct object pronoun: "Compré las entradas. Tengo las entradas en mi bolsillo."',
+      'Write one original sentence using an indirect and direct object pronoun together (like te lo, me lo, or se lo) about something real — something you actually gave, told, or showed someone.',
+    ],
+  },
+  {
+    id: 'commands',
+    scope: 'shared',
+    title: 'Telling someone what to do: commands',
+    objective: 'Giving instructions — tú, usted, and ustedes each have their own command form, and tú even changes shape between "do it" and "don’t do it."',
+    input: [
+      'Commands (el imperativo) have three forms you need here: tú (informal "you"), usted (formal "you"), and ustedes (you-all — covering both formal and informal plural, since this project skips vosotros for the same reason it always has: your dialect doesn’t use it).',
+      'Regular tú affirmative commands use the same form as the él/ella present tense: habla (from hablar — speak!), come (from comer — eat!), escribe (from escribir — write!). No new conjugation to learn here.',
+      'But 8 common verbs have irregular tú affirmative commands, worth memorizing as a short list: di (decir), haz (hacer), ve (ir), pon (poner), sal (salir), sé (ser), ten (tener), ven (venir).',
+      'tú negative commands use a completely different form from tú affirmative ones — take the yo-form of the present tense, drop the -o, then add the "opposite" ending (-ar verbs get -es, -er/-ir verbs get -as): hablar → hablo → no hables; comer → como → no comas; tener → tengo → no tengas. Even ir and ser, which have no "yo" form to start from in the usual way, follow their own version of this: no vayas, no seas.',
+      'usted and ustedes commands — unlike tú — use the SAME form whether affirmative or negative, and it’s built the same way as tú’s negative form, just with a different ending: hable/hablen (usted/ustedes, hablar), coma/coman (comer), no hable/no hablen, no coma/no coman.',
+      'Pronoun placement flips between affirmative and negative: on an affirmative command, pronouns attach to the end (sometimes adding a written accent to keep the original stress) — Dímelo (tell it to me), Siéntate (sit down), Levántense (get up, ustedes). On a negative command, the pronoun goes back in front, unattached: No me lo digas, No te sientes, No se levanten.',
+      '"Let’s" (the nosotros command) is worth knowing too, since it’s common in everyday speech: Vamos (let’s go) is the one irregular exception used for affirmative "let’s," while the regular pattern (hablemos, comamos) covers "let’s" for other verbs and for negative "let’s not" with ir too (no vayamos).',
+    ],
+    checks: [
+      {
+        prompt: 'What’s the tú affirmative command for "hablar" (talk to a friend)?',
+        options: ['habla', 'hables', 'hablas'],
+        answer: 'habla',
+        explanation: 'Regular tú affirmative commands use the same form as the él/ella present tense: habla, come, escribe.',
+      },
+      {
+        prompt: 'What is the irregular tú affirmative command for "decir" (to tell)?',
+        answer: 'di',
+        explanation: 'decir is one of 8 irregular tú affirmative commands to memorize: di, haz, ve, pon, sal, sé, ten, ven.',
+      },
+      {
+        prompt: 'Where does the pronoun go in "Don’t tell it to me" (a negative command)?',
+        options: ['Attached to the end: Dímelo', 'Before the verb, unattached: No me lo digas'],
+        answer: 'Before the verb, unattached: No me lo digas',
+        explanation: 'Negative commands keep the pronoun in front of the verb — only affirmative commands attach it to the end.',
+      },
+    ],
+    productionPrompts: [
+      'Rewrite this as a tú command: "Vas a la tienda" → tell a friend to go to the store (remember, ir is irregular here).',
+      'Write one negative usted command telling someone not to do something, and one affirmative ustedes command telling a group to do something.',
+    ],
+  },
+  {
+    id: 'comparatives-superlatives',
+    scope: 'shared',
+    title: 'Comparing things',
+    objective: 'More than, less than, as much as, and the best/worst of all — comparatives and superlatives, including the handful of words that break the pattern.',
+    input: [
+      'For "more/less ... than," use más/menos + adjective + que: Mi hermano es más alto que yo. Ella es menos tímida que su hermana.',
+      'For "as ... as" (equal comparison), use tan + adjective + como: Mi casa es tan grande como la tuya.',
+      'Comparing amounts of a noun (not a quality) uses a different word: más/menos + noun + que works the same way, but equal amounts use tanto — and tanto has to agree in gender and number with the noun it’s describing: Tengo tantos libros como tú (masculine plural), Tengo tanta paciencia como él (feminine singular).',
+      'Four everyday adjectives don’t use más + adjective at all — they have their own irregular comparative word: bueno → mejor (better), malo → peor (worse), viejo → mayor (older, for people), joven → menor (younger). mejor/peor don’t change for gender, only number: mejores, peores.',
+      'The superlative ("the most/least ___") adds the article in front: el/la/los/las + más/menos + adjective + de — and the group being compared uses de, not "en" the way English "in" might tempt you to translate: Es el más alto de la clase (He’s the tallest in the class).',
+      'The same four irregular words carry over into the superlative, just with an article added: el mejor, la peor, los mayores — Es el mejor estudiante de la escuela.',
+      'A different, unrelated pattern worth knowing alongside these: adding -ísimo/a to an adjective makes it "extremely ___" with nothing being compared at all: Es buenísimo (It’s really/extremely good) — this isn’t a comparison, just intensity.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Ella es ___ alta que su hermana." (She is taller than her sister)',
+        answer: 'más',
+        explanation: 'más + adjective + que = more ... than.',
+      },
+      {
+        prompt: 'Which pattern means "as ... as" (an equal comparison)?',
+        options: ['más...que', 'tan...como', 'menos...que'],
+        answer: 'tan...como',
+        explanation: 'tan + adjective + como expresses equality — neither side is "more" than the other.',
+      },
+      {
+        prompt: 'What’s the comparative form of "bueno" (good)?',
+        options: ['más bueno', 'mejor'],
+        answer: 'mejor',
+        explanation: 'bueno has its own irregular comparative, mejor, instead of using más + bueno.',
+      },
+    ],
+    productionPrompts: [
+      'Compare two people or things you know, using más...que or menos...que.',
+      'Write one sentence using tan...como (an equal comparison), and one using mejor or peor.',
+    ],
+  },
+  {
+    id: 'future-and-conditional',
+    scope: 'shared',
+    title: 'What will happen, what would happen',
+    objective: 'ir + a + infinitive covers most everyday "going to" talk — the real future and the conditional cover predictions, promises, wondering aloud, and "would."',
+    input: [
+      'You already know ir + a + infinitive for everyday plans (Voy a llamar mañana). The real future tense exists too, and native speakers reach for it specifically for predictions, promises, and wondering aloud — not for ordinary plans, which still mostly use ir + a.',
+      'Formation is unusual among Spanish tenses: the endings attach directly to the infinitive itself, and the same endings work across all three verb families. hablar → hablaré, hablarás, hablará, hablaremos, hablarán. comer → comeré, comerás, comerá, comeremos, comerán. vivir → viviré, vivirás, vivirá, viviremos, vivirán.',
+      'About a dozen common verbs keep the regular future endings but change the stem they attach to: tendré (tener), pondré (poner), saldré (salir), vendré (venir), diré (decir), haré (hacer), podré (poder), querré (querer), sabré (saber). Memorize the stem, not a whole new ending set.',
+      'A use that surprises most learners: the future tense can describe present-moment conjecture or probability, not future time at all. ¿Qué hora será? (I wonder what time it is / What time could it be?) Estará en casa (He’s probably home right now).',
+      'The future also carries real weight for promises, in a way ir + a doesn’t: Te prometo que te llamaré (I promise I’ll call you) sounds more committed than Voy a llamarte, which just states a plan.',
+      'The conditional shares the exact same stems as the future — including the same irregulars — just with different endings: hablaría, hablarías, hablaría, hablaríamos, hablarían; and tendría, pondría, diría, haría, following the same irregular stems above.',
+      'Use the conditional for "would" (Yo iría, pero no puedo — I would go, but I can’t), for softening a request politely (¿Podrías ayudarme? — Could you help me?), and for hypotheticals you’ll build on further once conditions ("if…") are covered later in this journey.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Mañana ___ con mi abuela." (I will talk with my grandmother)',
+        answer: 'hablaré',
+        explanation: 'Regular -ar future: the ending -é attaches directly to the infinitive hablar.',
+      },
+      {
+        prompt: 'Which is correct for "I will do it"?',
+        options: ['Yo haré eso.', 'Yo haceré eso.'],
+        answer: 'Yo haré eso.',
+        explanation: 'hacer has an irregular future stem (har-), not the regular infinitive-based "haceré."',
+      },
+      {
+        prompt: '"¿Qué hora será?" most naturally means:',
+        options: ['What time will it be, far in the future?', 'I wonder what time it is right now?'],
+        answer: 'I wonder what time it is right now?',
+        explanation: 'The future tense can express present-moment conjecture or probability, not just literal future time — a real, common use that surprises most learners.',
+      },
+    ],
+    productionPrompts: [
+      'Rewrite this sentence using the real future tense instead of ir + a: "Voy a llamar a mi mamá mañana." Then write one more sentence making a real promise to someone, using the future tense.',
+      'Write one sentence using the conditional to say what you would do if you had more free time.',
+    ],
+  },
+  {
+    id: 'por-vs-para',
+    scope: 'shared',
+    title: 'Por vs. para',
+    objective: 'Both often translate to "for" in English, but carry genuinely different meanings in Spanish — picking the wrong one is one of the most common intermediate mistakes.',
+    input: [
+      'para points forward: destination (Salgo para Nueva York — heading toward), purpose (Estudio para aprender — in order to), a deadline (Para el lunes — by Monday), or a recipient (Esto es para ti — this is for you).',
+      'por points through, around, or behind something: duration (Viví allí por dos años), exchange (Pagué veinte dólares por el libro), reason or motivation (Lo hice por amor — because of/out of love), or movement through space (Caminé por el parque — through/along the park).',
+      'A memory hook that holds up surprisingly well: para points forward toward a goal, destination, deadline, or recipient; por points through duration, cause, exchange, or physical space.',
+      'The same sentence shape can mean genuinely different things depending on which one you pick: Trabajo para mi tío (I work for my uncle — he’s my employer, a purpose/recipient relationship) vs. Trabajo por mi tío (I’m covering for my uncle — working in his place, on his behalf).',
+      'Same idea with a gift vs. a motivation: Hice esto para ella (I did this for her — it’s a gift, she’s the recipient) vs. Hice esto por ella (I did this because of her / for her sake — she’s the reason, not necessarily the recipient).',
+      'Fixed expressions with por worth memorizing as exceptions rather than reasoning out: por favor (please), por ejemplo (for example), por fin (finally), por supuesto (of course), por eso (that’s why).',
+      'Fixed expressions with para worth the same treatment: para siempre (forever), para nada (not at all, or "for nothing").',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Este regalo es ___ ti." (This gift is for you)',
+        answer: 'para',
+        explanation: 'A recipient — who something is intended for — uses para.',
+      },
+      {
+        prompt: 'Which means "I did it because of love"?',
+        options: ['Lo hice para amor.', 'Lo hice por amor.'],
+        answer: 'Lo hice por amor.',
+        explanation: 'Reason or motivation behind an action uses por, not para.',
+      },
+      {
+        prompt: 'Fill in the blank: "Caminamos ___ el parque." (We walked through the park)',
+        answer: 'por',
+        explanation: 'Moving through or along a physical space uses por.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using para for a deadline or destination, and one sentence using por for a duration or exchange.',
+      'Write the same short sentence shape twice — "Lo hice ___ ti" — once with por and once with para. Then, in one more sentence, say how the meaning changes between the two.',
+    ],
+  },
+  {
+    id: 'relative-pronouns',
+    scope: 'shared',
+    title: 'Connecting ideas: que, quien, lo que',
+    objective: 'Stop restarting every sentence from scratch — relative pronouns let you link ideas the way you already do in English with "that," "who," and "what."',
+    input: [
+      'que is the all-purpose relative pronoun — it works for people AND things, which makes it the one to reach for by default: El libro que leí es bueno (The book that I read is good). La mujer que conocí es mi tía (The woman that I met is my aunt).',
+      'English sometimes drops "that"/"who" entirely ("The book I read"), but Spanish never drops que — it’s always there: not "El libro leí," always "El libro que leí."',
+      'quien/quienes is people-only, and in everyday speech it mostly shows up right after a preposition or a comma — not as a general substitute for que: La persona con quien hablé (The person with whom I spoke). Mi hermano, quien vive en Chicago, me llamó (My brother, who lives in Chicago, called me).',
+      'A common mistake: using quien where que would actually sound more natural. "El hombre quien vive aquí" is understandable but stiff — "El hombre que vive aquí" is how it’s actually said day to day. Save quien for after a preposition or a comma-set-off clause.',
+      'lo que doesn’t point at a specific noun at all — it refers to an idea, a situation, or "the thing that," the same role "what" plays in English sentences like "I don’t understand what you said": No entiendo lo que dices. Lo que más me gusta es la comida (What I like most is the food).',
+      'Quick decision rule: a specific noun (person or thing) → que. A specific person, right after a comma or preposition → quien/quienes. No specific noun at all, just an idea → lo que.',
+      'Stacking it together: Lo que dijiste sobre la persona con quien trabajas me sorprendió (What you said about the person you work with surprised me) — all three patterns can combine in one real sentence.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "La película ___ vimos anoche fue excelente." (The movie that we watched last night was excellent)',
+        answer: 'que',
+        explanation: 'A specific thing (la película) with no preposition or comma before the pronoun — que is the default choice, people or things.',
+      },
+      {
+        prompt: 'Which is more natural for "My cousin, who lives in Mexico, is visiting"?',
+        options: ['Mi prima, que vive en México, nos visita.', 'Mi prima, quien vive en México, nos visita.'],
+        answer: 'Mi prima, quien vive en México, nos visita.',
+        explanation: 'A comma-set-off clause about a specific person is exactly where quien fits naturally — both are technically understood, but quien is the more typical choice here.',
+      },
+      {
+        prompt: 'Which pronoun refers to an idea or situation rather than a specific noun — like "what" in "I don’t know what happened"?',
+        options: ['que', 'quien', 'lo que'],
+        answer: 'lo que',
+        explanation: 'lo que doesn’t point at a noun at all — it stands in for an abstract idea or situation, exactly the role "what" plays here.',
+      },
+    ],
+    productionPrompts: [
+      'Rewrite these two short sentences as one, connecting them with "que": "Tengo un amigo. Mi amigo vive en Puerto Rico." (e.g. "Tengo un amigo que vive en Puerto Rico.")',
+      'Write one original sentence using "lo que" to talk about something you like, want, or don’t understand.',
+    ],
+  },
+  {
+    id: 'negation-patterns',
+    scope: 'shared',
+    title: 'Saying no the Spanish way',
+    objective: 'Spanish actually wants you to stack negatives together — fighting that instinct is what makes a learner sound stiff.',
+    input: [
+      'The core negative words: nada (nothing), nadie (nobody), nunca/jamás (never — jamás is a bit stronger/more emphatic), tampoco (neither/not either), ninguno/a (none/not any).',
+      'The rule that trips up English speakers: Spanish uses double (or triple) negatives where English can’t. "No tengo nada" is correct and means "I don’t have anything" — NOT the "I don’t have nothing" double-negative-cancels-out logic English speakers instinctively expect.',
+      'Word order has two real options: "no" + conjugated verb + the negative word after it (No tengo nada. No conozco a nadie. No voy nunca), OR the negative word alone, before the verb, with no "no" needed at all (Nada tengo. Nadie lo sabe. Nunca voy). The second pattern is less common in casual speech but completely correct — you’ll see it, especially with nunca.',
+      'ninguno/a shortens to ningún right before a masculine singular noun, the same pattern bueno → buen and malo → mal follow: No tengo ningún problema (not ninguno problema). No hay ninguna razón.',
+      'tampoco is the negative echo of también (also) — use it to agree with a negative statement: —No me gusta el café. —A mí tampoco. (—I don’t like coffee. —Me neither.)',
+      'ni...ni links two things you’re negating together, working like "neither...nor": No quiero ni el rojo ni el azul (I want neither the red one nor the blue one / I don’t want the red one or the blue one).',
+      'These stack freely in real speech — it’s common, not an error, to use several negative words in one sentence: Nunca le dice nada a nadie (He never tells anybody anything) — three negative words, one grammatical sentence.',
+    ],
+    checks: [
+      {
+        prompt: 'Which correctly says "I don’t know anybody here"?',
+        options: ['No conozco nadie aquí.', 'No conozco a nadie aquí.'],
+        answer: 'No conozco a nadie aquí.',
+        explanation: 'nadie refers to a person as a direct object, so it needs the personal "a" (conozco a nadie) — a detail separate from the negation pattern itself, but one that trips learners up at the same time.',
+      },
+      {
+        prompt: '"—No me gusta el café. —A mí ___." (—I don’t like coffee. —Me neither.)',
+        answer: 'tampoco',
+        explanation: 'tampoco is how you agree with a negative statement — the negative counterpart to también.',
+      },
+      {
+        prompt: 'Which is grammatically correct in Spanish (unlike in English)?',
+        options: ['Nunca le dice nada a nadie. (stacking three negative words)', 'Only one negative word is ever allowed per sentence'],
+        answer: 'Nunca le dice nada a nadie. (stacking three negative words)',
+        explanation: 'Spanish freely stacks negative words in one sentence — this is normal, correct grammar, the opposite of the English "double negatives cancel out" instinct.',
+      },
+    ],
+    productionPrompts: [
+      'Write 2 sentences using "no + verb + nada" and "no + verb + nadie" about something true for you.',
+      'Write a short two-line exchange like the tampoco example — one negative statement, and a response agreeing with "a mí tampoco."',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {

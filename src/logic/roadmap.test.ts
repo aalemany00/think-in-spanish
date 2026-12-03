@@ -27,7 +27,7 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it("every lessonId reference points at a real lesson (Level 0 only, today)", () => {
+  it("every lessonId reference points at a real lesson (Levels 0-1 only, today)", () => {
     const realIds = new Set(LESSONS.map((l) => l.id))
     for (const level of ROADMAP_LEVELS) {
       for (const topic of level.topics) {
@@ -36,10 +36,12 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it('every Level 0 topic has a lessonId; no later level does yet', () => {
-    const footing = ROADMAP_LEVELS.find((l) => l.id === 'footing')!
-    for (const topic of footing.topics) expect(topic.lessonId).toBeDefined()
-    for (const level of ROADMAP_LEVELS.filter((l) => l.id !== 'footing')) {
+  it('Levels 0 and 1 have a lessonId on every topic; Levels 2+ do not yet', () => {
+    const built = ROADMAP_LEVELS.filter((l) => l.id === 'footing' || l.id === 'real-conversations')
+    for (const level of built) {
+      for (const topic of level.topics) expect(topic.lessonId).toBeDefined()
+    }
+    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 2)) {
       for (const topic of level.topics) expect(topic.lessonId).toBeUndefined()
     }
   })
@@ -57,9 +59,9 @@ describe('isLevelComplete / currentLevel', () => {
     expect(isLevelComplete(footing, allFootingLessonIds)).toBe(true)
   })
 
-  it('a level past Level 0 can never be complete yet (no lesson content exists)', () => {
-    const laterLevel = ROADMAP_LEVELS.find((l) => l.order === 1)!
-    expect(isLevelComplete(laterLevel, allFootingLessonIds)).toBe(false)
+  it('a level with no lesson content yet (order 2+) can never be complete', () => {
+    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 2)!
+    expect(isLevelComplete(noContentYet, allFootingLessonIds)).toBe(false)
   })
 
   it('currentLevel is Level 0 until all its lessons are done', () => {
@@ -67,7 +69,14 @@ describe('isLevelComplete / currentLevel', () => {
     expect(currentLevel(allFootingLessonIds.slice(0, 3)).id).toBe('footing')
   })
 
-  it('currentLevel moves to the next level once Level 0 is fully done', () => {
+  it('currentLevel moves to Level 1 once Level 0 is fully done', () => {
     expect(currentLevel(allFootingLessonIds).id).toBe('real-conversations')
+  })
+
+  it('currentLevel moves to Level 2 once Levels 0 and 1 are both fully done', () => {
+    const realConversations = ROADMAP_LEVELS.find((l) => l.id === 'real-conversations')!
+    const allLevel1LessonIds = realConversations.topics.map((t) => t.lessonId!)
+    const level2 = ROADMAP_LEVELS.find((l) => l.order === 2)!
+    expect(currentLevel([...allFootingLessonIds, ...allLevel1LessonIds]).id).toBe(level2.id)
   })
 })

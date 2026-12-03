@@ -82,7 +82,13 @@ describe('nextLesson', () => {
 })
 
 describe('lessonsForDialect', () => {
-  const SHARED_LESSON_IDS = [
+  // Level 0's shared lessons, in array order (the order a learner actually
+  // reaches them in). Level 1's 8 shared lessons (added 2026-12-03) come
+  // after the Level-0-only pr-* lessons in LESSONS' array order — they're
+  // appended at the end of the file, not interleaved — so a PR learner
+  // finishes all of Level 0 (including the PR-flavor lessons) before
+  // reaching any Level 1 content, which is the intended sequence.
+  const LEVEL_0_SHARED_LESSON_IDS = [
     'ser-vs-tener',
     'present-tense-three-families',
     'asking-questions',
@@ -96,19 +102,30 @@ describe('lessonsForDialect', () => {
     'reflexive-daily-routine',
     'ordering-food-small-talk',
   ]
+  const LEVEL_1_SHARED_LESSON_IDS = [
+    'preterite-vs-imperfect',
+    'object-pronouns',
+    'commands',
+    'comparatives-superlatives',
+    'future-and-conditional',
+    'por-vs-para',
+    'relative-pronouns',
+    'negation-patterns',
+  ]
 
-  it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons', () => {
+  it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons, in the intended sequence', () => {
     const prLessons = lessonsForDialect('pr')
     expect(prLessons.map((l) => l.id)).toEqual([
-      ...SHARED_LESSON_IDS,
+      ...LEVEL_0_SHARED_LESSON_IDS,
       'pr-greetings-and-everyday-words',
       'pr-pronunciation-patterns',
+      ...LEVEL_1_SHARED_LESSON_IDS,
     ])
   })
 
   it("gives a 'light' tier dialect only the shared lessons, no fabricated dialect content", () => {
     const arLessons = lessonsForDialect('ar')
-    expect(arLessons.map((l) => l.id)).toEqual(SHARED_LESSON_IDS)
+    expect(arLessons.map((l) => l.id)).toEqual([...LEVEL_0_SHARED_LESSON_IDS, ...LEVEL_1_SHARED_LESSON_IDS])
   })
 })
 
