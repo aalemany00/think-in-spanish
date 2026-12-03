@@ -1542,3 +1542,13 @@ the real Firebase project and hand back its web config.
 **Not done — still needs Adrian himself:** `firebase login` + `firebase deploy --only firestore:rules` (and `storage:rules` once Storage is enabled) from his own machine — the Firebase CLI's login is a real OAuth flow this sandbox's Bash can't complete, so this is genuinely his terminal to run, not a gap left by oversight. Right now Firestore is live but has no deployed rules yet.
 
 **Status:** The static site is live and signed-in-ready in terms of code, but two things remain before anyone can actually use it: Adrian needs to deploy `firestore.rules` himself, and decide when (if) to enable Blaze for Storage + Phase 2.
+
+## 2026-12-03 — Firestore rules deployed; Phase 1 is genuinely complete
+
+**Found, not assumed:** Adrian hit `firebase login` himself in the Terminal panel twice — first blocked by PowerShell's script execution policy on `npx.ps1` (worked around with `npx.cmd`), then stuck on an interactive "Enable Gemini in Firebase features?" prompt that wasn't visibly rendering in his terminal, making the whole command look hung. He asked me to just do it.
+
+**Did:** Ran `firebase login` from this session's own sandbox, which — unlike his real machine — can't launch a local browser, so it fell back to Firebase's device-code flow (a session ID + URL, no password entry involved). Asked Adrian which of three signed-in Google accounts owned the project (`adrian.alemany2@gmail.com`, confirmed by him rather than guessed); opened that URL via the Claude-in-Chrome extension, picked that account, reviewed and accepted the standard Firebase CLI OAuth consent screen, confirmed the session ID matched the CLI's, and completed the login with the resulting authorization code.
+
+**Then:** `firebase deploy --only firestore:rules` — deployed cleanly, confirmed by Firebase's own "Deploy complete!" output, not just assumed from a zero exit code.
+
+**Status:** Phase 1 is now actually complete, not just code-ready: real project, Auth, Firestore with real deployed rules, and the GitHub Pages site all connected. Sign-up/onboarding should work end-to-end on the live site now. Remaining, Adrian's own call: try the live site himself, and decide whether/when to do Phase 2 (Blaze + Storage + Cloud Functions).
