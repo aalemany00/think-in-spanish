@@ -29,10 +29,11 @@ GROQ_API_KEY=your-key-here
 
 The Functions emulator (started by `npm run emulators`, alongside Auth and
 Firestore) picks this up automatically — no `firebase functions:secrets:set`
-needed for local dev, that's only for a real deployment (see below). If you
-edit `functions/src/*.ts`, run `npm run build --prefix functions` before
-restarting the emulators — the emulator runs the compiled `functions/lib/`,
-not the TypeScript source directly.
+needed, since this never gets deployed for real (see "Local-only features"
+below for why). If you edit `functions/src/*.ts`, run
+`npm run build --prefix functions` before restarting the emulators — the
+emulator runs the compiled `functions/lib/`, not the TypeScript source
+directly.
 
 To try shadowing's higher-quality voice locally, get a free
 [ElevenLabs](https://elevenlabs.io/) API key, then add one or more voices
@@ -121,68 +122,49 @@ seeding, the guided→open stage progression, and routing.
 
 ## Setup for a real deployment (one-time, do this yourself)
 
-The app runs fully against the emulators above with zero setup. Going live
-is split into two phases, because Firebase only lets you deploy Cloud
-Functions (the tutor + shadowing's ElevenLabs voices) on the paid **Blaze**
-plan — even though actual usage should stay within the free tier, it needs
-a card on file, which is a real decision, not a default to walk into.
-
-**Phase 1 — free (Spark plan), no card needed:**
+The app runs fully against the emulators above with zero setup. Firebase
+only lets you deploy Cloud Functions or enable Storage on the paid
+**Blaze** plan — even though actual usage should stay within the free
+tier, it needs a card on file. **Decided 2026-12-03: no card, ever.** So
+this deployment covers Auth + Firestore + the static site only (all free,
+Spark plan) — Tutor Chat, Shadowing's ElevenLabs voices, and the personal
+Library are **local-only by design, permanently**, not a pending step.
+See "Local-only features" below for what that means in practice.
 
 1. Create a free [Firebase](https://firebase.google.com/) project.
 2. Enable **Authentication** (Email/Password) and **Firestore Database**
    (production mode, Standard edition) — both free on the Spark plan.
-   **Storage** (needed only for the personal textbook library) now
-   requires the paid Blaze plan to turn on at all, confirmed live — so
-   it's Phase 2, alongside Cloud Functions, not part of this step. The
-   Library page degrades honestly without it (shows "Not uploaded to
-   your account yet" for every file) rather than erroring.
 3. Replace the placeholder values in `src/firebase.ts` with your real
    project's config (Project settings → General → Your apps → add a web
    app). Safe to paste directly — see the comment in that file for why.
-4. Deploy `firestore.rules` and `storage.rules` only:
+4. Deploy `firestore.rules`:
    ```bash
-   firebase deploy --only firestore:rules,storage
+   firebase deploy --only firestore:rules
    ```
 5. Put your project's id in `.firebaserc`.
 6. Build and deploy the static site to GitHub Pages — see "Deploy" below.
-   `src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` stays `false`, which hides
-   Tutor Chat entirely (nav + home tile) instead of shipping a dead link
-   that would throw a raw SDK error — Shadowing still works fine without
-   it, just on the browser-TTS fallback voice instead of ElevenLabs.
 
-**Phase 2 — once you're ready to enable Blaze billing** (set a budget
-alert/spending cap first: Firebase console → Usage and billing → Details
-& settings):
+## Local-only features (Tutor Chat, Shadowing's premium voices, Library)
 
-7. Enable **Storage** (Build → Storage → get started) — this is the step
-   that actually needs Blaze now, confirmed live; everything else in
-   Phase 1 doesn't. Deploy its rules too:
-   ```bash
-   firebase deploy --only storage
-   ```
-8. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
-   then `cd functions && npm install` and set the secret:
-   ```bash
-   firebase functions:secrets:set GROQ_API_KEY
-   ```
-   Deploy with `firebase deploy --only functions`. The key never reaches the
-   browser — the client calls the `tutorTurn` Cloud Function, which calls Groq.
-8. For shadowing's higher-quality voices: get a free
-   [ElevenLabs](https://elevenlabs.io/) key and your dialect→voice JSON
-   (see above), then:
-   ```bash
-   firebase functions:secrets:set ELEVENLABS_API_KEY
-   firebase functions:secrets:set ELEVENLABS_VOICE_IDS
-   ```
-   (paste the whole JSON object as the secret's value). Not actually
-   sensitive, just account-specific — stored as a secret anyway so it
-   resolves the same way as the key.
-9. Set `CLOUD_FUNCTIONS_LIVE = true` in `src/config.ts` and redeploy the
-   static site (push to `master` — see "Deploy" below) so Tutor Chat
-   reappears in the nav.
-10. (Optional, later) A Google AI Studio key if you want to opt in to the
-    higher-quality Gemini mode.
+These three depend on Cloud Functions or Storage, which both require
+Blaze. Since that's declined, they only ever work when you run the app
+locally against the emulator suite (`npm run emulators` + `npm run dev`,
+with your own Groq/ElevenLabs keys in `functions/.secret.local` — see
+"Run locally" above) — **never** on the deployed GitHub Pages site. This
+isn't a gap to eventually fix; it's the actual, final shape of this
+artifact.
+
+- `src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` is `import.meta.env.DEV` — true
+  only in a local dev server (where the emulator genuinely backs it),
+  automatically `false` in a production build, so Tutor Chat is excluded
+  from the nav/home tile entirely on the deployed site instead of shipping
+  a dead link. Shadowing needs no such flag — it already falls back to
+  browser TTS on any `ttsSpeak` failure, so it works everywhere, just with
+  a lower-quality voice outside the emulator. The Library page shows "Not
+  uploaded to your account yet" rather than erroring.
+- To demo Tutor Chat (e.g. for the portfolio card), run it locally and
+  record a screenshot/clip — see `LOG.md`'s 2026-12-03 entries for a real
+  transcript already captured this way.
 
 ## Personal textbook library (optional, your own files only)
 
@@ -196,8 +178,9 @@ Storage bucket once uploaded. The catalog of what's expected to be there
 lives in `src/content/library.ts`; `scripts/uploadLibrary.mjs` walks those
 two local folders and uploads whatever it finds.
 
-**Try it against the local emulator first** (no real Firebase project
-needed, nothing leaves your machine):
+**Local-only, like Tutor Chat and the premium voices** (see above) — Storage
+requires Blaze, which is declined, so this only ever runs against the
+local emulator, never a real deployed bucket:
 ```bash
 npm run emulators   # if not already running
 ```
@@ -215,17 +198,6 @@ session because `storage.rules` requires one, even on the emulator).
 Reload the app and open Library — each "Open" button should now resolve to
 a real file instead of showing "Not uploaded to your account yet."
 
-**For your real, deployed account**, once you've completed the real-deployment
-steps above: set the six `FIREBASE_*` config env vars (same six values as
-`src/firebase.ts`) plus `LIBRARY_UPLOAD_EMAIL`/`LIBRARY_UPLOAD_PASSWORD` for
-your own account in your own shell (never commit these), then:
-```bash
-npm run upload-library
-```
-It signs in exactly like the app does, so `storage.rules`' per-uid check
-applies the same way — your files land under your own account automatically,
-nobody else's.
-
 ## Deploy
 
 A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and
@@ -236,10 +208,10 @@ from a branch"). `vite.config.ts` already sets the right base path
 (`/think-in-spanish/`) for the project's GitHub Pages URL
 (`aalemany00.github.io/think-in-spanish/`).
 
-`firestore.rules`, `storage.rules`, and `functions/` are **not** part of
-this workflow — they deploy separately via the Firebase CLI, run by hand
-from your own machine (steps 4, 7, and 8 above), since they touch your
-Firebase project, not GitHub.
+`firestore.rules` is **not** part of this workflow — it deploys separately
+via the Firebase CLI, run by hand from your own machine (step 4 above),
+since it touches your Firebase project, not GitHub. `storage.rules` and
+`functions/` are never deployed at all — see "Local-only features" above.
 
 ## Status
 

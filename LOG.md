@@ -1571,3 +1571,79 @@ Shadowing (browser-TTS voice), Translate, Culture, Immersion, Flashcards,
 Journal, and Reference, all real and live, with no paid dependency
 anywhere. If Adrian changes his mind later the path is still documented in
 README, but nothing further is planned or expected.
+
+## 2026-12-03 — "Does this mean no tutoring?" — researched, then decided
+local-only is enough
+
+**Asked:** did declining Blaze mean losing the tutor entirely. Researched
+before answering rather than guessing at a workaround:
+
+- **Bring-your-own-Groq-key, called straight from the browser — ruled
+  out, not just skipped.** Groq's API doesn't send CORS headers for
+  arbitrary browser origins, and the `groq-sdk` package hard-blocks
+  browser use by default for exactly this reason (its own source throws
+  unless `dangerouslyAllowBrowser` is set, and that flag doesn't change
+  what the *server* sends back). Confirmed via the SDK's own source and a
+  third-party CORS-troubleshooting writeup — a real relay is unavoidable
+  no matter whose key it is.
+- **Cloudflare Workers** — researched as the free, no-card-required
+  relay host (its free plan is the account default; a card is only
+  needed for paid upgrades or specific extra programs). This would have
+  let the deployed site keep a real shared-key tutor with zero friction
+  for users, at the cost of one more third-party account + a port of
+  `functions/src/index.ts`'s logic into a Worker script.
+
+**Then Adrian reconsidered the scope:** "well actually, this is really
+just meant for me and maybe one other person" — asked whether a
+Cloudflare Worker was worth building for an audience that small.
+
+**Decided: local-only is enough. No Cloudflare account was created** (the
+research above was exploratory only — nothing was signed up for). Tutor
+Chat keeps working exactly as already built, just only when run locally
+via `npm run emulators` + `npm run dev`, with Adrian's real Groq key in
+`functions/.secret.local`. Raised one real gap this decision created —
+how to show it as a feature on the portfolio card without a live
+backend — and the answer: run it locally, capture a screenshot/recording
+(a real transcript from earlier testing — *mofongo*, unprompted, plus a
+genuine grammar correction — is already sitting in this log as evidence),
+and say so plainly in the reflection. Adrian declined a fresh recording
+for now ("no it's ok, let's just add it in").
+
+**Found and fixed a real bug while finalizing this:** `CLOUD_FUNCTIONS_LIVE`
+was a flat `false`, which meant Tutor Chat was being hidden even during
+**local** dev, not just on the deployed site — contradicting the very
+claim that it already works locally. Fixed to `import.meta.env.DEV` (true
+in `npm run dev`, false in a production build) — confirmed via a real
+`npm run build`: the nav's "Tutor Chat" label no longer appears in the
+production bundle (the 3 remaining matches are unrelated content-copy
+mentions in Reference/Immersion/Lessons, checked individually).
+
+**Documentation rewritten, not just appended:** `README.md`'s "Setup for a
+real deployment" dropped the Phase 1/Phase 2 framing (there is no Phase 2
+coming) in favor of a single deployment guide plus a "Local-only features"
+section; `CLAUDE.md`'s equivalent section rewritten the same way, with the
+Groq/CORS and Cloudflare research folded in so a future session doesn't
+re-propose the broken browser-direct idea.
+
+**Account inventory, since Adrian asked not to leave accounts floating:**
+- **Keep:** the `think-in-spanish` Firebase project (live), GitHub repo,
+  Groq account/key (used locally for Tutor Chat).
+- **No cleanup needed:** no Cloudflare account was ever created (research
+  only). No Google AI Studio/Gemini key was ever created (Gemini mode was
+  discussed early on as a future opt-in, never built). The z-library
+  "account" question doesn't apply — those were anonymous downloads, not
+  a registered account.
+- **Adrian's call, low priority:** the restricted (TTS-only) ElevenLabs
+  API key and its 9 configured voice ids are still in his real ElevenLabs
+  account — only useful if he wants Shadowing's premium voices during
+  local testing too (same local-only situation as the tutor, since
+  `ttsSpeak` is also a Cloud Function). Harmless to leave as-is (scoped
+  key, not full account access); his call whether to revoke it if he
+  doesn't plan to use it.
+
+**Status:** Tutor Chat, as a feature, is unchanged from how it was built
+and tested earlier — the only change is accepting, explicitly, that it
+runs locally and nowhere else, permanently, and that the local-dev-hiding
+bug is fixed. `npx tsc --noEmit` clean, 94/94 tests pass, confirmed via a
+real production build that Tutor Chat is excluded from the deployed
+bundle's nav.

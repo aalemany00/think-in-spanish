@@ -657,41 +657,54 @@ actual signed-in navigation, and confirmed every one of the 65 real files
 on disk has exactly one matching catalog entry and vice versa (a small
 Node script, not a guess). 10 new tests, 94 total, clean typecheck.
 
-## Going live, in two phases
+## Live deployment, and what's permanently local-only
 
-Firebase only lets you deploy Cloud Functions (Tutor Chat, Shadowing's
-ElevenLabs voices) on the paid Blaze plan, even though actual usage should
-stay free-tier — that's a real "card on file" decision, so going live is
-split: **Phase 1** (free Spark plan — Auth, Firestore, Storage, static
-site on GitHub Pages) now, **Phase 2** (Blaze + Cloud Functions) once
-Adrian decides to enable billing, with a spending cap set first.
+**Live since 2026-12-03:** the real `think-in-spanish` Firebase project
+(Auth + Firestore, with real deployed rules), and the static site at
+`aalemany00.github.io/think-in-spanish/` (`.github/workflows/deploy.yml`
+builds and deploys on every push to `master`, `vite.config.ts` sets the
+GitHub Pages base path). See `README.md`'s "Setup for a real deployment."
 
-`src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` flag gates this: while `false`,
-Tutor Chat is excluded from the nav and home tiles entirely (not a dead
-link) — Shadowing needs no gating since it already falls back to browser
-TTS on any `ttsSpeak` failure. `.github/workflows/deploy.yml` builds and
-deploys the static site to GitHub Pages on every push to `master`,
-`vite.config.ts` sets the right base path. See `README.md`'s "Setup for a
-real deployment" for the full step list and `LOG.md`'s 2026-12-03 entries
-for how this was decided and actually carried out.
+**Decided, not a pending step: no Blaze, ever — "I don't want a card on
+file."** Firebase requires the paid Blaze plan to deploy Cloud Functions
+or enable Storage at all, even for free-tier-sized usage (confirmed live,
+not assumed from docs) — Blaze itself is pay-as-you-go with no flat fee,
+but a budget alert only *notifies*, it doesn't hard-cap spend, so "a card
+on file" is the real ask either way. Adrian declined it outright. That
+makes **Tutor Chat, Shadowing's ElevenLabs voices, and the personal
+Library local-only, permanently** — not a Phase 2 waiting to happen:
 
-**Real project, live as of 2026-12-03:** the `think-in-spanish` Firebase
-project exists (Auth + Firestore enabled, `src/firebase.ts`/`.firebaserc`
-point at it for real), and the static site is deployed and reachable at
-`aalemany00.github.io/think-in-spanish/`. One real constraint found along
-the way: Firebase now requires the paid Blaze plan to enable **Storage**
-at all, not just for heavy usage — so the Library pillar stays honestly
-non-functional ("Not uploaded to your account yet," the same message it'd
-show for a missing file) until Storage is turned on alongside Phase 2.
-Firestore's rules are deployed as of 2026-12-03.
+- `src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` is `import.meta.env.DEV` — true
+  only in a local dev server (where `npm run emulators` genuinely backs
+  `tutorTurn`/`ttsSpeak` with a real Groq/ElevenLabs key), always `false`
+  in the production build, so Tutor Chat is excluded from the deployed
+  site's nav/home tile entirely instead of shipping a dead link. (This was
+  briefly a flat `false` that accidentally also hid it in local dev —
+  fixed same day it was caught.)
+- Shadowing needs no such gating — it already falls back to browser TTS
+  on any `ttsSpeak` failure, so it works everywhere, just lower quality
+  outside the emulator.
+- The Library page shows "Not uploaded to your account yet" rather than
+  erroring when Storage isn't enabled.
 
-**Phase 2 declined, not postponed.** Adrian doesn't want a card on file —
-Blaze is pay-as-you-go with no flat fee, but it does require one, and a
-budget alert only notifies rather than hard-capping spend. So Tutor Chat
-stays behind `CLOUD_FUNCTIONS_LIVE = false` and the Library pillar stays
-on its honest "not uploaded yet" fallback **indefinitely**. Phase 1, as
-deployed, is this artifact's real final shape — don't treat Phase 2 as
-something still coming unless Adrian explicitly reopens it.
+**A "bring your own Groq key, call it straight from the browser" idea was
+considered and ruled out, not just skipped:** Groq's API doesn't send
+CORS headers for arbitrary browser origins, and their own SDK hard-blocks
+browser use by default for exactly this reason — confirmed via the
+`groq-sdk` source and a third-party CORS-troubleshooting writeup, not
+assumed. Any design that calls Groq straight from a user's browser will
+fail regardless of whose key it is or who's paying for what. A real relay
+of some kind is unavoidable if this ever changes — a free-tier host that
+doesn't require a card (e.g. Cloudflare Workers, confirmed to default to
+a no-card-required free plan) was the researched alternative, not pursued
+once Adrian confirmed the audience is really just himself and maybe one
+other person, so local-only is enough — see `LOG.md`'s 2026-12-03 entries
+for the full reasoning and research sources.
+
+**To demo Tutor Chat** (e.g. for the portfolio card) without a live
+backend: run it locally and capture a screenshot/recording — `LOG.md`
+already has a real captured transcript from testing (it recommended
+*mofongo*, unprompted, with a genuine grammar correction).
 
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
