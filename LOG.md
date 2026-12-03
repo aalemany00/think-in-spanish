@@ -1207,6 +1207,82 @@ elsewhere. Not yet decided: whether to turn any of this into an in-app
 "Reading List"/"Resources" feature (same open question as the prior book
 research entry) or keep it as a reference handed to Adrian directly.
 
+### Quick-reference list (all titles found, both research passes)
+
+**Grammar — references:**
+- *A New Reference Grammar of Modern Spanish* — Butt, Benjamin & Moreira
+  Rodríguez, 6th ed. (Routledge), ISBN 9781138124011
+- *Spanish Grammar in Context* — Kattán-Ibarra & Howkins, 3rd ed.
+  (Routledge), ISBN 9780415723473
+- *Practising Spanish Grammar* — Howkins, Pountain & de Carlos, 4th ed.
+  (Routledge), ISBN 9781138339279
+
+**Grammar — workbooks:**
+- *Practice Makes Perfect: Complete Spanish Grammar* — Nissenberg,
+  Premium 4th ed. (McGraw-Hill), ISBN 9781260463156 — top pick for
+  Adrian's level
+- *Practice Makes Perfect: Spanish Verb Tenses* — Richmond, Premium 5th
+  ed. (McGraw-Hill), ISBN 9781265097943 — pairs with the above
+- *Practice Makes Perfect: Spanish Pronouns and Prepositions* —
+  Richmond, Premium 4th ed., ISBN 9781260467543
+- *Practice Makes Perfect: The Spanish Subjunctive Up Close* — Vogt, 2nd
+  ed., ISBN 9781260010749
+- *Easy Spanish Step-by-Step* — Bregstein, ISBN 9780071463386
+- *Madrigal's Magic Key to Spanish* — Madrigal, ISBN 9780385410953
+- *Schaum's Outline of Spanish Grammar* — Schmitt, 7th ed., ISBN
+  9781260454222
+- *Reflexiones sobre nuestra lengua* — free/open-access, for heritage
+  speakers (UT Austin / UMN Open Textbooks)
+
+**Conjugation references:**
+- *501 Spanish Verbs* — Kendris & Kendris, 10th ed. (Barron's), ISBN
+  9781506293561
+- *The Big Red Book of Spanish Verbs* — Gordon & Stillman (McGraw-Hill)
+- *Spanish Verbs Made Simple(r)* — UT Press
+
+**Dictionaries & spelling:**
+- *Oxford Learner's Spanish Dictionary* — ISBN 9780199116461 (best fit
+  for his level)
+- *Oxford Spanish Dictionary* (unabridged) — ISBN 9780198603672 (later
+  upgrade)
+- RAE's *Diccionario de la lengua española (DLE)* — free, dle.rae.es +
+  app
+- *Puerto Rican Spanish 101* — Tamara Marie
+- *Speaking Boricua* — Jared Romey (colloquial register, adult language
+  flagged by one reviewer)
+- *Tesoro lexicográfico del español de Puerto Rico* (Tesoro.pr) — free
+  scholarly resource, not a retail book
+- No real spelling/orthography book exists for an English-speaking adult
+  learner specifically — a confirmed gap, not a recommendation.
+
+**Audio courses (ranked):**
+1. Assimil — "Spanish With Ease"
+2. Pimsleur — Latin American tier (not Castilian)
+3. News in Slow Spanish — Latin American track
+4. FSI Basic Spanish — free, dated audio; use Live Lingua or the
+   original government archives, not paid resellers
+5. Michel Thomas / Living Language / Teach Yourself — thinner evidence
+
+No well-regarded, independently vetted Puerto Rican/Caribbean-specific
+audio course exists — real PR media (podcasts, music, news, YouTube) is
+the honest substitute.
+
+**Readers & novels:**
+- *Short Stories in Spanish for Beginners* — Olly Richards, ISBN
+  9781473683259 (audiobook companion exists)
+- *Short Stories in Spanish for Intermediate Learners* — Olly Richards,
+  ISBN 9781529361810 (audiobook companion exists)
+- *Easy Spanish Reader* — Tardy, Premium 4th ed. (McGraw-Hill), ISBN
+  9781260463606
+- *Sin noticias de Gurb* — Mendoza (Spain)
+- *Marina* — Ruiz Zafón (Spain; real Spanish audiobook exists)
+- *Como agua para chocolate* — Esquivel (Mexico)
+- *Cuando era puertorriqueña* — Esmeralda Santiago (Puerto Rico memoir,
+  best entry point; real audiobook exists, narrator credits conflict
+  across editions — check before buying)
+
+No dedicated Puerto Rican-dialect graded reader exists commercially.
+
 ## 2026-12-01 — UWT library + college course materials: what was and
 wasn't worth downloading
 
