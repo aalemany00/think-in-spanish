@@ -130,10 +130,13 @@ a card on file, which is a real decision, not a default to walk into.
 **Phase 1 — free (Spark plan), no card needed:**
 
 1. Create a free [Firebase](https://firebase.google.com/) project.
-2. Enable **Authentication** (Email/Password), **Firestore Database**
-   (production mode), and **Storage** (needed only for the personal
-   textbook library — skip it if you don't want that feature). All three
-   are free on the Spark plan.
+2. Enable **Authentication** (Email/Password) and **Firestore Database**
+   (production mode, Standard edition) — both free on the Spark plan.
+   **Storage** (needed only for the personal textbook library) now
+   requires the paid Blaze plan to turn on at all, confirmed live — so
+   it's Phase 2, alongside Cloud Functions, not part of this step. The
+   Library page degrades honestly without it (shows "Not uploaded to
+   your account yet" for every file) rather than erroring.
 3. Replace the placeholder values in `src/firebase.ts` with your real
    project's config (Project settings → General → Your apps → add a web
    app). Safe to paste directly — see the comment in that file for why.
@@ -152,7 +155,13 @@ a card on file, which is a real decision, not a default to walk into.
 alert/spending cap first: Firebase console → Usage and billing → Details
 & settings):
 
-7. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
+7. Enable **Storage** (Build → Storage → get started) — this is the step
+   that actually needs Blaze now, confirmed live; everything else in
+   Phase 1 doesn't. Deploy its rules too:
+   ```bash
+   firebase deploy --only storage
+   ```
+8. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
    then `cd functions && npm install` and set the secret:
    ```bash
    firebase functions:secrets:set GROQ_API_KEY

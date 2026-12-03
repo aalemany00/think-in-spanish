@@ -672,8 +672,19 @@ link) — Shadowing needs no gating since it already falls back to browser
 TTS on any `ttsSpeak` failure. `.github/workflows/deploy.yml` builds and
 deploys the static site to GitHub Pages on every push to `master`,
 `vite.config.ts` sets the right base path. See `README.md`'s "Setup for a
-real deployment" for the full step list and `LOG.md`'s 2026-12-03 entry
-for how this was decided.
+real deployment" for the full step list and `LOG.md`'s 2026-12-03 entries
+for how this was decided and actually carried out.
+
+**Real project, live as of 2026-12-03:** the `think-in-spanish` Firebase
+project exists (Auth + Firestore enabled, `src/firebase.ts`/`.firebaserc`
+point at it for real), and the static site is deployed and reachable at
+`aalemany00.github.io/think-in-spanish/`. One real constraint found along
+the way: Firebase now requires the paid Blaze plan to enable **Storage**
+at all, not just for heavy usage — so the Library pillar stays honestly
+non-functional ("Not uploaded to your account yet," the same message it'd
+show for a missing file) until Storage is turned on alongside Phase 2.
+Firestore has no deployed rules yet — `firebase login` + `firebase deploy
+--only firestore:rules` is Adrian's own CLI login to run.
 
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

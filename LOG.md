@@ -1523,3 +1523,22 @@ spending cap for Phase 2.
 
 **Status:** Code side of Phase 1 is ready. Waiting on Adrian to create
 the real Firebase project and hand back its web config.
+
+## 2026-12-03 — Phase 1 actually went live
+
+**Asked for:** "do what you need to on the github, take me to the firebase page," then, after switching to the right Google account, "do it."
+
+**Did, via the Claude-in-Chrome extension against Adrian's own real accounts** (explicit authorization given in-chat before any of it):
+
+- **GitHub:** Settings → Pages → Source → GitHub Actions (was unset). Re-ran the push's workflow, which had failed before this was set — build (94/94 tests) and deploy both succeeded on the re-run. Verified the live site directly: `aalemany00.github.io/think-in-spanish/` actually loads, renders the real auth screen with correct styling — confirms GitHub Pages + the base-path fix both work for real, not just in a local build.
+- **Firebase:** created the real `think-in-spanish` project (declined the Gemini-in-Firebase and Google Analytics add-ons during setup — neither is needed, and both would've added scope/data-collection surface nothing asked for). Enabled Authentication (Email/Password) and Firestore (Standard edition, production mode, `nam5`/US). Registered a web app and got its real config.
+
+**Real constraint found, not assumed from the older README text:** Storage itself now requires the paid Blaze plan just to **turn on**, not just for heavy usage — this is a live Firebase policy change from when Phase 1's "Spark plan covers Auth+Firestore+Storage" plan was written. Did **not** click "Upgrade project" — that's Adrian's billing call, same as the rest of Phase 2. Checked `src/ui/library.ts` before treating this as a blocker: its `getLibraryFileUrl(...).catch()` is already a blanket catch that shows "Not uploaded to your account yet" on **any** failure, not just a missing file — so the Library pillar already degrades honestly with Storage fully disabled, the same way Tutor Chat needed a new flag to do and Shadowing already did. No code change needed for Library; it just stays non-functional (with an honest, if slightly imprecise, message) until Storage is enabled alongside Blaze in Phase 2.
+
+**Built:**
+- `src/firebase.ts` — real `think-in-spanish` project config (apiKey, authDomain, projectId, the new-format `storageBucket`, messagingSenderId, appId) replacing every placeholder. Comment updated to explain the Storage/Blaze finding and that `storageBucket` is already correct for when Storage is turned on later — no further code change needed then.
+- `.firebaserc` — `"default": "think-in-spanish"`.
+
+**Not done — still needs Adrian himself:** `firebase login` + `firebase deploy --only firestore:rules` (and `storage:rules` once Storage is enabled) from his own machine — the Firebase CLI's login is a real OAuth flow this sandbox's Bash can't complete, so this is genuinely his terminal to run, not a gap left by oversight. Right now Firestore is live but has no deployed rules yet.
+
+**Status:** The static site is live and signed-in-ready in terms of code, but two things remain before anyone can actually use it: Adrian needs to deploy `firestore.rules` himself, and decide when (if) to enable Blaze for Storage + Phase 2.

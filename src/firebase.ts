@@ -4,24 +4,28 @@ import { connectFirestoreEmulator, type Firestore, initializeFirestore } from 'f
 import { connectFunctionsEmulator, type Functions, getFunctions } from 'firebase/functions'
 import { connectStorageEmulator, type FirebaseStorage, getStorage } from 'firebase/storage'
 
-// Fill these in from your own Firebase project (Project settings → General →
-// Your apps → SDK setup and configuration) once you deploy for real. Safe to
-// commit: this config is restricted by firestore.rules, not by being secret
-// — see CLAUDE.md. `projectId` and `storageBucket` can stay as the "demo-"
-// values below for local dev against the emulators (see README "Run locally
-// with real accounts") — the "demo-" prefix is what lets the emulators run
-// with no real project, no login, and no billing. Unlike the other fields
-// here, `storageBucket` is actually read by the Storage SDK to build its
-// request URL even when talking to the emulator (`connectStorageEmulator`
-// only redirects *where* the request goes, not which bucket it asks for) —
-// leaving it as a literal placeholder 404s every file, found live.
+// The real `think-in-spanish` Firebase project's config (Project settings →
+// General → Your apps → SDK setup and configuration). Safe to commit: this
+// config is restricted by firestore.rules, not by being secret — see
+// CLAUDE.md. Local dev still runs entirely against the emulator suite (see
+// the `import.meta.env.DEV` block below and README "Run locally with real
+// accounts") — these real values only take effect in a production build.
+//
+// Storage itself is NOT yet enabled on this project: Firebase changed its
+// policy so Storage requires the paid Blaze plan to turn on at all, even
+// before any real usage — found live while going through this setup, not
+// assumed from older docs. `storageBucket` below is still the project's
+// real bucket name (Firebase assigns it at project creation regardless of
+// whether Storage is enabled), so flipping Storage on later needs no code
+// change here — only enabling the product itself in the console, same as
+// Phase 2's Cloud Functions.
 const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'demo-think-in-spanish',
-  storageBucket: 'demo-think-in-spanish.appspot.com',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyAcHF54Dxc-vdS__abYOSfiMgF0otuhKGk',
+  authDomain: 'think-in-spanish.firebaseapp.com',
+  projectId: 'think-in-spanish',
+  storageBucket: 'think-in-spanish.firebasestorage.app',
+  messagingSenderId: '697788626113',
+  appId: '1:697788626113:web:08f0534255117081209040',
 }
 
 export const app: FirebaseApp = initializeApp(firebaseConfig)
