@@ -2108,3 +2108,79 @@ same sandbox limitation as every pass today.
 **Status:** 37 of 45 roadmap topics now have real content (Levels 0-4).
 8 topics remain — Level 5 (3, the Puerto Rico mastery track) and Level 6
 (5, fluency/maintenance) — plus the upload-your-own-book feature.
+
+## 2026-12-03 — Consolidated status + the build method, for picking this
+up on a different machine
+
+**Asked for:** make sure everything done today, and the method used to
+do it, is written down clearly enough that this can continue on a
+different PC with no lost context. This entry is that — a single place
+to read instead of piecing it together from the day's many entries
+above. (`CLAUDE.md`'s "This is a multi-year curriculum" section has the
+same information, kept current as the authoritative status; this entry
+is the point-in-time record for the course's own plans/changes-log
+requirement.)
+
+**Everything built today, in order:**
+1. Found Lesson 1 was genuinely shallow (4 teaching bullets, one "write
+   3-4 sentences" prompt) when Adrian tried it live — a real complaint,
+   not a style objection.
+2. Deepened all 14 Level 0 lessons: added real new teaching content, 3
+   comprehension/practice checks per lesson (`CheckItem[]` — multiple
+   choice or free text, each with an explanation), and 2 varied
+   production prompts per lesson instead of 1 generic one. Built
+   `checkAnswerMatches` (accent/case-insensitive, loose "contains" match
+   for free text) and rewrote `src/ui/lesson.ts` to render checks before
+   production.
+3. Reframed the whole project's actual scope after Adrian said it should
+   hold ~2 years of content, not a week's worth: built a 7-level
+   `ROADMAP_LEVELS` roadmap (`src/content/roadmap.ts`,
+   `src/logic/roadmap.ts`, `src/ui/roadmap.ts` — "Your Path"), with
+   plain, non-intimidating level names and progressive disclosure
+   (current level expanded, others collapsed).
+4. Settled a real copyright question: Adrian wanted lesson content
+   pulled from his own purchased textbooks; explained that owning a book
+   doesn't license copying its text in, even privately, and the
+   resulting plan is an upload-your-own-book feature that links to a
+   page in the learner's own file, never extracts text. **Not built
+   yet** — this is the single largest remaining piece of work.
+5. Built Level 1 (8 lessons), Level 2 (5 lessons, the subjunctive arc),
+   Level 3 (4 lessons, compound/advanced tenses), and Level 4 (6
+   lessons, nuance and register) — 23 lessons across 4 levels, using the
+   parallel-agent method below. Each level got its own commit and LOG
+   entry (search this file for "Built Level" to find each one's full
+   detail: what was asked, exactly how forks were split and why, what
+   the accuracy review found, confirmed in each case before merging).
+
+**The method, to repeat for Level 5, Level 6, and the upload feature:**
+See `CLAUDE.md`'s "This is a multi-year curriculum" section — it has the
+full 8-step recipe (splitting topics across parallel `Agent` calls by
+real dependency vs. independence, what every fork's prompt must include,
+reviewing every lesson's Spanish for accuracy before merging — which
+caught one real error in Level 2, not zero — merging into `lessons.ts`/
+`roadmap.ts`, updating the two test files, the exact verification order,
+and the commit/push/log pattern) rather than duplicating it here, so
+there's one place to keep it current instead of two drifting copies.
+
+**Exact state right now:** 37 of 45 roadmap topics have real lesson
+content (Levels 0-4, all pushed to `master`). Level 5 (3 topics:
+`pr-phonology-deep`, `pr-vocabulary-sets`, `code-meshing-identity`) and
+Level 6 (5 topics: `extensive-reading-ladder`, `media-habit`,
+`long-form-conversation`, `spanish-journaling`, `maintenance-review`) are
+topic-titles-only in `roadmap.ts` — no lesson content. The
+upload-your-own-book feature hasn't been started — no new Storage upload
+UI, and Storage itself still isn't enabled on the real deployed Firebase
+project (Blaze is declined — see the "no Blaze" decision earlier in this
+log — so this would be local-emulator-only for now anyway, same as the
+existing Library feature).
+
+**Known limitation to carry forward, not re-discover:** this sandbox has
+never gotten a live browser render to work, for either the roadmap
+feature or any level's lesson content — tried multiple times, the
+preview tab gets stuck on a pending state that doesn't resolve after
+several retries. Every lesson built today is verified by typecheck +
+full test suite + a real production build only, never actually seen
+rendering. Worth Adrian spot-checking the live site himself, especially
+the new `checks` UI (radio buttons, free-text reveal) in a lesson from
+each level — that interaction has specifically never been visually
+confirmed by anyone yet.

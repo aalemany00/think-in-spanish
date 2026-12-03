@@ -713,17 +713,106 @@ The original 14 lessons (now "Level 0 — Getting your footing" in
 tried one live — a real, valid diagnosis, not a style complaint. The real
 scope is years: `ROADMAP_LEVELS` lays out 7 levels from false-beginner
 through "Living in the language" (ongoing maintenance), with a Puerto
-Rico-specific level running in parallel, not sequentially. Only Level 0
-has real lesson content today — later levels are real planning (topics,
-summaries, which of Adrian's own books cover them) with no lesson content
-written yet, and `src/ui/roadmap.ts` ("Your Path," a side-action next to
-Journal/Reference/Library) says so honestly instead of pretending.
+Rico-specific level running in parallel, not sequentially.
+`src/ui/roadmap.ts` ("Your Path," a side-action next to Journal/
+Reference/Library) only ever shows topic detail for the learner's
+*current* level — earlier levels collapse to one line, later ones show
+just a title + one sentence (Adrian explicitly asked for "easy to follow,
+not intimidating" — this progressive disclosure is the direct answer, the
+same principle `GUIDED_NAV_IDS` already applies to the nav).
 
-**Progressive disclosure is load-bearing, not decoration:** only the
-learner's current level ever shows topic detail; finished levels collapse
-to one line, later ones show just a title + one sentence — Adrian
-explicitly asked for "easy to follow, not intimidating," and this is the
-direct answer, same principle `GUIDED_NAV_IDS` already applies to the nav.
+**Exact status as of 2026-12-03, end of day: 37 of 45 roadmap topics have
+real lesson content** (all of Levels 0-4). `src/content/lessons.ts` has
+37 real `Lesson` entries; every one of Levels 0-4's `roadmap.ts` topics
+has a real `lessonId` pointing at one. Levels 5-6 (8 topics: Level 5's
+Puerto Rico mastery track — `pr-phonology-deep`, `pr-vocabulary-sets`,
+`code-meshing-identity`; Level 6's fluency/maintenance —
+`extensive-reading-ladder`, `media-habit`, `long-form-conversation`,
+`spanish-journaling`, `maintenance-review`) are still topic-title-only,
+no lesson content written. The upload-your-own-book feature hasn't been
+started at all. **If picking this up on a different machine: this
+paragraph is the one to trust over anything else in this file for "what's
+actually built" — update it, don't just append below it, every time a
+level finishes.**
+
+**The method used to build Levels 1-4, to repeat for Levels 5-6 (and any
+later re-pass over earlier levels):**
+1. Read the level's topics straight from `roadmap.ts` (id/title/summary/
+   resourceNote) — don't invent topics, the roadmap is already the real
+   plan.
+2. Decide how to split the topics across parallel agents (the `Agent`
+   tool, non-fork — each one starts with zero context and needs the
+   brief below): if the level's topics genuinely build on each other
+   within the level (Level 2's subjunctive arc, Level 3's compound
+   tenses — formation before triggers, present-perfect before
+   past-perfect), group forks by real dependency, not an even split,
+   and tell each fork explicitly what the sibling fork(s) will have
+   already covered so lessons read as one connected arc, not isolated
+   topics bolted together. If the topics are genuinely independent
+   (Level 1, Level 4 — vocabulary/usage topics with no shared
+   mechanism), split evenly, 2 topics per fork.
+3. Each fork's prompt must tell it to: read `src/content/lessons.ts`
+   first to match the established format/depth exactly (checked every
+   time: `input: string[]` with 6-7 *substantive* bullets with worked
+   examples, not padding; `checks: CheckItem[]`, exactly 3, mixing
+   multiple-choice and free-text, each with a real explanation;
+   `productionPrompts: string[]`, exactly 2, varied, never just "write N
+   sentences" every time); read `roadmap.ts` for the exact topic ids/
+   titles; assume every earlier level's content as already known by the
+   learner (don't re-teach it); call back to specific earlier lessons by
+   name where it creates a real payoff (e.g. Level 2's subjunctive
+   formation explicitly reusing Level 1's command-formation rule, Level
+   3's past-perfect explicitly closing the pluperfect-subjunctive loop
+   Level 2's si-clauses deliberately left open) rather than teaching
+   each grammar point as if it showed up in isolation; never copy text
+   from a copyrighted textbook — this is standard, uncontroversial
+   Spanish grammar, written fresh every time, same as Level 0 always
+   was; return the lesson(s) as plain TypeScript object-literal code in
+   the final report, and explicitly **do not edit any files** (parallel
+   agents editing the same file causes conflicts — only the
+   orchestrating session merges, by hand, afterward).
+4. Once every fork is back: **actually review each lesson's Spanish for
+   grammatical accuracy before merging — this step is not optional and
+   has caught a real issue before** (Level 2's formation lesson cited a
+   "D-I-S-H-E-S" mnemonic for the six irregular subjunctive verbs that
+   didn't actually spell out correctly against those letters; removed
+   rather than merged as stated fact). When two forks' lessons reference
+   each other (e.g. a "see the earlier lesson for the full pairing"
+   line), confirm the referenced lesson actually delivers what's
+   promised, not just that each lesson independently reads fine.
+5. Merge the reviewed lessons into `LESSONS` in `src/content/lessons.ts`
+   (append in roadmap order, with a one-line comment header naming the
+   level and how it was drafted — see any existing Level 1-4 section for
+   the pattern), then set each matching topic's `lessonId` in
+   `roadmap.ts`.
+6. Update the two test files that assert on level boundaries:
+   `roadmap.test.ts`'s "Levels 0-N have a lessonId; Levels N+1+ do not"
+   boundary check, and its `it.each` progression test's array (currently
+   `[1, 2, 3, 4, 5]` — extend it as new levels complete; the
+   `lessonIdsThroughOrder` helper means this is the only line that needs
+   touching for that test). `curriculum.test.ts` needs a new
+   `LEVEL_N_SHARED_LESSON_IDS` array added to both the PR-dialect test
+   and the light-tier-dialect test, in real `LESSONS` array order (new
+   lessons get appended at the end of the array, so they come after
+   every earlier level's ids, including the PR-only Level 0 lessons).
+7. Run, in this order, and don't skip any even though it's always passed
+   so far: `npx tsc --noEmit`, `npx vitest run`, `npm run build` (then
+   `rm -rf dist` — it's gitignored, this is just a real-build sanity
+   check, not a thing to commit).
+8. Write a `LOG.md` entry naming what was built, the fork split and why,
+   what the accuracy review actually checked (not just "looks fine"),
+   and the new real topic count. Commit (one commit per level, not
+   batched) and push.
+
+**This sandbox cannot get a live browser render working** (tried after
+both the roadmap feature and every level's lessons — the preview tab gets
+stuck on a pending loading/policy-check state that doesn't resolve after
+several retries). Every level's lessons so far have been verified by
+typecheck + tests + a real build only, never actually seen rendering in
+a browser. Worth Adrian spot-checking a lesson from each level himself
+next time he's on the real site, especially the `checks` UI (multiple-
+choice radio buttons, the free-text "Check" reveal) — that interaction
+has never been visually confirmed.
 
 **A real copyright boundary, settled explicitly:** Adrian wanted lesson
 content pulled from his own purchased textbooks. Owning a book doesn't
@@ -733,11 +822,17 @@ existing per-uid Library/Storage mechanism) that links a topic straight
 to a page in *the learner's own uploaded file*, never extracts or stores
 the book's text. Chapter titles are fine to reference (citation-level
 information); the books' actual prose is not. `resourceNote` fields in
-`roadmap.ts` are coarse citations today, not page-accurate yet.
+`roadmap.ts` are coarse citations today, not page-accurate yet. **This
+feature hasn't been started** — no Storage upload UI beyond the existing
+pre-cataloged Library exists yet, and Storage itself still isn't enabled
+on the real deployed project (see "Live deployment" above — Blaze is
+declined, so this, like the Library's existing files, is local-only via
+the emulator until/unless that changes).
 
-**Not yet built:** actual lesson content for Levels 1-6, and the upload
-feature itself — see `LOG.md`'s 2026-12-03 "Lesson 1 isn't in depth" entry
-for the full reasoning and what's deliberately left for later passes.
+See `LOG.md`'s dated entries across 2026-12-03 for the full blow-by-blow
+of every level's build (what was asked, what each fork was told, what the
+accuracy review found) — this section is the compressed, kept-current
+summary; LOG.md is the detailed history.
 
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
