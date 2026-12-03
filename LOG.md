@@ -1928,3 +1928,68 @@ roadmap and Level-0-deepening passes.
 **Status:** 22 of 48 roadmap topics now have real lesson content (Level 0
 + Level 1). 26 topics across Levels 2-6 remain, plus the upload-your-own-
 book feature — both still open, continuing in further passes.
+
+## 2026-12-03 — Built Level 2: the subjunctive arc
+
+**Asked for:** continue to Level 2 ("Saying what you mean, not just what
+happened" — subjunctive-formation, subjunctive-triggers,
+subjunctive-clauses, imperfect-subjunctive, si-clauses), same parallel-
+agent approach Adrian authorized for Level 1.
+
+**Decided a different split than Level 1's even 2-per-agent division:**
+Level 2's 5 topics genuinely build on each other within the level (you
+can't teach triggers without formation already covered, si-clauses
+directly reuses imperfect-subjunctive's forms) — splitting them evenly
+across 4 independent agents risked redundant re-explanation or subtly
+inconsistent framing between topics that need to read as one connected
+arc. Grouped by real dependency instead: one fork for
+formation+triggers (explicitly told to write them as a connected pair,
+not two isolated topics), one for clauses alone, one for
+imperfect-subjunctive+si-clauses (same connected-pair instruction).
+
+**A real, deliberate callback wired into the content itself, not just
+reviewed for correctness:** told the formation+triggers fork that Level
+1's commands lesson already taught the exact formation mechanism (yo-form
+minus -o, plus the "opposite" vowel ending) for tú-negative/usted/ustedes
+commands — present subjunctive is literally the same conjugation reused.
+The lesson states this explicitly ("usted/ustedes commands are literally
+the present subjunctive doing double duty") rather than presenting
+subjunctive formation as a brand-new, disconnected thing to memorize.
+Similarly, imperfect-subjunctive explicitly points back to "quisiera,"
+vocabulary the learner already has from Level 0's ordering-food lesson,
+and reveals it's grammatically this exact form.
+
+**Reviewed every lesson for grammatical accuracy before merging, same bar
+as Level 1.** Found one real issue, not just confirmed correctness: the
+formation lesson cited a "D-I-S-H-E-S" mnemonic for the six irregular
+subjunctive verbs (dé, esté, haya, vaya, sepa, sea) that doesn't actually
+spell out correctly against those six letters. Rather than state an
+unverified, seemingly-fabricated mnemonic as settled fact, removed the
+specific claim and kept the six verbs as a plain list — the same
+"don't state something as fact that isn't backed up" standard this
+project has applied to dialect pronunciation claims and book research
+all along. Everything else checked out: subjunctive formation rules
+(-ar/-er stem-change reversion vs. -ir secondary stem change), the six
+real irregulars, the WEIRDO trigger mnemonic (a genuinely well-known,
+widely-taught one, unlike the D-I-S-H-E-S claim), the indefinite-
+antecedent adjective-clause rule, the cuando habitual-vs-future split,
+imperfect subjunctive built correctly from irregular preterite stems, and
+the si-clause tense pairings (explicitly scoped to exclude past-
+contrary-to-fact, which needs the pluperfect subjunctive not covered
+until a later level — named as a deliberate scope cut, not a gap).
+
+**Built:** all 5 lessons merged into `src/content/lessons.ts`,
+`src/content/roadmap.ts`'s Level 2 topics linked to real `lessonId`s.
+Updated `roadmap.test.ts` (the "Levels 0-1 have content, 2+ doesn't" check
+now correctly says "0-2 have content, 3+ doesn't," plus a new case
+confirming `currentLevel` advances to Level 3 once Levels 0-2 are all
+done) and `curriculum.test.ts` (added `LEVEL_2_SHARED_LESSON_IDS` to both
+dialect-filtering test cases, in real array order).
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 115/115 passing,
+and a real `npm run build` completes cleanly. Not verified live — same
+sandbox browser-pane limitation as every pass today.
+
+**Status:** 27 of 48 roadmap topics now have real content (Level 0 +
+Level 1 + Level 2). 21 topics across Levels 3-6 remain, plus the
+upload-your-own-book feature.

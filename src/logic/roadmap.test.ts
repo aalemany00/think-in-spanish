@@ -27,7 +27,7 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it("every lessonId reference points at a real lesson (Levels 0-1 only, today)", () => {
+  it("every lessonId reference points at a real lesson (Levels 0-2 only, today)", () => {
     const realIds = new Set(LESSONS.map((l) => l.id))
     for (const level of ROADMAP_LEVELS) {
       for (const topic of level.topics) {
@@ -36,12 +36,12 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it('Levels 0 and 1 have a lessonId on every topic; Levels 2+ do not yet', () => {
-    const built = ROADMAP_LEVELS.filter((l) => l.id === 'footing' || l.id === 'real-conversations')
+  it('Levels 0-2 have a lessonId on every topic; Levels 3+ do not yet', () => {
+    const built = ROADMAP_LEVELS.filter((l) => l.order <= 2)
     for (const level of built) {
       for (const topic of level.topics) expect(topic.lessonId).toBeDefined()
     }
-    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 2)) {
+    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 3)) {
       for (const topic of level.topics) expect(topic.lessonId).toBeUndefined()
     }
   })
@@ -59,8 +59,8 @@ describe('isLevelComplete / currentLevel', () => {
     expect(isLevelComplete(footing, allFootingLessonIds)).toBe(true)
   })
 
-  it('a level with no lesson content yet (order 2+) can never be complete', () => {
-    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 2)!
+  it('a level with no lesson content yet (order 3+) can never be complete', () => {
+    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 3)!
     expect(isLevelComplete(noContentYet, allFootingLessonIds)).toBe(false)
   })
 
@@ -78,5 +78,14 @@ describe('isLevelComplete / currentLevel', () => {
     const allLevel1LessonIds = realConversations.topics.map((t) => t.lessonId!)
     const level2 = ROADMAP_LEVELS.find((l) => l.order === 2)!
     expect(currentLevel([...allFootingLessonIds, ...allLevel1LessonIds]).id).toBe(level2.id)
+  })
+
+  it('currentLevel moves to Level 3 once Levels 0, 1, and 2 are all fully done', () => {
+    const realConversations = ROADMAP_LEVELS.find((l) => l.id === 'real-conversations')!
+    const allLevel1LessonIds = realConversations.topics.map((t) => t.lessonId!)
+    const level2 = ROADMAP_LEVELS.find((l) => l.order === 2)!
+    const allLevel2LessonIds = level2.topics.map((t) => t.lessonId!)
+    const level3 = ROADMAP_LEVELS.find((l) => l.order === 3)!
+    expect(currentLevel([...allFootingLessonIds, ...allLevel1LessonIds, ...allLevel2LessonIds]).id).toBe(level3.id)
   })
 })

@@ -112,6 +112,13 @@ describe('lessonsForDialect', () => {
     'relative-pronouns',
     'negation-patterns',
   ]
+  const LEVEL_2_SHARED_LESSON_IDS = [
+    'subjunctive-formation',
+    'subjunctive-triggers',
+    'subjunctive-clauses',
+    'imperfect-subjunctive',
+    'si-clauses',
+  ]
 
   it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons, in the intended sequence', () => {
     const prLessons = lessonsForDialect('pr')
@@ -120,12 +127,13 @@ describe('lessonsForDialect', () => {
       'pr-greetings-and-everyday-words',
       'pr-pronunciation-patterns',
       ...LEVEL_1_SHARED_LESSON_IDS,
+      ...LEVEL_2_SHARED_LESSON_IDS,
     ])
   })
 
   it("gives a 'light' tier dialect only the shared lessons, no fabricated dialect content", () => {
     const arLessons = lessonsForDialect('ar')
-    expect(arLessons.map((l) => l.id)).toEqual([...LEVEL_0_SHARED_LESSON_IDS, ...LEVEL_1_SHARED_LESSON_IDS])
+    expect(arLessons.map((l) => l.id)).toEqual([...LEVEL_0_SHARED_LESSON_IDS, ...LEVEL_1_SHARED_LESSON_IDS, ...LEVEL_2_SHARED_LESSON_IDS])
   })
 })
 

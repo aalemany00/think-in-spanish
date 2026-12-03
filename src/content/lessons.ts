@@ -858,6 +858,205 @@ export const LESSONS: Lesson[] = [
       'Write a short two-line exchange like the tampoco example — one negative statement, and a response agreeing with "a mí tampoco."',
     ],
   },
+
+  // ---- Level 2: "Saying what you mean, not just what happened" (the subjunctive arc) ----
+  // Drafted 2026-12-03 by 3 parallel agents (grouped by real dependency,
+  // not an even split — formation+triggers together, clauses alone,
+  // imperfect-subjunctive+si-clauses together), reviewed for grammatical
+  // accuracy and merged by hand. One claim softened before merging: a
+  // cited "D-I-S-H-E-S" mnemonic for the six irregular subjunctive verbs
+  // didn't actually hold up letter-by-letter, so it's stated as a plain
+  // list instead of an unverified mnemonic.
+
+  {
+    id: 'subjunctive-formation',
+    scope: 'shared',
+    title: 'A different way of talking',
+    objective: 'Everything so far has stated facts — this is the first tense that marks something as a wish, a doubt, or a reaction instead. The good news: you already know how to build it.',
+    input: [
+      'Every tense covered so far — present, preterite, imperfect, future, conditional, commands — belongs to what’s called the indicative: it states things as fact, whether they’re true, false, past, or future. The subjunctive is a different mode entirely: it marks that what follows isn’t being stated as settled fact, just a wish, a doubt, an emotional reaction, or something uncertain.',
+      'Here’s the shortcut: you’ve already built this. Level 1’s commands lesson taught that tú negative commands and usted/ustedes commands come from the yo-form of the present indicative, drop the -o, then add the "opposite" vowel ending. That wasn’t a separate rule just for commands — it IS the present subjunctive. usted/ustedes commands are literally the present subjunctive doing double duty as an instruction.',
+      'The full pattern, every person, not just tú/usted/ustedes: hablar → hablo → habl- → hable, hables, hable, hablemos, hablen. comer → como → com- → coma, comas, coma, comamos, coman. vivir → vivo → viv- → viva, vivas, viva, vivamos, vivan.',
+      'Stem-changing -ar/-er verbs (e→ie, o→ue) carry their stem change into the subjunctive the same way they do in the present indicative — including "reverting" to the plain stem for nosotros: querer → quiera, quieras, quiera, queramos, quieran. poder → pueda, puedas, pueda, podamos, puedan.',
+      '-ir stem-changing verbs work slightly differently: instead of reverting for nosotros, they pick up a secondary stem change (e→i, or o→u): pedir → pida, pidas, pida, pidamos, pidan. dormir → duerma, duermas, duerma, durmamos, duerman.',
+      'Six verbs are genuinely irregular in the present subjunctive, worth memorizing as their own short list: dé (dar), esté (estar — note the accent), haya (haber — this is the "have" that builds compound tenses later in this journey, not tener), vaya (ir), sepa (saber), sea (ser).',
+      'None of these forms stand alone in a normal sentence — the subjunctive almost always follows "que," triggered by something in the clause before it: Espero que vengas, never just "Vengas" by itself. What actually triggers it is the next lesson’s whole subject.',
+    ],
+    checks: [
+      {
+        prompt: 'The tú negative command and the usted/ustedes command forms from Level 1 are actually which tense, reused?',
+        answer: 'subjunctive',
+        explanation: 'Present subjunctive forms are what commands for tú-negative, usted, and ustedes are built from — not a coincidence, the same underlying conjugation.',
+      },
+      {
+        prompt: 'Conjugate "comer" for "nosotros" in the present subjunctive:',
+        options: ['comamos', 'comemos'],
+        answer: 'comamos',
+        explanation: 'Drop the -o from "como," add the opposite -er/-ir ending for nosotros: comamos (not comemos, which is the present indicative).',
+      },
+      {
+        prompt: 'What is the present subjunctive form of "ir" for "yo"?',
+        answer: 'vaya',
+        explanation: 'ir is one of the six genuinely irregular present subjunctive verbs: vaya, vayas, vaya, vayamos, vayan.',
+      },
+    ],
+    productionPrompts: [
+      'Conjugate "hablar" in the present subjunctive for "tú" and for "ellos" — write both forms out.',
+      'Pick one of the six irregular subjunctive verbs (dé, esté, haya, vaya, sepa, sea) and write its "yo" and "nosotros" forms.',
+    ],
+  },
+  {
+    id: 'subjunctive-triggers',
+    scope: 'shared',
+    title: 'When it kicks in',
+    objective: 'You can build the subjunctive now — this lesson is about recognizing exactly when a sentence actually calls for it.',
+    input: [
+      'The subjunctive almost always shows up in a second clause after "que," triggered by something in the clause before it. If that first clause expresses a wish, an emotion, a doubt, or isn’t stating a plain fact, "que" + subjunctive follows in the second half.',
+      'A well-known mnemonic for the main trigger categories, taught across many independent Spanish courses (not from any one source): WEIRDO — Wishes, Emotions, Impersonal expressions, Recommendations/requests, Doubt/Denial, Ojalá.',
+      'Wishes: querer que, esperar que — Quiero que vengas (I want you to come). Note the structure shift from English: you can’t say "Quiero tú vengas" or use an infinitive here once the subject changes from "I" to "you" — que + subjunctive is required.',
+      'Emotions: alegrarse de que, temer que, sentir que — Me alegro de que estés aquí (I’m glad you’re here). Siento que no puedas venir (I’m sorry you can’t come).',
+      'Impersonal expressions: es importante que, es necesario que, es bueno/malo que — Es importante que estudies (It’s important that you study).',
+      'Recommendations/requests: recomendar que, sugerir que, pedir que, insistir en que — Recomiendo que leas esto (I recommend that you read this).',
+      'Doubt/Denial, and Ojalá as its own standalone trigger: dudar que, no creer que, negar que — and Ojalá (que) + subjunctive means "I hope" or "if only," used on its own with no separate main clause needed: Ojalá que llueva (I hope it rains).',
+      'The single most important real pattern: the same verb can trigger indicative OR subjunctive depending on what’s actually being claimed. Creo que viene (I believe he’s coming — stated as likely true, indicative) vs. No creo que venga (I don’t believe he’s coming — doubt/denial flips it to subjunctive). Negating a belief verb is what flips it.',
+    ],
+    checks: [
+      {
+        prompt: 'Which category does "Es importante que estudies" belong to?',
+        options: ['Wishes', 'Impersonal expressions', 'Doubt/Denial'],
+        answer: 'Impersonal expressions',
+        explanation: '"Es importante que..." is an impersonal expression — an evaluation, not tied to a specific person’s wish, emotion, or doubt.',
+      },
+      {
+        prompt: 'Which is correct: "Creo que ___ mañana." (stating a belief as likely true, not a doubt)',
+        options: ['viene', 'venga'],
+        answer: 'viene',
+        explanation: 'A plain, non-negated belief statement stays indicative (viene) — subjunctive (venga) would only kick in with "No creo que," once doubt/denial is introduced.',
+      },
+      {
+        prompt: 'Fill in the blank: "Ojalá que ___ hoy." (I hope it rains today)',
+        answer: 'llueva',
+        explanation: 'Ojalá always triggers the subjunctive — llueva is the present subjunctive of llover (o→ue stem-changing, same pattern as poder).',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using querer que or esperar que about something you want someone else to do.',
+      'Write the same belief two ways — one with creo que (indicative) and one with no creo que (subjunctive) — showing how the meaning flips.',
+    ],
+  },
+  {
+    id: 'subjunctive-clauses',
+    scope: 'shared',
+    title: 'Describing the uncertain',
+    objective: 'The subjunctive isn’t only about "que + a trigger verb" — it also shows up when you’re describing someone who might not exist, or an event that hasn’t happened yet.',
+    input: [
+      'So far the subjunctive has shown up in noun clauses — "que" plus a WEIRDO trigger (quiero que vengas, dudo que sepa). Two more clause types trigger it too, for a different reason each time.',
+      'Adjective clauses describe a noun — but if that noun is indefinite or might not exist, the clause describing it takes the subjunctive instead of the indicative. Compare: "Tengo un amigo que habla japonés" (indicative — a specific, real friend who exists and does speak Japanese) vs. "Busco un amigo que hable japonés" (subjunctive — any friend matching that description, not someone specific you have in mind yet).',
+      'The same pattern shows up constantly with "nadie" and "ningún/a," since both claim something doesn’t exist: "No hay nadie que sepa la respuesta" (there’s no one who knows the answer — subjunctive, because no such person is known to exist). Change "nadie" to a real, known person, and it flips back to indicative: "Juan es el único que sabe la respuesta."',
+      'Adverbial clauses describe when, why, or under what condition something happens — and a set of conjunctions always trigger the subjunctive because they describe something not-yet-real or hypothetical by definition: antes de que (before), para que (so that), a menos que (unless), con tal de que (provided that), sin que (without). "Te lo explico para que entiendas" (I’m explaining it so that you understand — the understanding hasn’t happened yet, it’s the goal).',
+      'A second set of adverbial conjunctions (cuando, después de que, en cuanto, hasta que, tan pronto como) are genuinely dual — subjunctive or indicative, depending on whether you’re describing a habitual/already-completed action (indicative) or one specific future event that hasn’t happened yet (subjunctive).',
+      'Worked pair for that dual case: "Cuando llego a casa, como" (indicative — a routine, this happens every time) vs. "Cuando llegue a casa, voy a comer" (subjunctive — one specific time, today, that hasn’t happened yet). Same conjunction, same rough meaning in English ("when I get home"), genuinely different grammar depending on whether it’s a habit or a pending future event.',
+      'Quick decision rule to carry forward: ask whether the noun or event being described is a known, existing, already-true thing (indicative) or an unknown, nonexistent, not-yet-real one (subjunctive) — that one question covers noun, adjective, and adverbial clauses alike.',
+    ],
+    checks: [
+      {
+        prompt: 'Which is correct for "I’m looking for a house that has a garden" (no specific house in mind yet)?',
+        options: ['Busco una casa que tiene jardín.', 'Busco una casa que tenga jardín.'],
+        answer: 'Busco una casa que tenga jardín.',
+        explanation: 'The house is indefinite — any house matching the description, not a specific one you already know exists — so the describing clause takes the subjunctive.',
+      },
+      {
+        prompt: 'Which is correct for "When I get home (every day), I rest" (a habitual routine)?',
+        options: ['Cuando llego a casa, descanso.', 'Cuando llegue a casa, descanso.'],
+        answer: 'Cuando llego a casa, descanso.',
+        explanation: 'A repeated, already-established habit uses the indicative with cuando — the subjunctive version would describe one specific, not-yet-happened future instance instead.',
+      },
+      {
+        prompt: 'Fill in the blank: "No conozco a nadie que ___ cocinar." (I don’t know anyone who knows how to cook)',
+        answer: 'sepa',
+        explanation: 'nadie claims no such person is known to exist, so the clause describing them takes the subjunctive (sepa, not sabe).',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence about a real, specific person you know (indicative), and one sentence about the kind of person you’re looking for or wish existed but haven’t found (subjunctive) — same structure, different clause.',
+      'Write one sentence using "para que" or "antes de que" (always subjunctive), and one using "cuando" to describe something that hasn’t happened yet but will.',
+    ],
+  },
+  {
+    id: 'imperfect-subjunctive',
+    scope: 'shared',
+    title: 'The same idea, in the past',
+    objective: 'Everything the subjunctive does — wishes, doubt, reactions to the uncertain — still applies when the whole sentence is in the past; the form just changes shape.',
+    input: [
+      'Formation is a shortcut, not a new thing to memorize from scratch: take the ustedes/ellos preterite form, drop -ron, and add -ra endings. hablaron → hablara, hablaras, hablara, habláramos, hablaran. comieron → comiera, comieras, comiera, comiéramos, comieran. vivieron → viviera, vivieras, viviera, viviéramos, vivieran.',
+      'Because it’s built from the preterite, every irregular preterite you already know carries its irregularity straight into the imperfect subjunctive automatically: tuvieron → tuviera, tuvieras... fueron → fuera, fueras... dijeron → dijera, dijeras... pudieron → pudiera, pudieras... If you know the preterite, you already know this stem — there’s no separate irregular list to learn here.',
+      'A second ending set exists too (-se instead of -ra: hablase, hablases, hablase, hablásemos, hablasen) — both are grammatically correct and mean exactly the same thing. The -ra forms are far more common day-to-day across the Spanish-speaking world; the -se forms show up more in writing and lean more toward Spain. Recognize -se forms when you see them, but -ra is the one to actually use.',
+      'Same triggers as present subjunctive, just shifted into the past: Quería que vinieras (I wanted you to come — quería is imperfect indicative, vinieras is imperfect subjunctive, because the wanting happened in the past). Dudaba que fuera verdad (I doubted that it was true). Esperaba que te gustara (I hoped you’d like it).',
+      'The sequence is what drives this: a past-tense trigger (quería, esperaba, dudaba, me alegré de que...) pulls the verb in its que-clause into the past subjunctive too — present subjunctive pairs with a present-tense trigger, imperfect subjunctive pairs with a past-tense one.',
+      'A real payoff, not just a new form: "Quisiera un café" — which you already learned as polite vocabulary all the way back in Level 0’s ordering-food lesson — is grammatically the imperfect subjunctive of querer. That softened, polite "I would like" is this exact form doing double duty as a courtesy pattern, not a separate thing to memorize.',
+      'This form is also the foundation the next lesson builds on directly — si-clauses use these same imperfect subjunctive forms to talk about unlikely or imaginary situations, so this grammar isn’t just about reporting a past wish, it’s about to get a second, very common job.',
+    ],
+    checks: [
+      {
+        prompt: 'What is the imperfect subjunctive "yo" form of "tener" (built from the preterite "tuvieron")?',
+        answer: 'tuviera',
+        explanation: 'Drop -ron from the ustedes/ellos preterite (tuvieron) and add the -ra ending: tuviera.',
+      },
+      {
+        prompt: 'Fill in the blank: "Esperaba que tú ___ (venir) a la fiesta."',
+        answer: 'vinieras',
+        explanation: 'A past-tense trigger (esperaba) pulls the verb in its que-clause into the imperfect subjunctive: vinieras, from the irregular preterite vinieron.',
+      },
+      {
+        prompt: '"Quisiera un café" is grammatically which form?',
+        options: ['Present subjunctive', 'Imperfect subjunctive', 'Simple present'],
+        answer: 'Imperfect subjunctive',
+        explanation: 'Quisiera is the imperfect subjunctive of querer, used here as a softened, polite way of saying "I would like" — the same form taught in this lesson, doing a second job.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using a past-tense trigger (quería, esperaba, dudaba, or similar) with the imperfect subjunctive.',
+      'Write one sentence using quisiera to politely ask for something, the same way "Quisiera un café" works.',
+    ],
+  },
+  {
+    id: 'si-clauses',
+    scope: 'shared',
+    title: '"If this, then that"',
+    objective: 'Real possibilities and pure hypotheticals use genuinely different grammar in Spanish — and this lesson covers both, while being upfront about the one pattern it’s saving for later.',
+    input: [
+      'Real/possible conditions — something that could actually happen — use si + present indicative, with present, future, or a command in the result: Si tengo tiempo, voy (If I have time, I go/I’m going). Si tengo tiempo, iré (...I will go). Si tienes tiempo, ven (...come). No subjunctive involved at all here — this pattern is just the present tense you already know, applied to a real condition.',
+      'Unlikely or contrary-to-fact conditions — imagining something that probably won’t happen, or definitely isn’t true right now — use si + imperfect subjunctive (from the last lesson), with the conditional in the result: Si tuviera dinero, viajaría más (If I had money, I’d travel more — I don’t have it). Si fuera tú, no haría eso (If I were you, I wouldn’t do that).',
+      '"Si yo fuera tú..." is worth knowing as a genuinely common, almost fixed way to give advice — it shows up constantly in real conversation, well beyond its literal grammar.',
+      'The pairing matters and doesn’t mix: si + present goes with present/future/command (never the conditional); si + imperfect subjunctive goes with the conditional (never the future, and never just the present). "Si tengo dinero, viajaría" and "Si tuviera dinero, viajaré" are both common learner mistakes — real mismatched pairings, not acceptable variations.',
+      'A quick way to tell which pattern you need: ask whether the "if" is actually plausible to you right now. "If I have time this weekend" (genuinely possible) → si + present. "If I were a millionaire" (not true, probably never will be) → si + imperfect subjunctive + conditional.',
+      'What this lesson is deliberately NOT covering yet: "If I had had time, I would have gone" — a past, already-over hypothetical. That needs the pluperfect subjunctive, which belongs with the other compound/perfect tenses covered later in this journey — not a gap, just not here yet.',
+      'si itself never takes an accent in this conditional use (don’t confuse it with sí, "yes," which always does) — a small spelling detail worth being deliberate about, since the two look almost identical otherwise.',
+    ],
+    checks: [
+      {
+        prompt: 'Which correctly completes a REAL, possible condition: "Si ___ tiempo, te llamo." (If I have time, I’ll call you)',
+        options: ['tengo', 'tuviera'],
+        answer: 'tengo',
+        explanation: 'A genuinely possible condition uses si + present indicative (tengo), not the imperfect subjunctive, which is reserved for unlikely/contrary-to-fact situations.',
+      },
+      {
+        prompt: 'Fill in the blank for an unlikely condition: "Si ___ más tiempo, aprendería francés también." (If I had more time, I’d learn French too)',
+        answer: 'tuviera',
+        explanation: 'An unlikely/hypothetical condition pairs si + imperfect subjunctive (tuviera) with the conditional in the result (aprendería) — not si + present.',
+      },
+      {
+        prompt: 'Which pairing is a real mismatch, not an acceptable variation?',
+        options: ['Si tengo dinero, viajaré. (present + future)', 'Si tuviera dinero, viajaré. (imperfect subjunctive + future)'],
+        answer: 'Si tuviera dinero, viajaré. (imperfect subjunctive + future)',
+        explanation: 'Imperfect subjunctive conditions pair with the conditional, never the future — mixing them is a real, common learner error, not a stylistic choice.',
+      },
+    ],
+    productionPrompts: [
+      'Write one real/possible si-clause sentence about something you might actually do this week (si + present + present/future/command).',
+      'Write one unlikely/hypothetical si-clause sentence about something you’d do if things were different (si + imperfect subjunctive + conditional) — try using "si yo fuera tú" or a similar pattern.',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {

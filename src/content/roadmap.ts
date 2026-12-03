@@ -89,11 +89,11 @@ export const ROADMAP_LEVELS: RoadmapLevel[] = [
     title: 'Saying what you mean, not just what happened',
     blurb: "The part of Spanish that trips up almost every intermediate learner — and the part that unlocks sounding natural.",
     topics: [
-      { id: 'subjunctive-formation', title: 'A different way of talking', summary: 'forming the present subjunctive', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close' },
-      { id: 'subjunctive-triggers', title: 'When it kicks in', summary: 'doubt, wish, emotion', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close' },
-      { id: 'subjunctive-clauses', title: 'Describing the uncertain', summary: 'noun, adjective, and adverbial clauses', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close' },
-      { id: 'imperfect-subjunctive', title: 'The same idea, in the past', summary: 'imperfect subjunctive' },
-      { id: 'si-clauses', title: '"If this, then that"', summary: 'real, unlikely, and contrary-to-fact conditions' },
+      { id: 'subjunctive-formation', title: 'A different way of talking', summary: 'forming the present subjunctive', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close', lessonId: 'subjunctive-formation' },
+      { id: 'subjunctive-triggers', title: 'When it kicks in', summary: 'doubt, wish, emotion', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close', lessonId: 'subjunctive-triggers' },
+      { id: 'subjunctive-clauses', title: 'Describing the uncertain', summary: 'noun, adjective, and adverbial clauses', resourceNote: 'Practice Makes Perfect: The Spanish Subjunctive Up Close', lessonId: 'subjunctive-clauses' },
+      { id: 'imperfect-subjunctive', title: 'The same idea, in the past', summary: 'imperfect subjunctive', lessonId: 'imperfect-subjunctive' },
+      { id: 'si-clauses', title: '"If this, then that"', summary: 'real, unlikely, and contrary-to-fact conditions', lessonId: 'si-clauses' },
     ],
   },
   {
