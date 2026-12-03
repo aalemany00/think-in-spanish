@@ -26,6 +26,7 @@ import { mountLesson } from './ui/lesson.ts'
 import { mountLibrary } from './ui/library.ts'
 import { mountOnboarding } from './ui/onboarding.ts'
 import { mountReference } from './ui/reference.ts'
+import { mountRoadmap } from './ui/roadmap.ts'
 import { mountShadowing } from './ui/shadowing.ts'
 import { mountTranslationPractice } from './ui/translationPractice.ts'
 import { mountTutorChat } from './ui/tutorChat.ts'
@@ -59,6 +60,7 @@ type ViewId =
   | 'journal'
   | 'reference'
   | 'library'
+  | 'roadmap'
 
 // Tutor Chat is excluded entirely (not shown, not a dead link) when Cloud
 // Functions aren't deployed yet — see src/config.ts.
@@ -183,6 +185,7 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
           <button type="button" class="mobile-only-navitem" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">Journal</span></button>
           <button type="button" class="mobile-only-navitem" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
           <button type="button" class="mobile-only-navitem" data-go="library" aria-label="Library">${icon('library')}<span aria-hidden="true">Library</span></button>
+          <button type="button" class="mobile-only-navitem" data-go="roadmap" aria-label="Your path">${icon('progress')}<span aria-hidden="true">Your path</span></button>
           <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         </nav>
         ${isGuided ? `<p class="guided-note">Guided path — ${CLOUD_FUNCTIONS_LIVE ? 'Tutor Chat, Shadowing,' : 'Shadowing'} and more open up once you're a bit further into Lessons.</p>` : ''}
@@ -190,6 +193,7 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
         <button class="side-action" type="button" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">My journal</span></button>
         <button class="side-action" type="button" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
         <button class="side-action" type="button" data-go="library" aria-label="Library">${icon('library')}<span aria-hidden="true">Library</span></button>
+        <button class="side-action" type="button" data-go="roadmap" aria-label="Your path">${icon('progress')}<span aria-hidden="true">Your path</span></button>
         <button class="side-action" type="button" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         ${sideImageUrl ? `<div class="side-art" style="background-image:url('${sideImageUrl}')" aria-hidden="true"></div>` : ''}
       </aside>
@@ -260,6 +264,11 @@ function navigateTo(id: ViewId, profile: UserProfile): void {
     case 'library': {
       const view = renderShell(profile, 'library')
       mountLibrary(view, profile, () => renderHome(profile))
+      break
+    }
+    case 'roadmap': {
+      const view = renderShell(profile, 'roadmap')
+      mountRoadmap(view, profile, () => renderHome(profile))
       break
     }
   }

@@ -1723,3 +1723,95 @@ runs locally and nowhere else, permanently, and that the local-dev-hiding
 bug is fixed. `npx tsc --noEmit` clean, 94/94 tests pass, confirmed via a
 real production build that Tutor Chat is excluded from the deployed
 bundle's nav.
+
+## 2026-12-03 — "Lesson 1 isn't in depth" → a real multi-year roadmap
+
+**Asked for:** after trying Lesson 1 live ("all i had to do was write 3-4
+sentences"), Adrian said the 14 lessons feel shallow for what should be a
+multi-year companion, not a one-week course — and that he wants the site
+to actually put his real books, workbooks, and the FSI audio course to
+use, not sit next to them as a pile of PDFs.
+
+**Interrogated before building, in stages, given the size of this:**
+1. Confirmed the real diagnosis by reading the actual lesson content
+   (`src/content/lessons.ts`): every lesson is 4 teaching bullets then one
+   open "write 3-4 sentences" prompt — no practice/check step in between,
+   same shape across all 14. The complaint matches the code, not a
+   one-off impression.
+2. **A real copyright line, stated plainly, not glossed over:** Adrian's
+   first idea ("it's not really copyright since I bought the books")
+   doesn't hold — owning a copy grants the right to read it, not to copy
+   its text into another product. Proposed and confirmed instead: an
+   upload-your-own-book feature (extending the existing per-uid Library/
+   Storage mechanism) that only ever links to a *page in the learner's
+   own uploaded file*, never extracts or stores the book's actual text.
+   Chapter/section *titles* are citation-level information (same as a
+   syllabus), safe to use for building the map; the books' prose isn't.
+3. Adrian added: the resources should "work off each other" (a topic's
+   book chapter, workbook pages, and audio unit all surfacing together),
+   and reframed the whole site's role — "a helper with learning Spanish,
+   not a complete teacher."
+4. Drafted a 7-level roadmap (Level 0 "Getting your footing" through
+   Level 6 "Living in the language," with Level 5 "Your family's Spanish"
+   running in parallel rather than sequentially) — posted for review
+   before writing anything. Adrian approved the stage breakdown, then
+   asked for two more things: keep it **organized**, and make the flow
+   **easy to follow and not intimidating to a new learner**.
+
+**Decided, translating "not intimidating" into real UI/content rules:**
+- Big-picture level names stay in plain, welcoming language ("Saying what
+  you mean, not just what happened," not "Level 2: Subjunctive Mood") —
+  the grammar term still shows up once you're actually inside a topic,
+  never in the label a day-one learner sees first.
+- Only the learner's *current* level ever shows topic-level detail.
+  Finished levels collapse to one checkmark line; later levels show only
+  a title + one encouraging sentence — same progressive-disclosure
+  principle `GUIDED_NAV_IDS` already uses for the nav, applied one layer
+  up. Resource links (book/workbook/audio) only appear on a topic once
+  you reach it, never all 20 books listed upfront.
+
+**Built (the roadmap scaffold — not yet new lesson content for Levels
+1-6, which is its own large effort over time, consistent with "years"):**
+- `src/content/roadmap.ts` — `ROADMAP_LEVELS`: 7 levels, each with an
+  id/order/title/blurb and a topic list. Level 0's topics link to the 14
+  real lessons (`lessonId`); every later level's topics are real planning
+  (titles, one-line summaries, and `resourceNote` citations like "Practice
+  Makes Perfect: The Spanish Subjunctive Up Close" for the subjunctive
+  level) but have no lesson content yet — stated honestly in the UI, not
+  hidden.
+- `src/logic/roadmap.ts` — `isLevelComplete`/`currentLevel`: a level is
+  complete only once every one of its topics has real lesson content
+  *and* that lesson is done, so a level with no content yet can never
+  falsely show as finished.
+- `src/ui/roadmap.ts` (`mountRoadmap`) — "Your Path," wired in as a new
+  side-action next to Journal/Reference/Library (opt-in, not forced on
+  guided-stage learners, same as those three). Reuses the existing
+  `.editorial-grid`/`.note-card` visual language from Reference/Culture
+  rather than inventing new styling.
+- 10 new tests (`src/logic/roadmap.test.ts`): level/topic id uniqueness,
+  every `lessonId` reference resolves to a real lesson, Level 0 is the
+  only level with lesson content today, and `currentLevel` actually
+  advances once Level 0's 14 lessons are all done.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 104/104 passing
+(10 new). **Not verified live this pass:** a real browser render — the
+dev-server preview's browser-pane tab got stuck on a pending policy/
+approval check in this sandbox that didn't resolve after several retries;
+didn't force past it. The UI code reuses Reference's already-proven
+markup/CSS classes exactly, so the risk is low, but this is stated
+honestly rather than claimed as confirmed.
+
+**Not yet done, named rather than silently dropped:**
+- Actual deeper lesson content for Levels 1-6 (the real content-writing
+  work — this pass built the map, not the destination).
+- The upload-your-own-book feature itself (extending Library/Storage to
+  accept arbitrary uploads, plus the per-topic "open to page N" linking).
+- Exact chapter/page citations for each `resourceNote` (today's are
+  coarse — "this book covers this level" — not page-perfect; reading each
+  real book's table of contents for accurate citations is the natural
+  next pass once the roadmap's shape is confirmed stable).
+
+**Status:** The organizing scaffold exists and is tested; the big,
+multi-session content-writing effort (Levels 1-6's actual lessons, the
+upload feature) is still ahead, by design — this was the "map," not a
+one-shot rewrite of the whole curriculum.

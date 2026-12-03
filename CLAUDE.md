@@ -706,5 +706,38 @@ backend: run it locally and capture a screenshot/recording — `LOG.md`
 already has a real captured transcript from testing (it recommended
 *mofongo*, unprompted, with a genuine grammar correction).
 
+## This is a multi-year curriculum, not a one-week course
+
+The original 14 lessons (now "Level 0 — Getting your footing" in
+`src/content/roadmap.ts`) read as too shallow to Adrian once he actually
+tried one live — a real, valid diagnosis, not a style complaint. The real
+scope is years: `ROADMAP_LEVELS` lays out 7 levels from false-beginner
+through "Living in the language" (ongoing maintenance), with a Puerto
+Rico-specific level running in parallel, not sequentially. Only Level 0
+has real lesson content today — later levels are real planning (topics,
+summaries, which of Adrian's own books cover them) with no lesson content
+written yet, and `src/ui/roadmap.ts` ("Your Path," a side-action next to
+Journal/Reference/Library) says so honestly instead of pretending.
+
+**Progressive disclosure is load-bearing, not decoration:** only the
+learner's current level ever shows topic detail; finished levels collapse
+to one line, later ones show just a title + one sentence — Adrian
+explicitly asked for "easy to follow, not intimidating," and this is the
+direct answer, same principle `GUIDED_NAV_IDS` already applies to the nav.
+
+**A real copyright boundary, settled explicitly:** Adrian wanted lesson
+content pulled from his own purchased textbooks. Owning a book doesn't
+license copying its text into this app, even for his own private use —
+so the plan instead is an upload-your-own-book feature (extending the
+existing per-uid Library/Storage mechanism) that links a topic straight
+to a page in *the learner's own uploaded file*, never extracts or stores
+the book's text. Chapter titles are fine to reference (citation-level
+information); the books' actual prose is not. `resourceNote` fields in
+`roadmap.ts` are coarse citations today, not page-accurate yet.
+
+**Not yet built:** actual lesson content for Levels 1-6, and the upload
+feature itself — see `LOG.md`'s 2026-12-03 "Lesson 1 isn't in depth" entry
+for the full reasoning and what's deliberately left for later passes.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
