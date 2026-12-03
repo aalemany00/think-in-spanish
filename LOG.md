@@ -1993,3 +1993,68 @@ sandbox browser-pane limitation as every pass today.
 **Status:** 27 of 48 roadmap topics now have real content (Level 0 +
 Level 1 + Level 2). 21 topics across Levels 3-6 remain, plus the
 upload-your-own-book feature.
+
+## 2026-12-03 — Built Level 3: compound and advanced tenses
+
+**Asked for:** continue to Level 3 ("Talking about then, now, and what
+could be" — present-perfect, past-perfect, future-conditional-perfect,
+passive-voice), same parallel-agent approach.
+
+**Split 2 forks of 2 topics each**, grouped by dependency like Level 2
+(not Level 1's even split): present-perfect + past-perfect together
+(both build the haber + past-participle mechanism from scratch, in
+sequence), future-conditional-perfect + passive-voice together (the
+first depends on the haber+participle mechanism already covered by the
+other fork, the second is mostly self-contained).
+
+**A deliberate payoff wired in, not just reviewed afterward:** Level 2's
+si-clauses lesson explicitly said it wasn't covering past-contrary-to-
+fact ("if I had had time, I would have gone") because it needed the
+pluperfect subjunctive, "covered later." Told the present-perfect/
+past-perfect fork to close that loop explicitly in past-perfect: hubiera
+(imperfect subjunctive of haber, from the irregular preterite hubieron —
+already taught in Level 2) + past participle = pluperfect subjunctive,
+pairing with the conditional perfect (habría + participle, taught in the
+other fork's lesson) for "Si hubiera sabido, habría ido." Checked after
+both forks returned that the two lessons' cross-references actually
+agree with each other (future-conditional-perfect says "see past-perfect
+for the full pairing," and past-perfect actually delivers it) — they do.
+Also explicitly called back Level 2's "haya... this is the 'have' that
+builds compound tenses later" forward reference in present-perfect, and
+Level 1's por-vs-para lesson in passive-voice (por introduces the
+ser-passive agent).
+
+**Reviewed every lesson for grammatical accuracy before merging** — no
+errors found this round (unlike Level 2's mnemonic issue): haber
+conjugation across present/imperfect/future/conditional, the ~10 common
+irregular past participles (dicho, hecho, puesto, visto, vuelto,
+escrito, abierto, muerto, roto, cubierto), the real Spain-vs-Latin-
+America regional difference in how often the present perfect covers
+same-day events (stated as a genuine, well-documented preference
+difference, not a mistake either way — same honest-dialect-framing
+standard as the PR pronunciation lessons), future perfect as past
+conjecture, ser-passive participle agreement, and the passive-se
+contrast — all checked out.
+
+**Built:** all 4 lessons merged into `src/content/lessons.ts`, Level 3's
+`roadmap.ts` topics linked to real `lessonId`s. Updated `roadmap.test.ts`
+(boundary now "Levels 0-3 have content, 4+ doesn't," plus a new case for
+`currentLevel` advancing to Level 4 once Levels 0-3 are all done) and
+`curriculum.test.ts` (added `LEVEL_3_SHARED_LESSON_IDS`).
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 116/116
+passing, real `npm run build` completes cleanly. Not verified live — same
+sandbox limitation as every pass today.
+
+**Found a real counting error while tallying this, corrected rather than
+carried forward:** every earlier count in this log and in chat with
+Adrian said "48 total roadmap topics" — actually counting
+`src/content/roadmap.ts`'s topic entries directly (`grep -c "{ id: '"`)
+gives **45**, not 48. Simple arithmetic slip the first time this was
+tallied, repeated uncorrected since. The real numbers: 14 (Level 0) + 8
+(Level 1) + 5 (Level 2) + 4 (Level 3) + 6 (Level 4) + 3 (Level 5) + 5
+(Level 6) = 45.
+
+**Status:** 31 of 45 roadmap topics now have real content (Level 0 +
+Level 1 + Level 2 + Level 3). 14 topics remain — Level 4 (6), Level 5
+(3), Level 6 (5) — plus the upload-your-own-book feature.

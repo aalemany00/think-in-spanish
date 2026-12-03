@@ -27,7 +27,7 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it("every lessonId reference points at a real lesson (Levels 0-2 only, today)", () => {
+  it("every lessonId reference points at a real lesson (Levels 0-3 only, today)", () => {
     const realIds = new Set(LESSONS.map((l) => l.id))
     for (const level of ROADMAP_LEVELS) {
       for (const topic of level.topics) {
@@ -36,12 +36,12 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it('Levels 0-2 have a lessonId on every topic; Levels 3+ do not yet', () => {
-    const built = ROADMAP_LEVELS.filter((l) => l.order <= 2)
+  it('Levels 0-3 have a lessonId on every topic; Levels 4+ do not yet', () => {
+    const built = ROADMAP_LEVELS.filter((l) => l.order <= 3)
     for (const level of built) {
       for (const topic of level.topics) expect(topic.lessonId).toBeDefined()
     }
-    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 3)) {
+    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 4)) {
       for (const topic of level.topics) expect(topic.lessonId).toBeUndefined()
     }
   })
@@ -59,8 +59,8 @@ describe('isLevelComplete / currentLevel', () => {
     expect(isLevelComplete(footing, allFootingLessonIds)).toBe(true)
   })
 
-  it('a level with no lesson content yet (order 3+) can never be complete', () => {
-    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 3)!
+  it('a level with no lesson content yet (order 4+) can never be complete', () => {
+    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 4)!
     expect(isLevelComplete(noContentYet, allFootingLessonIds)).toBe(false)
   })
 
@@ -87,5 +87,18 @@ describe('isLevelComplete / currentLevel', () => {
     const allLevel2LessonIds = level2.topics.map((t) => t.lessonId!)
     const level3 = ROADMAP_LEVELS.find((l) => l.order === 3)!
     expect(currentLevel([...allFootingLessonIds, ...allLevel1LessonIds, ...allLevel2LessonIds]).id).toBe(level3.id)
+  })
+
+  it('currentLevel moves to Level 4 once Levels 0-3 are all fully done', () => {
+    const realConversations = ROADMAP_LEVELS.find((l) => l.id === 'real-conversations')!
+    const allLevel1LessonIds = realConversations.topics.map((t) => t.lessonId!)
+    const level2 = ROADMAP_LEVELS.find((l) => l.order === 2)!
+    const allLevel2LessonIds = level2.topics.map((t) => t.lessonId!)
+    const level3 = ROADMAP_LEVELS.find((l) => l.order === 3)!
+    const allLevel3LessonIds = level3.topics.map((t) => t.lessonId!)
+    const level4 = ROADMAP_LEVELS.find((l) => l.order === 4)!
+    expect(
+      currentLevel([...allFootingLessonIds, ...allLevel1LessonIds, ...allLevel2LessonIds, ...allLevel3LessonIds]).id,
+    ).toBe(level4.id)
   })
 })

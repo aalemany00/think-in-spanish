@@ -102,10 +102,10 @@ export const ROADMAP_LEVELS: RoadmapLevel[] = [
     title: 'Talking about then, now, and what could be',
     blurb: 'Stacking tenses together — "I had already eaten," "I will have finished," and the passive voice.',
     topics: [
-      { id: 'present-perfect', title: 'What you have done', summary: 'he hablado', resourceNote: 'Practice Makes Perfect: Spanish Verb Tenses' },
-      { id: 'past-perfect', title: 'What had already happened', summary: 'había hablado', resourceNote: 'Practice Makes Perfect: Spanish Verb Tenses' },
-      { id: 'future-conditional-perfect', title: 'What will have, would have', summary: 'future perfect, conditional perfect' },
-      { id: 'passive-voice', title: 'When the subject isn’t the one doing it', summary: 'ser + participle, and passive se' },
+      { id: 'present-perfect', title: 'What you have done', summary: 'he hablado', resourceNote: 'Practice Makes Perfect: Spanish Verb Tenses', lessonId: 'present-perfect' },
+      { id: 'past-perfect', title: 'What had already happened', summary: 'había hablado', resourceNote: 'Practice Makes Perfect: Spanish Verb Tenses', lessonId: 'past-perfect' },
+      { id: 'future-conditional-perfect', title: 'What will have, would have', summary: 'future perfect, conditional perfect', lessonId: 'future-conditional-perfect' },
+      { id: 'passive-voice', title: 'When the subject isn’t the one doing it', summary: 'ser + participle, and passive se', lessonId: 'passive-voice' },
     ],
   },
   {

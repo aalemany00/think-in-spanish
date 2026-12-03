@@ -1057,6 +1057,164 @@ export const LESSONS: Lesson[] = [
       'Write one unlikely/hypothetical si-clause sentence about something you’d do if things were different (si + imperfect subjunctive + conditional) — try using "si yo fuera tú" or a similar pattern.',
     ],
   },
+
+  // ---- Level 3: "Talking about then, now, and what could be" (compound/advanced tenses) ----
+  // Drafted 2026-12-03 by 2 parallel agents (present-perfect+past-perfect,
+  // future-conditional-perfect+passive-voice), reviewed for grammatical
+  // accuracy and merged by hand. Closes a loop Level 2 deliberately left
+  // open: si-clauses said past-contrary-to-fact needed forms "covered
+  // later" — past-perfect delivers that payoff (hubiera + habría).
+
+  {
+    id: 'present-perfect',
+    scope: 'shared',
+    title: 'What you have done',
+    objective: 'A new "have" shows up here — not tener, but haber, built just for this job: saying what has happened and still matters right now.',
+    input: [
+      'Remember haya from the subjunctive-formation lesson ("this is the ‘have’ that builds compound tenses later")? This is what it was setting up. haber in the present indicative: he, has, ha, hemos, han — paired with a past participle, it builds the present perfect.',
+      'Regular past participles: -ar verbs → -ado (hablar → hablado), -er/-ir verbs → -ido (comer → comido, vivir → vivido). He hablado. Has comido. Ha vivido aquí.',
+      'A real, worth-memorizing list of common irregular past participles: dicho (decir), hecho (hacer), puesto (poner), visto (ver), vuelto (volver), escrito (escribir), abierto (abrir), muerto (morir), roto (romper), cubierto (cubrir). These don’t follow -ado/-ido at all — they just have to be known.',
+      'Use the present perfect for an action with present relevance — something that happened and still matters, or the "ever/never" pattern with alguna vez/nunca: ¿Has estado en España? (Have you ever been to Spain?) He comido allí antes (I’ve eaten there before — and that experience still counts now).',
+      'haber and the past participle never separate — nothing comes between them, not even a pronoun or "no": Lo he visto (I’ve seen it — not "He lo visto"), No lo he visto (I haven’t seen it). Object pronouns go before haber, not between haber and the participle.',
+      'A real, honest regional note, not a mistake either way: Spain uses the present perfect far more often than Latin American Spanish does, including for same-day events where Puerto Rican and most Latin American speech would just reach for the preterite instead. Spain: "Hoy he comido mucho" (Today I’ve eaten a lot). Most of Latin America, same day, same meaning: "Hoy comí mucho." Both are correct Spanish — it’s a genuine difference in what each region’s speakers default to, not an error in either direction.',
+      'The past participle itself doesn’t change for gender or number when it’s part of this compound tense (unlike when a participle is used as a plain adjective) — hablado stays hablado whether "yo," "ella," or "ellos" is doing the talking.',
+    ],
+    checks: [
+      {
+        prompt: 'What is the irregular past participle of "hacer"?',
+        answer: 'hecho',
+        explanation: 'hacer’s past participle doesn’t follow the regular -ado/-ido pattern — it’s hecho, one of the ten or so irregular ones worth memorizing.',
+      },
+      {
+        prompt: 'Where does the object pronoun go in "I haven’t seen it"?',
+        options: ['No he lo visto.', 'No lo he visto.'],
+        answer: 'No lo he visto.',
+        explanation: 'Object pronouns go before haber, never between haber and the past participle — the two never separate.',
+      },
+      {
+        prompt: 'Which regional pattern is accurate for the same-day event "I ate a lot today"?',
+        options: ['Spain typically says "Hoy he comido mucho"; Latin America typically says "Hoy comí mucho."', 'Only one of these is grammatically correct Spanish.'],
+        answer: 'Spain typically says "Hoy he comido mucho"; Latin America typically says "Hoy comí mucho."',
+        explanation: 'Both are correct, standard Spanish — this is a genuine regional preference in which tense covers same-day events, not an error on either side.',
+      },
+    ],
+    productionPrompts: [
+      'Write 2 sentences about things you have done, using the present perfect — try to use at least one irregular past participle from the list.',
+      'Write one question using "¿Has...alguna vez...?" asking someone if they’ve ever done something, and answer it yourself.',
+    ],
+  },
+  {
+    id: 'past-perfect',
+    scope: 'shared',
+    title: 'What had already happened',
+    objective: 'The same haber + participle machine from the last lesson, shifted into the past — for saying what had already happened before something else did.',
+    input: [
+      'Formation reuses everything from the present perfect — just conjugate haber in the imperfect instead of the present, and keep the same past participles: había, habías, había, habíamos, habían + hablado/comido/vivido. había hablado, habías comido, había vivido — no new participle rules to learn here.',
+      'Use it the same way English uses "had done" — one past action that was already finished before a second, later past action: Cuando llegué, ya había salido (When I arrived, she had already left — the leaving happened before the arriving). Ya había comido cuando me llamaste (I had already eaten when you called me).',
+      'The same irregular participles from the present perfect carry over unchanged: había dicho, había hecho, había puesto, había visto, había vuelto, había escrito, había abierto, había muerto, había roto, había cubierto.',
+      'And the same rule about never separating haber from its participle still applies: Ya lo había hecho (I had already done it), not "Ya había lo hecho."',
+      'Real payoff, closing a loop from Level 2: the si-clauses lesson deliberately didn’t cover "If I had had time, I would have gone," because it needs forms this journey hadn’t reached yet. Now it has — combine this lesson’s past participles with hubiera (the imperfect subjunctive of haber, from the irregular preterite hubieron — same -ra pattern Level 2’s imperfect-subjunctive lesson already taught) to get the pluperfect subjunctive: hubiera hablado, hubiera comido, hubiera hecho.',
+      'That pluperfect subjunctive pairs with the conditional perfect (habría + past participle — habría hablado, habría comido) for the exact pattern si-clauses promised would come later: "Si hubiera sabido, habría ido" (If I had known, I would have gone). Same logic as the present-day si-clauses (imperfect subjunctive condition + conditional result), just both halves pushed one step further into the past.',
+      'This completes the full haber + participle family in one place: he hablado (present perfect — have done), había hablado (past perfect — had done), habría hablado (conditional perfect — would have done), hubiera hablado (pluperfect subjunctive — the "had" inside an unreal past condition).',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Cuando llegué a casa, mi hermano ya ___ (salir)." (...had already left)',
+        answer: 'había salido',
+        explanation: 'The imperfect of haber (había) plus the past participle (salido) expresses an action already completed before another past event.',
+      },
+      {
+        prompt: 'What is the pluperfect subjunctive of "hacer" for "yo" (I had done — in an unreal past condition)?',
+        answer: 'hubiera hecho',
+        explanation: 'hubiera (imperfect subjunctive of haber) + hecho (the same irregular participle from the present/past perfect) = hubiera hecho.',
+      },
+      {
+        prompt: 'Which correctly completes "If I had known, I would have gone"?',
+        options: ['Si hubiera sabido, habría ido.', 'Si había sabido, habré ido.'],
+        answer: 'Si hubiera sabido, habría ido.',
+        explanation: 'Past-contrary-to-fact conditions pair the pluperfect subjunctive (hubiera sabido) with the conditional perfect (habría ido) — the same present-day si-clause logic, both halves shifted further into the past.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence describing something that had already happened before another past event in your life (using había + a past participle).',
+      'Write one "Si hubiera..., habría..." sentence about something you would have done differently, if something earlier had been different.',
+    ],
+  },
+  {
+    id: 'future-conditional-perfect',
+    scope: 'shared',
+    title: 'What will have, would have',
+    objective: 'Two more jobs for haber + past participle — one points at a deadline in the future, the other imagines what would have happened.',
+    input: [
+      'Future perfect = future of haber (habré, habrás, habrá, habremos, habrán — the same irregular stem pattern as tendré, pondré, saldré, vendré, diré, haré, podré, querré, sabré from Level 1) + past participle: habré hablado, habrás comido, habrá salido.',
+      'Use it for "will have done [X] by [a point in time]": Para las cinco, habré terminado el proyecto (By five, I’ll have finished the project). Para el próximo año, habremos ahorrado suficiente (By next year, we’ll have saved enough).',
+      'Just like the plain future tense can express present-moment conjecture ("¿Qué hora será?"), the future perfect does the same thing but about the past: Habrá llegado ya (She’s probably arrived already / She must have arrived by now) — a guess about something already completed, not a true future meaning at all.',
+      'Conditional perfect = conditional of haber (habría, habrías, habría, habríamos, habrían — same stems as the future perfect, different endings) + past participle: habría hablado, habrías comido, habría salido.',
+      'Use it for "would have done [X]": Yo habría ido, pero no pude (I would have gone, but I couldn’t). Ella habría llamado, pero perdió tu número (She would have called, but she lost your number).',
+      'The conditional perfect also pairs with the pluperfect subjunctive (hubiera + participle) for the past-contrary-to-fact si-clause pattern — "Si hubiera sabido, habría ido" (If I had known, I would have gone). The past-perfect lesson earlier in this level walks through that full pairing in detail — here, it’s enough to recognize habría + participle as the "would have" half of it.',
+      'A quick way to tell future perfect and conditional perfect apart on sight: habr- + é/ás/á/emos/án (future perfect, from -é endings) vs. habr- + ía/ías/ía/íamos/ían (conditional perfect) — same stem, the ending is what carries the real difference.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Para mañana, ___ terminado el informe." (By tomorrow, I will have finished the report)',
+        answer: 'habré',
+        explanation: 'Future perfect = future of haber (habré) + past participle (terminado).',
+      },
+      {
+        prompt: 'Which best captures "She must have already left" (a guess about something already completed)?',
+        options: ['Ella habrá salido ya.', 'Ella saldrá ya.'],
+        answer: 'Ella habrá salido ya.',
+        explanation: 'The future perfect can express conjecture about the past, the same way the plain future expresses conjecture about the present — "habrá salido" guesses at something already finished.',
+      },
+      {
+        prompt: 'Fill in the blank: "Yo ___ ido, pero no pude." (I would have gone, but I couldn’t)',
+        answer: 'habría',
+        explanation: 'Conditional perfect = conditional of haber (habría) + past participle (ido), for "would have done."',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using the future perfect about something you’ll have accomplished by a specific point in time (this week, this year).',
+      'Write one sentence using the conditional perfect about something you would have done, but didn’t, and say why.',
+    ],
+  },
+  {
+    id: 'passive-voice',
+    scope: 'shared',
+    title: 'When the subject isn’t the one doing it',
+    objective: 'Spanish has a true passive voice, but reaches for it far less often than English does — knowing when NOT to use it matters as much as knowing how.',
+    input: [
+      'True passive voice: ser + past participle, with the participle agreeing in gender and number with the subject — a real difference from compound tenses, where the participle after haber never changes (he hablado, ha hablado, hemos hablado — always -ado, never -ada or -ados).',
+      'Worked examples: El puente fue construido por los romanos (The bridge was built by the Romans — construido is masculine singular, agreeing with "el puente"). La carta fue escrita por mi abuela (The letter was written by my grandmother — escrita is feminine singular, agreeing with "la carta"). Los documentos fueron firmados ayer (The documents were signed yesterday — firmados is masculine plural).',
+      'The agent (who actually did the action) is optional and introduced with "por": you can state it (fue construido por los romanos) or leave it out entirely if it’s unknown or unimportant (fue construido en el año 100).',
+      '"Passive se" is a completely different, far more common construction: se + a verb in third person, with no agent ever stated. Se habla español aquí (Spanish is spoken here). Se venden casas (Houses are sold / Houses for sale). Se necesitan voluntarios (Volunteers are needed).',
+      'The real-world pattern worth internalizing: ser-passive shows up mostly in formal or written contexts — news reports, history, official announcements — while passive se is what actually comes up constantly in everyday spoken Spanish. Reaching for ser + participle as a direct, word-for-word translation of an English passive sentence is one of the clearest signs of a learner translating too literally.',
+      'Spanish in general prefers active voice or se constructions over passive voice far more than English does — where English might default to "The window was broken," Spanish is just as likely, if not more likely, to say "Alguien rompió la ventana" (Someone broke the window, active) or "Se rompió la ventana" (The window broke/got broken, using se to describe the event without assigning blame to anyone).',
+      'Quick decision rule: talking about a specific, known event with a clear agent, especially in writing? Either active voice or ser-passive both work, ser-passive sounds more formal. Describing a general rule, a sign, a store policy, or something with no specific agent in mind? Reach for passive se — it’s what a native speaker would actually say.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank with the correctly agreeing participle: "La novela fue ___ por un autor famoso." (escribir)',
+        answer: 'escrita',
+        explanation: 'In ser-passive, the participle agrees with the subject — "la novela" is feminine singular, so escrita (not escrito).',
+      },
+      {
+        prompt: 'Which is the more natural, commonly-heard way to say "Spanish is spoken here"?',
+        options: ['El español es hablado aquí.', 'Se habla español aquí.'],
+        answer: 'Se habla español aquí.',
+        explanation: 'Passive se is far more common in everyday Spanish than the ser-passive, which tends to sound formal or overly literal here.',
+      },
+      {
+        prompt: 'In ser-passive, who performed the action is introduced with which word?',
+        options: ['para', 'por'],
+        answer: 'por',
+        explanation: '"Por" introduces the agent in a ser-passive sentence (fue construido por los romanos) — a different job than "para" (destination/purpose/deadline) from Level 1’s por-vs-para lesson.',
+      },
+    ],
+    productionPrompts: [
+      'Write one true ser-passive sentence about something that was made, written, or built by someone — make sure the participle agrees with the subject.',
+      'Write one passive se sentence describing a general rule, sign, or store policy (what’s sold, needed, or allowed somewhere).',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {
