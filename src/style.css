@@ -1212,6 +1212,36 @@ input[data-role='chat-input'] {
   align-items: center;
 }
 
+.check-item {
+  background: #fff;
+}
+
+.check-options {
+  display: grid;
+  gap: 6px;
+}
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+.check-input:disabled {
+  opacity: 0.7;
+}
+
 .lesson-nav b {
   display: grid;
   place-items: center;

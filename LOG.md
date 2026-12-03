@@ -1815,3 +1815,56 @@ honestly rather than claimed as confirmed.
 multi-session content-writing effort (Levels 1-6's actual lessons, the
 upload feature) is still ahead, by design — this was the "map," not a
 one-shot rewrite of the whole curriculum.
+
+## 2026-12-03 — Deepened all 14 Level 0 lessons; "did you add everything" → no, named what wasn't done
+
+**Asked for:** "build everything then." Given the real scope (deep Level
+1-6 content + the upload feature + re-verifying everything is genuinely
+weeks, not one pass), picked the piece that directly answers Adrian's
+original complaint and did that one completely rather than touch
+everything shallowly: Level 0's 14 lessons, still exactly as thin as when
+he first flagged them.
+
+**Built — a real content-model change, not just more prose:**
+- `src/content/lessons.ts` — `Lesson` gained `checks: CheckItem[]` (a
+  practice/comprehension step between teaching and production — mix of
+  multiple-choice and short-answer, each with an explanation) and
+  `productionPrompts: string[]` (2 smaller, varied prompts replacing the
+  old single `productionPrompt: string`). Every one of the 14 lessons got
+  3 real checks, 2 production prompts, and 2-3 new teaching
+  bullets/examples beyond what was already there — not filler, genuinely
+  new grammar content (e.g. tener que/ganas de in the ser/tener lesson,
+  yo-irregular verbs in present tense, cuál vs. qué, the three irregular
+  imperfect verbs). Nothing here needed new research — same
+  "uncontroversial core Spanish grammar" standing this project already
+  established for Level 0's original content.
+- `src/logic/lessonChecks.ts` (`checkAnswerMatches`) — multiple choice is
+  an exact match; free text is a loose, accent/case/punctuation-insensitive
+  "contains" match, so someone typing a fuller sentence than the answer
+  key still passes. Completion is still gated only on the production
+  prompts (not the checks) — checks help, they don't block, matching the
+  project's actual output-first principle rather than turning into a pop
+  quiz gate.
+- `src/ui/lesson.ts` — rewritten to render the checks (radio buttons for
+  multiple choice, a text input for free answer, a "Check" button that
+  reveals correct/incorrect + the explanation) and multiple production
+  textareas, one per prompt.
+- `src/style.css` — minimal new styles for check options/inputs, reusing
+  existing design tokens rather than inventing a new visual language.
+
+**Fixed accordingly:** `src/logic/curriculum.test.ts`'s content-integrity
+test (`productionPrompt` → `productionPrompts`), plus a new check for
+every lesson having ≥3 real checks with a valid answer.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 113/113 passing
+(9 new: `lessonChecks.test.ts` plus the updated/added `curriculum.test.ts`
+cases). **Not verified live this pass** — same browser-pane sandbox issue
+as the roadmap feature earlier today (the preview tab never resolved past
+a loading/policy-check state after a reasonable number of retries); not
+forced past it. Stated honestly rather than claimed as confirmed.
+
+**Directly answered, when Adrian asked "did you add all the content we
+talked about":** no — only this piece (Level 0 deepened) is real.
+Levels 1-6's actual content and the upload-your-own-book feature are
+still not built; said so plainly rather than let "build everything" be
+read as "it's all done."

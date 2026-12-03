@@ -9,7 +9,7 @@ describe('LESSONS content integrity', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('has non-empty title, objective, input, and productionPrompt for every lesson', () => {
+  it('has non-empty title, objective, input, and productionPrompts for every lesson', () => {
     for (const lesson of LESSONS) {
       expect(lesson.title.trim().length).toBeGreaterThan(0)
       expect(lesson.objective.trim().length).toBeGreaterThan(0)
@@ -17,7 +17,25 @@ describe('LESSONS content integrity', () => {
       for (const paragraph of lesson.input) {
         expect(paragraph.trim().length).toBeGreaterThan(0)
       }
-      expect(lesson.productionPrompt.trim().length).toBeGreaterThan(0)
+      expect(lesson.productionPrompts.length).toBeGreaterThan(0)
+      for (const prompt of lesson.productionPrompts) {
+        expect(prompt.trim().length).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('has at least 3 non-empty checks (prompt, answer, explanation) for every lesson', () => {
+    for (const lesson of LESSONS) {
+      expect(lesson.checks.length).toBeGreaterThanOrEqual(3)
+      for (const check of lesson.checks) {
+        expect(check.prompt.trim().length).toBeGreaterThan(0)
+        expect(check.answer.trim().length).toBeGreaterThan(0)
+        expect(check.explanation.trim().length).toBeGreaterThan(0)
+        if (check.options) {
+          expect(check.options.length).toBeGreaterThanOrEqual(2)
+          expect(check.options).toContain(check.answer)
+        }
+      }
     }
   })
 })

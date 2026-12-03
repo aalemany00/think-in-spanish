@@ -1,11 +1,18 @@
 import { completeLesson } from '../logic/curriculum.ts'
+import { checkAnswerMatches } from '../logic/lessonChecks.ts'
 import { saveProfile } from '../data/profile.ts'
 import { addJournalEntry } from '../data/journal.ts'
 import type { Lesson } from '../content/lessons.ts'
 import type { UserProfile } from '../types.ts'
 
+interface CheckState {
+  input: string
+  revealed: boolean
+}
+
 interface LessonState {
-  production: string
+  checks: CheckState[]
+  productions: string[]
   saving: boolean
   error: string | null
 }
@@ -23,11 +30,17 @@ export function mountLesson(
   onComplete: (updatedProfile: UserProfile) => void,
   onBack: () => void,
 ): void {
-  const state: LessonState = { production: '', saving: false, error: null }
+  const state: LessonState = {
+    checks: lesson.checks.map(() => ({ input: '', revealed: false })),
+    productions: lesson.productionPrompts.map(() => ''),
+    saving: false,
+    error: null,
+  }
   const [firstParagraph, ...restParagraphs] = lesson.input
 
   function render() {
-    const canComplete = state.production.trim().length > 0 && !state.saving
+    const allProductionsFilled = state.productions.every((p) => p.trim().length > 0)
+    const canComplete = allProductionsFilled && !state.saving
 
     root.innerHTML = `
       <button type="button" class="secondary" data-role="back">← All lessons</button>
@@ -45,10 +58,47 @@ export function mountLesson(
           ${restParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
 
           <div class="writing-paper">
-            <div class="small-label">02 / Tu turno · written practice</div>
+            <div class="small-label">02 / Comprueba · quick checks</div>
+            <h2>Make sure it actually landed.</h2>
+            ${lesson.checks
+              .map((check, i) => {
+                const cs = state.checks[i]
+                const correct = cs.revealed && checkAnswerMatches(cs.input, check)
+                return `
+                <div class="note-card check-item" style="margin-bottom:12px;" data-check="${i}">
+                  <p style="margin:0 0 8px;"><strong>${i + 1}.</strong> ${escapeHtml(check.prompt)}</p>
+                  ${
+                    check.options
+                      ? `<div class="check-options">
+                          ${check.options
+                            .map(
+                              (opt) =>
+                                `<label class="check-option"><input type="radio" name="check-${i}" value="${escapeHtml(opt)}" ${cs.input === opt ? 'checked' : ''} ${cs.revealed ? 'disabled' : ''}> ${escapeHtml(opt)}</label>`,
+                            )
+                            .join('')}
+                        </div>`
+                      : `<input type="text" class="check-input" data-check-input="${i}" value="${escapeHtml(cs.input)}" placeholder="Tu respuesta…" ${cs.revealed ? 'disabled' : ''}>`
+                  }
+                  ${
+                    !cs.revealed
+                      ? `<button type="button" class="secondary" data-check-submit="${i}" ${cs.input.trim() ? '' : 'disabled'} style="margin-top:8px;">Check</button>`
+                      : `<p class="status" style="margin-top:8px;">${correct ? '✓ Correct.' : `Not quite — ${escapeHtml(check.answer)}.`} ${escapeHtml(check.explanation)}</p>`
+                  }
+                </div>
+              `
+              })
+              .join('')}
+
+            <div class="small-label" style="margin-top:20px;">03 / Tu turno · written practice</div>
             <h2>Make it your own.</h2>
-            <p>${escapeHtml(lesson.productionPrompt)}</p>
-            <textarea data-role="production" placeholder="Escribe aquí…">${escapeHtml(state.production)}</textarea>
+            ${lesson.productionPrompts
+              .map(
+                (prompt, i) => `
+              <p>${escapeHtml(prompt)}</p>
+              <textarea data-role="production" data-production="${i}" placeholder="Escribe aquí…">${escapeHtml(state.productions[i])}</textarea>
+            `,
+              )
+              .join('')}
             <button type="button" class="primary" data-role="complete" ${canComplete ? '' : 'disabled'}>
               ${state.saving ? 'Saving…' : 'Mark lesson complete →'}
             </button>
@@ -60,7 +110,8 @@ export function mountLesson(
             <div class="small-label">In this chapter</div>
             <div class="lesson-nav">
               <div><b>01</b>Understand the idea</div>
-              <div><b>02</b>Write your own</div>
+              <div><b>02</b>Check yourself</div>
+              <div><b>03</b>Write your own</div>
             </div>
           </div>
           <div class="note-card">
@@ -74,26 +125,51 @@ export function mountLesson(
 
     root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
 
-    const textarea = root.querySelector<HTMLTextAreaElement>('[data-role="production"]')
-    textarea?.addEventListener('input', () => {
-      state.production = textarea.value
-      const completeBtn = root.querySelector<HTMLButtonElement>('[data-role="complete"]')
-      if (completeBtn) completeBtn.disabled = state.production.trim().length === 0 || state.saving
+    lesson.checks.forEach((_check, i) => {
+      const textInput = root.querySelector<HTMLInputElement>(`[data-check-input="${i}"]`)
+      textInput?.addEventListener('input', () => {
+        state.checks[i].input = textInput.value
+        const submitBtn = root.querySelector<HTMLButtonElement>(`[data-check-submit="${i}"]`)
+        if (submitBtn) submitBtn.disabled = textInput.value.trim().length === 0
+      })
+
+      root.querySelectorAll<HTMLInputElement>(`input[name="check-${i}"]`).forEach((radio) => {
+        radio.addEventListener('change', () => {
+          state.checks[i].input = radio.value
+          const submitBtn = root.querySelector<HTMLButtonElement>(`[data-check-submit="${i}"]`)
+          if (submitBtn) submitBtn.disabled = false
+        })
+      })
+
+      root.querySelector(`[data-check-submit="${i}"]`)?.addEventListener('click', () => {
+        state.checks[i].revealed = true
+        render()
+      })
+    })
+
+    lesson.productionPrompts.forEach((_prompt, i) => {
+      const textarea = root.querySelector<HTMLTextAreaElement>(`[data-production="${i}"]`)
+      textarea?.addEventListener('input', () => {
+        state.productions[i] = textarea.value
+        const completeBtn = root.querySelector<HTMLButtonElement>('[data-role="complete"]')
+        if (completeBtn) completeBtn.disabled = !state.productions.every((p) => p.trim().length > 0) || state.saving
+      })
     })
 
     root.querySelector('[data-role="complete"]')?.addEventListener('click', () => {
-      if (!state.production.trim() || state.saving) return
+      if (!state.productions.every((p) => p.trim().length > 0) || state.saving) return
       state.saving = true
       state.error = null
       render()
 
       const patch = completeLesson(profile, lesson.id)
+      const combinedProduction = state.productions.map((p) => p.trim()).join('\n\n')
       saveProfile(profile.uid, patch)
         .then(() => {
           // A no-op lesson re-completion (see completeLesson's own guard)
           // shouldn't log a duplicate milestone every time it's revisited.
           if (!profile.completedLessonIds.includes(lesson.id)) {
-            void addJournalEntry(profile.uid, 'milestone', `Completed a lesson: ${lesson.title}`, state.production.trim())
+            void addJournalEntry(profile.uid, 'milestone', `Completed a lesson: ${lesson.title}`, combinedProduction)
           }
           onComplete({ ...profile, ...patch })
         })
