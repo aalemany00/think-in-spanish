@@ -1215,6 +1215,238 @@ export const LESSONS: Lesson[] = [
       'Write one passive se sentence describing a general rule, sign, or store policy (what’s sold, needed, or allowed somewhere).',
     ],
   },
+
+  // ---- Level 4: "Sounding like yourself in Spanish" (nuance and register) ----
+  // Drafted 2026-12-03 by 3 parallel agents (2 independent topics each —
+  // unlike Levels 2-3, these 6 don't build on each other), reviewed for
+  // grammatical accuracy and merged by hand.
+
+  {
+    id: 'ser-estar-exceptions',
+    scope: 'shared',
+    title: 'The exceptions worth knowing',
+    objective: 'A handful of idiomatic ser/estar pairs go beyond the lasting-trait-vs-temporary-state rule you already know — including one that seems to break it entirely.',
+    input: [
+      'ser listo means clever/smart (a lasting trait); estar listo means ready (a temporary state, right now): Juan es listo (Juan is a smart guy) vs. Juan está listo (Juan is ready to go) — same word, genuinely different claim.',
+      'ser verde describes a color (green); estar verde means unripe (for fruit) or inexperienced/green at something (for a person): El plátano es verde (The plantain is [a] green [variety]) vs. El plátano está verde (The plantain isn’t ripe yet) — and figuratively, Estoy verde en este trabajo (I’m still green/new at this job).',
+      'ser malo describes a bad or evil person (a lasting character trait); estar malo means sick, or in poor condition (temporary): Ese hombre es malo (That man is a bad person) vs. Estoy malo hoy (I’m sick today) — the same malo/mala pair you already saw with food (está malo = has gone bad) extends to people feeling ill, not just spoiled food.',
+      'ser bueno describes a good person (lasting trait); estar bueno is colloquial for attractive, or (like the food example you already know) tasty: Ella es buena (She’s a good person) vs. Él está bueno (He’s attractive — informal, be aware of the register) vs. La sopa está buena (The soup is tasty).',
+      'One real exception that looks like it should break the whole ser/estar system: estar muerto (to be dead) always uses estar, even though death is about as permanent as anything gets. The logic holds up once you reframe it: estar doesn’t actually mean "temporary" — it marks a resulting condition or state something is IN, and death is grammatically treated as the state a person ends up in, not a lasting identity trait the way "tall" or "Puerto Rican" is.',
+      'The same resulting-state logic explains why estar is also used for things like estar roto (broken), estar casado (married), estar muerto (dead) — all permanent-or-long-lasting outcomes, yet all estar, because grammatically they describe a condition someone/something is in, not what they fundamentally are.',
+      'Quick way to hold onto this: if you can reframe the sentence as "is in the state/condition of ___" rather than "is fundamentally/essentially ___," reach for estar even when the state happens to be permanent in real life.',
+    ],
+    checks: [
+      {
+        prompt: 'Which is correct for "My brother is clever" (a lasting personality trait)?',
+        options: ['Mi hermano es listo.', 'Mi hermano está listo.'],
+        answer: 'Mi hermano es listo.',
+        explanation: 'ser listo = clever/smart, a lasting trait. estar listo would instead mean "ready," a temporary state.',
+      },
+      {
+        prompt: 'Fill in the blank: "Mi abuelo ___ muerto." (My grandfather is dead)',
+        answer: 'está',
+        explanation: 'estar muerto is the one true exception that looks permanent but still uses estar — death is grammatically a resulting state/condition, not a ser-type identity trait.',
+      },
+      {
+        prompt: 'Which is correct for "This fruit isn’t ripe yet"?',
+        options: ['Esta fruta es verde.', 'Esta fruta está verde.'],
+        answer: 'Esta fruta está verde.',
+        explanation: 'estar verde means unripe (a temporary state the fruit is in) — ser verde would just describe its color instead.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using "es listo/lista" about someone’s intelligence, and one using "está listo/lista" about them being ready for something.',
+      'Write one sentence using "estar verde" about being new/inexperienced at something — a job, a hobby, or learning Spanish itself.',
+    ],
+  },
+  {
+    id: 'wider-gustar-family',
+    scope: 'shared',
+    title: 'More backwards verbs',
+    objective: 'Gustar wasn’t a one-off — a whole family of everyday verbs works the same backwards way, and you’ll use these constantly once you notice them.',
+    input: [
+      'faltar (to be lacking/missing) follows gustar’s exact pattern: the thing missing is the subject, not the person. Me falta dinero (I’m missing money / I need money — literally "money is lacking to me"). Te faltan dos pesos (You’re two pesos short).',
+      'quedar has three genuinely different everyday uses, all backwards the same way. (1) "to have left": Me quedan dos días (I have two days left — literally "two days remain to me"). (2) "to fit" (for clothing): Me queda bien esta camisa (This shirt fits me well). Esos pantalones te quedan grandes (Those pants are too big on you). (3) "to make plans/meet up" — this use works a little differently, more like a regular reflexive-feeling verb than the backwards pattern: ¿Quedamos a las cinco? (Shall we meet at five?) Quedé con mi amigo el sábado (I made plans with my friend for Saturday).',
+      'parecer (to seem) is a clean backwards verb, same shape as gustar: Me parece interesante (It seems interesting to me). ¿Qué te parece? (What do you think? — literally "what does it seem to you?") is one of the most common everyday questions you’ll hear asking for an opinion.',
+      'hacer falta (to need/be necessary) sits right next to faltar in meaning, and both are worth knowing since you’ll hear either: Me hace falta tiempo (I need time) is close to Me falta tiempo (I’m short on time) — hacer falta leans slightly more toward "is necessary," faltar leans slightly more toward "is missing/insufficient," but in casual speech they overlap heavily.',
+      'The same pronoun-agreement rule from gustar still governs all of these: the verb agrees with the thing lacking/remaining/seeming, not with the person. Me faltan cinco dólares (plural faltan, because cinco dólares is plural) vs. Me falta un dólar (singular falta, one dollar).',
+      'And the same "a + person" clarification trick from gustar still works here too, for when le/les is ambiguous: A mi hermano le quedan dos exámenes (My brother has two exams left) — le alone wouldn’t tell you who.',
+      'Recognizing this whole family by its shared shape — pronoun + verb + the real grammatical subject coming after — means you don’t need to memorize each one as a separate, unrelated rule. Once gustar clicked, faltar, quedar, and parecer are the same mechanism wearing different vocabulary.',
+    ],
+    checks: [
+      {
+        prompt: 'Fill in the blank: "Me ___ cinco dólares." (I’m missing/short five dollars — plural agreement)',
+        answer: 'faltan',
+        explanation: 'The verb agrees with "cinco dólares" (plural), the real grammatical subject — not with "me," the same rule gustar follows.',
+      },
+      {
+        prompt: 'Which use of "quedar" is happening in "¿Quedamos a las siete?"',
+        options: ['Having something left over', 'Clothing fitting', 'Making plans to meet up'],
+        answer: 'Making plans to meet up',
+        explanation: '"¿Quedamos a las siete?" (Shall we meet at seven?) uses quedar’s "make plans" sense — a different everyday use from "have left" or "fits."',
+      },
+      {
+        prompt: 'What does "¿Qué te parece?" literally ask, and what does it mean in everyday use?',
+        answer: 'What does it seem to you — asking for your opinion',
+        explanation: 'parecer works like gustar (the idea/thing is the subject) — "¿Qué te parece?" is a common, casual way to ask "what do you think?"',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using "faltar" about something you’re missing or short on (time, money, patience).',
+      'Write one sentence using "quedar" for clothing fitting (or not), and one sentence using "parecer" to give your opinion on something.',
+    ],
+  },
+  {
+    id: 'diminutives',
+    scope: 'shared',
+    title: 'Making things smaller, or warmer',
+    objective: 'Adding a few letters to the end of a word can shrink it, soften a request, or make it sound affectionate — this is one of the most expressive tools in everyday Spanish.',
+    input: [
+      'The core pattern: -ito/-ita attaches to a noun or adjective to mean smaller, or to add warmth/affection — casa → casita (little house, or "my cozy home"), perro → perrito (puppy/little dog), mamá → mamita (a warm, affectionate way to say "mom").',
+      'Three spelling adjustments keep the pronunciation consistent when you add -ito/-ita — these aren’t optional style choices, they’re required: words ending in -co/-ca change c→qu (poco → poquito, chica → chiquita); words ending in -go/-ga change g→gu (largo → larguito, amiga → amiguita); words ending in z change z→c right before adding the ending (luz → lucecita, pez → pececito).',
+      'Diminutives aren’t really about literal size most of the time — they carry real emotional warmth or softening. "Un momentito" doesn’t mean the moment is physically small; it makes the request feel smaller, more casual, less demanding than "un momento." "Ahorita" (from ahora, "now") softens timing the same way, and in some dialects can even mean "in a little while" rather than "right now."',
+      'Augmentatives work the opposite direction — -ón/-ona and -azo/-aza add bigness or intensity, and sometimes a derogatory or exaggerated edge: un hombrón (a big, imposing man), un golpazo (a huge hit/blow), una casona (a big, grand house).',
+      'A real, specifically Caribbean dialect note: in Caribbean Spanish, including Puerto Rican, words ending in -t sometimes take -ico/-ica instead of -ito/-ita as the diminutive — ratico instead of ratito, momentico instead of momentito. Both forms are understood everywhere in the Spanish-speaking world, but -ico is a genuine regional marker, commonly reported for this region — worth a closer academic look before treating it as fully settled fact, the same caveat this project already applies to other Puerto Rico-specific pronunciation claims.',
+      'Diminutives can stack onto adjectives and even some adverbs, not just nouns: pequeño → pequeñito (quite small), cerca → cerquita (pretty close by), rápido → rapidito (quick, in a light/casual way).',
+      'Context decides the tone — the same word can sound sweet, dismissive, or even sarcastic depending on who says it and how: calling an adult "amiguito" can be warm between close friends, or faintly condescending from a stranger. Diminutives carry attitude, not just size.',
+    ],
+    checks: [
+      {
+        prompt: 'What is the correct diminutive of "poco" (a little)?',
+        answer: 'poquito',
+        explanation: 'Words ending in -co change c→qu before adding -ito, to keep the hard "k" sound: poco → poquito.',
+      },
+      {
+        prompt: 'Which best explains why someone says "un momentito" instead of "un momento"?',
+        options: ['The moment is physically shorter than a normal one', 'It softens the request and makes it feel smaller/more casual'],
+        answer: 'It softens the request and makes it feel smaller/more casual',
+        explanation: 'Diminutives often carry emotional softening rather than literal size — "momentito" makes the ask feel lighter, not literally shorter.',
+      },
+      {
+        prompt: 'In Caribbean Spanish, which ending sometimes replaces -ito on words ending in -t, like "rato" or "momento"?',
+        options: ['-illo', '-ico', '-azo'],
+        answer: '-ico',
+        explanation: 'ratico, momentico — a real, commonly-reported Caribbean regional pattern alongside the standard -ito/-ita.',
+      },
+    ],
+    productionPrompts: [
+      'Take 3 nouns or adjectives from earlier lessons and write their diminutive forms, including at least one that needs a spelling change (c→qu, g→gu, or z→c).',
+      'Write one sentence using a diminutive to soften a request, the way "un momentito" softens "un momento."',
+    ],
+  },
+  {
+    id: 'discourse-connectors',
+    scope: 'shared',
+    title: 'How real conversation flows',
+    objective: 'Real spoken Spanish doesn’t move from one complete sentence to the next in isolation — these small, constant words are what actually stitch a conversation together.',
+    input: [
+      'o sea — "that is" or "I mean," used to clarify, rephrase, or correct yourself mid-thought: Llego a las ocho, o sea, un poco tarde (I’ll arrive at eight — I mean, a bit late).',
+      'pues — "well" or "so," one of the most common fillers/connectors in spoken Spanish, often opening a response while you think: Pues, no sé (Well, I don’t know). ¿Pues qué hacemos? (So what do we do?)',
+      'entonces — "so" or "then," used to move a conversation forward or draw a conclusion from what was just said: Entonces, ¿vienes o no? (So, are you coming or not?)',
+      'igual — here meaning "maybe/perhaps" in casual speech, a different sense from its literal meaning "equal/same": Igual voy a la fiesta (Maybe I’ll go to the party) — context tells you which meaning is meant.',
+      'bueno — as a filler, "well," not just its literal meaning "good": Bueno, vamos a ver (Well, let’s see). It can also signal you’re about to shift topics or wrap up: Bueno, ya me voy (Well, I’m heading out now).',
+      'a ver ("let’s see") for thinking something through out loud, and oye/mira ("hey/look") for grabbing someone’s attention before saying something: Oye, ¿tienes un minuto? (Hey, got a minute?) Mira, esto es lo que pasó (Look, here’s what happened).',
+      'These stack naturally in real conversation, not one at a time: "Bueno, a ver... pues, no sé, o sea, igual sí voy, entonces te aviso" (Well, let’s see... I mean, I don’t know, like, maybe I will go, so I’ll let you know) — a real, if exaggerated, example of how thinking-out-loud actually sounds.',
+    ],
+    checks: [
+      {
+        prompt: 'Which word means "maybe/perhaps" in casual speech, distinct from its literal meaning "equal/same"?',
+        options: ['entonces', 'igual', 'pues'],
+        answer: 'igual',
+        explanation: '"Igual voy" uses igual to mean "maybe," a casual sense separate from its literal "equal/same" meaning.',
+      },
+      {
+        prompt: 'Fill in the blank: "___, ¿vienes o no?" (So, are you coming or not?)',
+        answer: 'Entonces',
+        explanation: 'entonces draws a conclusion or moves the conversation forward — "so, [given all that]..."',
+      },
+      {
+        prompt: 'Which phrase would you use to grab someone’s attention before saying something important?',
+        options: ['a ver', 'oye', 'o sea'],
+        answer: 'oye',
+        explanation: 'oye (and mira) are used to get someone’s attention before you say what you actually want to say — a ver is for thinking aloud, o sea is for rephrasing/clarifying.',
+      },
+    ],
+    productionPrompts: [
+      'Write a short 3-4 line exchange using at least 3 different discourse connectors from this lesson (o sea, pues, entonces, igual, bueno, a ver, oye/mira).',
+      'Rewrite one of your own sentences from an earlier lesson, adding a discourse connector at the start to make it sound more like natural spoken Spanish.',
+    ],
+  },
+  {
+    id: 'register-switching',
+    scope: 'shared',
+    title: 'Formal vs. casual',
+    objective: 'You already know how to conjugate tú and usted — this is about reading the room: which one you reach for in the first place, and how that choice actually shifts in a real relationship.',
+    input: [
+      'Default to usted with someone you just met, a clear authority figure (a boss, a doctor, a police officer), or an elder you don’t know well — it signals respect and a bit of distance, not coldness.',
+      'Default to tú with friends, family, peers your own age, and children — and, increasingly across the Spanish-speaking world, with other young people you’ve just met too, especially in casual settings.',
+      'Regional variation here is real and worth knowing, not a mistake either way: some countries (Colombia and Costa Rica are often cited) default to usted far more broadly, even inside close family, where a parent and child might usted each other their whole lives. Puerto Rico and most of the Caribbean lean toward tú more readily than that — closer to how most of Latin America and Spain already work.',
+      'Switching from usted to tú is a real, common social move, not just a grammar choice made once and forgotten — someone can explicitly invite it: "Puedes tutearme" (You can use tú with me) or "No me hables de usted" (Don’t use usted with me). Until that invitation (spoken or just clearly implied by how the other person already talks to you), staying with usted is the safer, more respectful default.',
+      'Getting it backwards reads as a real social signal, not a neutral error: using tú with someone expecting usted can come across as overly familiar or even disrespectful; staying stuck on usted with someone who’s already moved to tú can come across as stiff or like you’re keeping distance on purpose.',
+      'When in doubt — meeting someone for the first time, writing a formal email, talking to an older relative you don’t know well — usted is the safer opening move almost everywhere; you can always shift to tú once it’s clearly welcomed.',
+      'One more form exists outside this tú/usted/ustedes system entirely, worth knowing about even though it’s not taught in depth here: "vos," used instead of tú in Argentina and parts of Central America, with its own distinct conjugation (vos tenés, not tú tienes). It doesn’t show up in the Puerto Rican, Mexican, or Peninsular Spanish this project goes deep on, but you may hear or read it from speakers of those countries.',
+    ],
+    checks: [
+      {
+        prompt: 'You’re meeting your girlfriend’s grandmother for the first time. Which do you default to?',
+        options: ['tú', 'usted'],
+        answer: 'usted',
+        explanation: 'An elder you don’t know well, in a first meeting, is exactly the kind of situation where usted is the safer, more respectful default.',
+      },
+      {
+        prompt: 'What does "Puedes tutearme" mean?',
+        answer: 'You can use tú with me',
+        explanation: 'This is the real, common phrase someone uses to explicitly invite a switch from usted to tú, once they want less formal distance.',
+      },
+      {
+        prompt: 'Which region is often cited as defaulting to usted more broadly, even within close family?',
+        options: ['Puerto Rico', 'Colombia / Costa Rica'],
+        answer: 'Colombia / Costa Rica',
+        explanation: 'Puerto Rico and most of the Caribbean lean toward tú more readily; Colombia and Costa Rica are commonly cited examples of a broader usted default, even among family.',
+      },
+    ],
+    productionPrompts: [
+      'Describe a real or imagined situation where you’d use usted, and explain why in one more sentence.',
+      'Write a short line you could actually say to invite someone to switch from usted to tú with you.',
+    ],
+  },
+  {
+    id: 'idioms-and-modismos',
+    scope: 'shared',
+    title: 'Sayings that don’t translate',
+    objective: 'Every language has sayings that make no sense word-for-word — knowing a handful of real ones is what separates sounding fluent from sounding like a dictionary.',
+    input: [
+      'No tener pelos en la lengua — literally "to not have hairs on your tongue," meaning to speak bluntly, without mincing words: Mi abuela no tiene pelos en la lengua (My grandmother doesn’t hold back).',
+      'Tomar el pelo — literally "to take the hair," meaning to tease someone or pull their leg: ¿Me estás tomando el pelo? (Are you messing with me?)',
+      'Costar un ojo de la cara — literally "to cost an eye from the face," meaning something is very expensive, the direct equivalent of "to cost an arm and a leg": Ese carro me costó un ojo de la cara.',
+      'Meter la pata — literally "to put in the paw/hoof," meaning to mess up or put your foot in it: Metí la pata cuando le pregunté por su ex.',
+      'Estar en las nubes — literally "to be in the clouds," meaning to be daydreaming or not paying attention: Perdón, estaba en las nubes, ¿qué dijiste?',
+      'No hay mal que por bien no venga — a fixed saying meaning "every cloud has a silver lining," literally closer to "there’s no bad that doesn’t come for a good reason."',
+      'These are general, widely-used idioms across the Spanish-speaking world, not specific to any one dialect — real Puerto Rican-specific sayings exist too, but this project is deliberately careful not to state a dialect-specific idiom as settled fact without the same closer-check caveat already flagged for this project’s other Puerto Rico content (see the PR pronunciation and vocabulary lessons); none are included here that couldn’t be backed with real confidence.',
+    ],
+    checks: [
+      {
+        prompt: 'What does "meter la pata" mean?',
+        answer: 'to mess up',
+        explanation: 'Literally "to put in the paw/hoof," it means to mess up or put your foot in it — not a literal statement about feet or paws.',
+      },
+      {
+        prompt: 'Which idiom means "to cost a lot of money"?',
+        options: ['Estar en las nubes', 'Costar un ojo de la cara'],
+        answer: 'Costar un ojo de la cara',
+        explanation: 'Literally "to cost an eye from the face" — the direct Spanish equivalent of "to cost an arm and a leg."',
+      },
+      {
+        prompt: 'If someone says "¿Me estás tomando el pelo?", what are they asking?',
+        answer: 'Are you joking with me / messing with me',
+        explanation: '"Tomar el pelo" (literally "to take the hair") means to tease or pull someone’s leg.',
+      },
+    ],
+    productionPrompts: [
+      'Write one sentence using "meter la pata" or "estar en las nubes" about something that actually happened to you (or could).',
+      'Write a short exchange (2-3 lines) where one person uses "¿Me estás tomando el pelo?" and the other responds.',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {

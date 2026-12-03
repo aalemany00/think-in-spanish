@@ -114,12 +114,12 @@ export const ROADMAP_LEVELS: RoadmapLevel[] = [
     title: 'Sounding like yourself in Spanish',
     blurb: 'The texture that makes Spanish sound like you, not a textbook — idioms, tone, and natural connectors.',
     topics: [
-      { id: 'ser-estar-exceptions', title: 'The exceptions worth knowing', summary: 'idiomatic ser/estar cases' },
-      { id: 'wider-gustar-family', title: 'More backwards verbs', summary: 'faltar, quedar, parecer, hacer falta' },
-      { id: 'diminutives', title: 'Making things smaller, or warmer', summary: 'diminutives and augmentatives' },
-      { id: 'discourse-connectors', title: 'How real conversation flows', summary: 'o sea, pues, entonces, igual' },
-      { id: 'register-switching', title: 'Formal vs. casual', summary: 'tú vs. usted, reading the room' },
-      { id: 'idioms-and-modismos', title: 'Sayings that don’t translate', summary: 'dialect-aware idioms' },
+      { id: 'ser-estar-exceptions', title: 'The exceptions worth knowing', summary: 'idiomatic ser/estar cases', lessonId: 'ser-estar-exceptions' },
+      { id: 'wider-gustar-family', title: 'More backwards verbs', summary: 'faltar, quedar, parecer, hacer falta', lessonId: 'wider-gustar-family' },
+      { id: 'diminutives', title: 'Making things smaller, or warmer', summary: 'diminutives and augmentatives', lessonId: 'diminutives' },
+      { id: 'discourse-connectors', title: 'How real conversation flows', summary: 'o sea, pues, entonces, igual', lessonId: 'discourse-connectors' },
+      { id: 'register-switching', title: 'Formal vs. casual', summary: 'tú vs. usted, reading the room', lessonId: 'register-switching' },
+      { id: 'idioms-and-modismos', title: 'Sayings that don’t translate', summary: 'dialect-aware idioms', lessonId: 'idioms-and-modismos' },
     ],
   },
   {

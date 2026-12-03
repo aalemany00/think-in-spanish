@@ -2058,3 +2058,53 @@ tallied, repeated uncorrected since. The real numbers: 14 (Level 0) + 8
 **Status:** 31 of 45 roadmap topics now have real content (Level 0 +
 Level 1 + Level 2 + Level 3). 14 topics remain — Level 4 (6), Level 5
 (3), Level 6 (5) — plus the upload-your-own-book feature.
+
+## 2026-12-03 — Built Level 4: nuance and register
+
+**Asked for:** continue to Level 4 ("Sounding like yourself in Spanish" —
+ser-estar-exceptions, wider-gustar-family, diminutives,
+discourse-connectors, register-switching, idioms-and-modismos). Adrian
+checked in mid-build ("make sure the quality and depthness is
+maintained") — confirmed the same review step runs every time (read
+every fork's lesson, check the Spanish, check cross-references actually
+match), not something that gets skipped as this goes faster.
+
+**Split 3 forks of 2 topics each**, back to Level 1's even-split
+approach rather than Level 2/3's dependency-grouped one — these 6 topics
+are genuinely independent vocabulary/usage topics, not a sequence that
+builds on itself within the level: (ser-estar-exceptions,
+wider-gustar-family), (diminutives, discourse-connectors),
+(register-switching, idioms-and-modismos).
+
+**Reviewed every lesson for grammatical accuracy before merging — no
+errors found this round**, same as Level 3: the ser/estar idiomatic
+pairs (listo, verde, malo, bueno) and the estar muerto exception's
+"resulting state, not identity" reasoning; quedar's three genuinely
+different uses (remaining/fitting/meeting up) kept distinct; the
+diminutive spelling-change rules (c→qu, g→gu, z→c) applied to correct
+example words; the Caribbean -ico/-ica diminutive note correctly carried
+the same sourcing caveat already used for other PR-specific claims in
+this project; the register-switching regional note (Colombia/Costa Rica
+leaning more usted even in family, PR/Caribbean leaning more tú) stated
+as "often cited," not overclaimed; and the idioms lesson correctly
+**omitted** Puerto Rican-specific sayings entirely rather than state one
+without real confidence, per the directive — an instruction followed
+correctly, not just a lucky absence of a problem.
+
+**Built:** all 6 lessons merged into `src/content/lessons.ts`, Level 4's
+`roadmap.ts` topics linked to real `lessonId`s. Refactored
+`roadmap.test.ts`'s `isLevelComplete`/`currentLevel` tests while updating
+them — the per-level "collect all its lesson ids" boilerplate had grown
+repetitive and risked a copy-paste mistake as more levels get added, so
+replaced the five near-identical "currentLevel moves to Level N" tests
+with one `lessonIdsThroughOrder` helper and a parametrized `it.each`
+case, covering the same ground with less duplication going into Levels
+5-6. `curriculum.test.ts` got `LEVEL_4_SHARED_LESSON_IDS`.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 117/117
+passing, real `npm run build` completes cleanly. Not verified live —
+same sandbox limitation as every pass today.
+
+**Status:** 37 of 45 roadmap topics now have real content (Levels 0-4).
+8 topics remain — Level 5 (3, the Puerto Rico mastery track) and Level 6
+(5, fluency/maintenance) — plus the upload-your-own-book feature.

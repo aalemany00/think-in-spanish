@@ -120,6 +120,14 @@ describe('lessonsForDialect', () => {
     'si-clauses',
   ]
   const LEVEL_3_SHARED_LESSON_IDS = ['present-perfect', 'past-perfect', 'future-conditional-perfect', 'passive-voice']
+  const LEVEL_4_SHARED_LESSON_IDS = [
+    'ser-estar-exceptions',
+    'wider-gustar-family',
+    'diminutives',
+    'discourse-connectors',
+    'register-switching',
+    'idioms-and-modismos',
+  ]
 
   it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons, in the intended sequence', () => {
     const prLessons = lessonsForDialect('pr')
@@ -130,6 +138,7 @@ describe('lessonsForDialect', () => {
       ...LEVEL_1_SHARED_LESSON_IDS,
       ...LEVEL_2_SHARED_LESSON_IDS,
       ...LEVEL_3_SHARED_LESSON_IDS,
+      ...LEVEL_4_SHARED_LESSON_IDS,
     ])
   })
 
@@ -140,6 +149,7 @@ describe('lessonsForDialect', () => {
       ...LEVEL_1_SHARED_LESSON_IDS,
       ...LEVEL_2_SHARED_LESSON_IDS,
       ...LEVEL_3_SHARED_LESSON_IDS,
+      ...LEVEL_4_SHARED_LESSON_IDS,
     ])
   })
 })
