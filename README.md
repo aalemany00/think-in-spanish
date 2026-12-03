@@ -121,28 +121,45 @@ seeding, the guided→open stage progression, and routing.
 
 ## Setup for a real deployment (one-time, do this yourself)
 
-The app runs fully against the emulators above with zero setup. To actually
-deploy it for real people to use:
+The app runs fully against the emulators above with zero setup. Going live
+is split into two phases, because Firebase only lets you deploy Cloud
+Functions (the tutor + shadowing's ElevenLabs voices) on the paid **Blaze**
+plan — even though actual usage should stay within the free tier, it needs
+a card on file, which is a real decision, not a default to walk into.
+
+**Phase 1 — free (Spark plan), no card needed:**
 
 1. Create a free [Firebase](https://firebase.google.com/) project.
 2. Enable **Authentication** (Email/Password), **Firestore Database**
    (production mode), and **Storage** (needed only for the personal
-   textbook library below — skip it if you don't want that feature).
+   textbook library — skip it if you don't want that feature). All three
+   are free on the Spark plan.
 3. Replace the placeholder values in `src/firebase.ts` with your real
-   project's config, and remove the `if (import.meta.env.DEV)` emulator
-   block (or leave it — it only runs in dev builds).
-4. Deploy `firestore.rules` and `storage.rules` (Firebase console → Rules
-   for each product, or `firebase deploy --only firestore:rules,storage`
-   with the Firebase CLI).
+   project's config (Project settings → General → Your apps → add a web
+   app). Safe to paste directly — see the comment in that file for why.
+4. Deploy `firestore.rules` and `storage.rules` only:
+   ```bash
+   firebase deploy --only firestore:rules,storage
+   ```
 5. Put your project's id in `.firebaserc`.
-6. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
+6. Build and deploy the static site to GitHub Pages — see "Deploy" below.
+   `src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` stays `false`, which hides
+   Tutor Chat entirely (nav + home tile) instead of shipping a dead link
+   that would throw a raw SDK error — Shadowing still works fine without
+   it, just on the browser-TTS fallback voice instead of ElevenLabs.
+
+**Phase 2 — once you're ready to enable Blaze billing** (set a budget
+alert/spending cap first: Firebase console → Usage and billing → Details
+& settings):
+
+7. For the AI tutor: get a free [Groq](https://console.groq.com/) API key,
    then `cd functions && npm install` and set the secret:
    ```bash
    firebase functions:secrets:set GROQ_API_KEY
    ```
    Deploy with `firebase deploy --only functions`. The key never reaches the
    browser — the client calls the `tutorTurn` Cloud Function, which calls Groq.
-7. For shadowing's higher-quality voices: get a free
+8. For shadowing's higher-quality voices: get a free
    [ElevenLabs](https://elevenlabs.io/) key and your dialect→voice JSON
    (see above), then:
    ```bash
@@ -152,8 +169,11 @@ deploy it for real people to use:
    (paste the whole JSON object as the secret's value). Not actually
    sensitive, just account-specific — stored as a secret anyway so it
    resolves the same way as the key.
-8. (Optional, later) A Google AI Studio key if you want to opt in to the
-   higher-quality Gemini mode.
+9. Set `CLOUD_FUNCTIONS_LIVE = true` in `src/config.ts` and redeploy the
+   static site (push to `master` — see "Deploy" below) so Tutor Chat
+   reappears in the nav.
+10. (Optional, later) A Google AI Studio key if you want to opt in to the
+    higher-quality Gemini mode.
 
 ## Personal textbook library (optional, your own files only)
 
@@ -199,9 +219,18 @@ nobody else's.
 
 ## Deploy
 
-Push to a GitHub repo and enable GitHub Pages for the built site, same as
-the other artifacts. `firestore.rules`, `storage.rules`, and `functions/`
-deploy separately via the Firebase CLI (step 4 and step 6 above).
+A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and
+deploys the static site to GitHub Pages automatically on every push to
+`master` — tests run first, so a broken build never goes live. One-time
+setup: repo Settings → Pages → Source → **GitHub Actions** (not "Deploy
+from a branch"). `vite.config.ts` already sets the right base path
+(`/think-in-spanish/`) for the project's GitHub Pages URL
+(`aalemany00.github.io/think-in-spanish/`).
+
+`firestore.rules`, `storage.rules`, and `functions/` are **not** part of
+this workflow — they deploy separately via the Firebase CLI, run by hand
+from your own machine (steps 4, 7, and 8 above), since they touch your
+Firebase project, not GitHub.
 
 ## Status
 

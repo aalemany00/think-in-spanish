@@ -1464,3 +1464,62 @@ Adrian then said "do the tests for me" — an explicit ask to run the test mysel
 **Verified:** `npm test` — 94/94 passing, no regressions from the fix. Live-confirmed on Adrian's real running app + real emulators (not the dynamic-mount workaround): signed in, onboarded a fresh test profile (Puerto Rico dialect), opened Library, clicked "Open" on a real uploaded textbook, got a real `200 OK` file response with no "Not uploaded yet" error.
 
 **Status:** The library feature is now verified end-to-end for real, against a real Firebase emulator stack, not just structurally. Still open: Adrian's own hands-on test of Shadowing recording/playback; deciding whether/when to do a real (non-emulator) Firebase deployment.
+
+## 2026-12-03 — Decided to go live, in two phases
+
+**Asked for:** "lets make it live now. i just dont know the best way to go about it though."
+
+**Interrogated before building:** flagged the one real decision point —
+Firebase only lets you deploy Cloud Functions (the tutor + shadowing's
+ElevenLabs voices) on the paid Blaze plan, even though actual usage
+should stay free-tier; that means a card on file, a real account
+decision, not something to default into. Adrian: *"i just dont want to
+pay for anything here but i prefer the two phases."*
+
+**Decided — Phase 1 (now, free Spark plan, no card):** Auth, Firestore,
+Storage, and the static site go live; Tutor Chat stays off until Phase 2.
+**Phase 2 (later, Adrian's own call):** enable Blaze with a budget
+alert/spending cap, deploy `functions/`, turn Tutor Chat back on.
+
+**Built:**
+- `src/config.ts` — one new `CLOUD_FUNCTIONS_LIVE` flag (`false` for now).
+  `main.ts`'s `NAV_ITEMS` and the home-screen `tiles` array now exclude
+  Tutor Chat entirely when it's off, instead of shipping a dead nav item
+  that would call an undeployed Cloud Function and show a raw SDK error
+  in the chat panel — the same "don't show what's not really there"
+  honesty rule the project already uses for missing dialect imagery and
+  missing shadowing voices. The two guided-stage reassurance notes
+  (`guided-note`, `guided-home-note`) also stop mentioning Tutor Chat
+  while it's hidden, so they don't promise something that won't actually
+  appear. Shadowing needed no change — it already falls back to browser
+  TTS on any `ttsSpeak` failure, so it works today with no functions
+  deployed at all, just a lower-quality voice.
+- `vite.config.ts` (new) — sets `base: '/think-in-spanish/'` for
+  production builds only (dev/preview stay at `/`), matching this repo's
+  real GitHub Pages URL.
+- `.github/workflows/deploy.yml` (new) — builds and deploys the static
+  site to GitHub Pages automatically on every push to `master`; runs
+  `npm test` first so a broken build can't go live. One manual step left
+  for Adrian: flip repo Settings → Pages → Source to "GitHub Actions"
+  (currently unset, since Pages has never been turned on for this repo).
+- `README.md` — rewrote "Setup for a real deployment" into explicit Phase
+  1 / Phase 2 steps, and "Deploy" to describe the new Actions workflow
+  instead of a generic "enable GitHub Pages" line.
+
+**Verified:** `npx tsc --noEmit` clean, `npx vitest run` — 94/94 passing
+(no new tests needed — this is deploy plumbing + a nav-visibility flag,
+not new product logic), and a real `npm run build` locally confirmed
+`dist/index.html` actually emits `/think-in-spanish/assets/...` paths —
+checked the built output directly, not assumed from the config alone.
+
+**Not yet done — Adrian's own account-level actions, not mine to do for
+him:** creating the real Firebase project and enabling Auth/Firestore/
+Storage; getting the project's real web config into `src/firebase.ts`
+(I'll do the actual file edit once he hands me the values — that config
+is safe to share, see the comment in that file); deploying
+`firestore.rules`/`storage.rules` via the Firebase CLI; setting the
+Pages source to GitHub Actions; and, later, enabling Blaze with a
+spending cap for Phase 2.
+
+**Status:** Code side of Phase 1 is ready. Waiting on Adrian to create
+the real Firebase project and hand back its web config.

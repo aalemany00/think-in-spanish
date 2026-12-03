@@ -1,4 +1,5 @@
 import './style.css'
+import { CLOUD_FUNCTIONS_LIVE } from './config.ts'
 import { signOut, watchAuthState } from './auth.ts'
 import { computeInitialProfile } from './logic/onboarding.ts'
 import { computeRoute } from './logic/route.ts'
@@ -59,10 +60,12 @@ type ViewId =
   | 'reference'
   | 'library'
 
+// Tutor Chat is excluded entirely (not shown, not a dead link) when Cloud
+// Functions aren't deployed yet — see src/config.ts.
 const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'lesson', label: 'Lessons', icon: 'lessons' },
-  { id: 'chat', label: 'Tutor Chat', icon: 'chat' },
+  ...(CLOUD_FUNCTIONS_LIVE ? [{ id: 'chat' as ViewId, label: 'Tutor Chat', icon: 'chat' }] : []),
   { id: 'shadowing', label: 'Shadowing', icon: 'shadowing' },
   { id: 'translation', label: 'Translate', icon: 'translate' },
   { id: 'culture', label: 'Culture', icon: 'culture' },
@@ -182,7 +185,7 @@ function renderShell(profile: UserProfile, active: ViewId): HTMLElement {
           <button type="button" class="mobile-only-navitem" data-go="library" aria-label="Library">${icon('library')}<span aria-hidden="true">Library</span></button>
           <button type="button" class="mobile-only-navitem" data-role="sign-out" aria-label="Sign out">${icon('sign-out')}<span aria-hidden="true">Sign out</span></button>
         </nav>
-        ${isGuided ? `<p class="guided-note">Guided path — Tutor Chat, Shadowing, and more open up once you're a bit further into Lessons.</p>` : ''}
+        ${isGuided ? `<p class="guided-note">Guided path — ${CLOUD_FUNCTIONS_LIVE ? 'Tutor Chat, Shadowing,' : 'Shadowing'} and more open up once you're a bit further into Lessons.</p>` : ''}
         <hr class="side-rule">
         <button class="side-action" type="button" data-go="journal" aria-label="My journal">${icon('journal')}<span aria-hidden="true">My journal</span></button>
         <button class="side-action" type="button" data-go="reference" aria-label="Reference">${icon('reference')}<span aria-hidden="true">Reference</span></button>
@@ -430,7 +433,9 @@ function renderHome(profile: UserProfile): void {
     ? []
     : [
         { id: 'lesson' as ViewId, iconName: 'lessons', label: 'Lessons', desc: 'Grammar, vocabulary and everyday expressions.', cls: 'lessons', art: tileCulture, done: !lesson },
-        { id: 'chat', iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false },
+        ...(CLOUD_FUNCTIONS_LIVE
+          ? [{ id: 'chat' as ViewId, iconName: 'chat', label: 'Tutor Chat', desc: 'Practica una conversación real.', cls: 'chat', art: tileChat, done: false }]
+          : []),
         { id: 'shadowing', iconName: 'shadowing', label: 'Shadowing', desc: 'Mejora tu pronunciación y ritmo.', cls: 'shadowing', art: tileShadowing, done: !shadowingPhrase },
         { id: 'translation', iconName: 'translate', label: 'Translate', desc: 'Traducción bidireccional — ida y vuelta.', cls: 'translation', done: !translationItem },
         { id: 'culture', iconName: 'culture', label: 'Culture', desc: 'La historia, la gente y el español.', cls: 'culture', art: tileCulture, done: !cultureEntry },
@@ -486,7 +491,7 @@ function renderHome(profile: UserProfile): void {
         </div>
         `
             : `
-        <p class="guided-home-note">One lesson at a time for now — Tutor Chat, Shadowing, Translate, Culture, Immersion, and Flashcards all open up together once you're a bit further into Lessons.</p>
+        <p class="guided-home-note">One lesson at a time for now — ${CLOUD_FUNCTIONS_LIVE ? 'Tutor Chat, Shadowing,' : 'Shadowing,'} Translate, Culture, Immersion, and Flashcards all open up together once you're a bit further into Lessons.</p>
         `
         }
         <button type="button" class="home-journal-link" data-go="journal" aria-label="Mi diario de español — Words, reflections and little victories.">

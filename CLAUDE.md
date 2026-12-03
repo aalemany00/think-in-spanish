@@ -657,5 +657,23 @@ actual signed-in navigation, and confirmed every one of the 65 real files
 on disk has exactly one matching catalog entry and vice versa (a small
 Node script, not a guess). 10 new tests, 94 total, clean typecheck.
 
+## Going live, in two phases
+
+Firebase only lets you deploy Cloud Functions (Tutor Chat, Shadowing's
+ElevenLabs voices) on the paid Blaze plan, even though actual usage should
+stay free-tier — that's a real "card on file" decision, so going live is
+split: **Phase 1** (free Spark plan — Auth, Firestore, Storage, static
+site on GitHub Pages) now, **Phase 2** (Blaze + Cloud Functions) once
+Adrian decides to enable billing, with a spending cap set first.
+
+`src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` flag gates this: while `false`,
+Tutor Chat is excluded from the nav and home tiles entirely (not a dead
+link) — Shadowing needs no gating since it already falls back to browser
+TTS on any `ttsSpeak` failure. `.github/workflows/deploy.yml` builds and
+deploys the static site to GitHub Pages on every push to `master`,
+`vite.config.ts` sets the right base path. See `README.md`'s "Setup for a
+real deployment" for the full step list and `LOG.md`'s 2026-12-03 entry
+for how this was decided.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
