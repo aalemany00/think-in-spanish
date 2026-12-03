@@ -683,8 +683,15 @@ the way: Firebase now requires the paid Blaze plan to enable **Storage**
 at all, not just for heavy usage — so the Library pillar stays honestly
 non-functional ("Not uploaded to your account yet," the same message it'd
 show for a missing file) until Storage is turned on alongside Phase 2.
-Firestore has no deployed rules yet — `firebase login` + `firebase deploy
---only firestore:rules` is Adrian's own CLI login to run.
+Firestore's rules are deployed as of 2026-12-03.
+
+**Phase 2 declined, not postponed.** Adrian doesn't want a card on file —
+Blaze is pay-as-you-go with no flat fee, but it does require one, and a
+budget alert only notifies rather than hard-capping spend. So Tutor Chat
+stays behind `CLOUD_FUNCTIONS_LIVE = false` and the Library pillar stays
+on its honest "not uploaded yet" fallback **indefinitely**. Phase 1, as
+deployed, is this artifact's real final shape — don't treat Phase 2 as
+something still coming unless Adrian explicitly reopens it.
 
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

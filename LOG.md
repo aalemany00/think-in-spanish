@@ -1552,3 +1552,22 @@ the real Firebase project and hand back its web config.
 **Then:** `firebase deploy --only firestore:rules` — deployed cleanly, confirmed by Firebase's own "Deploy complete!" output, not just assumed from a zero exit code.
 
 **Status:** Phase 1 is now actually complete, not just code-ready: real project, Auth, Firestore with real deployed rules, and the GitHub Pages site all connected. Sign-up/onboarding should work end-to-end on the live site now. Remaining, Adrian's own call: try the live site himself, and decide whether/when to do Phase 2 (Blaze + Storage + Cloud Functions).
+
+## 2026-12-03 — Decided: no Blaze, no card on file
+
+**Asked:** whether Blaze requires payment. Explained honestly: it's pay-as-you-go
+(no flat fee), this project's real usage should stay within the free-tier
+limits that still apply on Blaze, but it does require a card on file, and a
+budget alert is only a notification — not an automatic hard cap (that needs
+extra infrastructure, e.g. a Cloud Function that disables billing, which
+isn't worth building for a project this size).
+
+**Decided:** "i dont want a card on file" — Phase 2 is off the table, not
+postponed. Tutor Chat stays hidden behind `CLOUD_FUNCTIONS_LIVE = false`
+and the Library pillar stays on its honest "not uploaded yet" fallback
+indefinitely, not as a temporary state. **Phase 1, as already deployed, is
+this artifact's actual final shape** — reading, writing, 14 lessons,
+Shadowing (browser-TTS voice), Translate, Culture, Immersion, Flashcards,
+Journal, and Reference, all real and live, with no paid dependency
+anywhere. If Adrian changes his mind later the path is still documented in
+README, but nothing further is planned or expected.
