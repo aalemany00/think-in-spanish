@@ -13,11 +13,12 @@
  * learner's *current* level; earlier levels collapse to a checkmark, later
  * ones to a title + one line — see that file for why.
  *
- * Only Level 0's topics point at real, built lesson content
- * (`lessonId` into src/content/lessons.ts). Every later level's topics are
- * real planning, not filler — but their lesson content doesn't exist yet;
- * `src/ui/roadmap.ts` says so honestly ("not built yet") rather than
- * pretending a topic is reachable before it is.
+ * As of 2026-12-03, Levels 0-5's topics all point at real, built lesson
+ * content (`lessonId` into src/content/lessons.ts). Only Level 6 is still
+ * topic-title-only — real planning, not filler, but its lesson content
+ * doesn't exist yet; `src/ui/roadmap.ts` says so honestly ("not built yet")
+ * rather than pretending a topic is reachable before it is. Keep this line
+ * current as later levels get built, same as CLAUDE.md's status paragraph.
  *
  * `resourceNote` is a plain citation (title + rough chapter range), never
  * the book's actual text — see CLAUDE.md "Going live" section and this
@@ -128,9 +129,9 @@ export const ROADMAP_LEVELS: RoadmapLevel[] = [
     title: "Your family's Spanish",
     blurb: 'Runs alongside the other levels, not after them — the Puerto Rican Spanish track, in real depth.',
     topics: [
-      { id: 'pr-phonology-deep', title: 'The accent, in detail', summary: 'aspiration, l/r swaps, elision — with real drills', resourceNote: 'FSI Spanish Headstart for Puerto Rico (public domain)' },
-      { id: 'pr-vocabulary-sets', title: 'The words your family actually uses', summary: 'home, food, slang, family terms', resourceNote: 'Speaking Boricua' },
-      { id: 'code-meshing-identity', title: 'Spanish, English, and in-between', summary: 'Nuyorican identity, without judgment' },
+      { id: 'pr-phonology-deep', title: 'The accent, in detail', summary: 'aspiration, l/r swaps, elision — with real drills', resourceNote: 'FSI Spanish Headstart for Puerto Rico (public domain)', lessonId: 'pr-phonology-deep' },
+      { id: 'pr-vocabulary-sets', title: 'The words your family actually uses', summary: 'home, food, slang, family terms', resourceNote: 'Speaking Boricua', lessonId: 'pr-vocabulary-sets' },
+      { id: 'code-meshing-identity', title: 'Spanish, English, and in-between', summary: 'Nuyorican identity, without judgment', lessonId: 'code-meshing-identity' },
     ],
   },
   {

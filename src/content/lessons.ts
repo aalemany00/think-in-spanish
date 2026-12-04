@@ -1447,6 +1447,129 @@ export const LESSONS: Lesson[] = [
       'Write a short exchange (2-3 lines) where one person uses "¿Me estás tomando el pelo?" and the other responds.',
     ],
   },
+
+  // ---- Level 5: "Your family's Spanish" (Puerto Rico mastery track — runs alongside the other levels, not strictly after them) ----
+  {
+    id: 'pr-phonology-deep',
+    scope: 'pr',
+    title: 'The accent, in detail',
+    objective:
+      'Building on what you noticed earlier — before you only had to recognize this, now it’s time to actually produce it: aspiration, liquid swaps, and elision patterns beyond what Level 0 introduced, with real drill material instead of just more things to spot.',
+    input: [
+      'Level 0’s pronunciation lesson was recognition-only on purpose — matching what you read to what you hear, nothing more. This lesson picks up exactly where that one stopped: the same three families of sound change (s-weakening, liquid swaps, elision), gone deeper, with material built for you to actually say out loud, not just notice.',
+      'Aspiration is the missing middle step in the "s disappears" story. Syllable-final /s/ doesn’t just vanish — in a lot of everyday speech it first weakens to a light, breathy [h] sound before it drops entirely: "los dos" can land closer to "loh doh," "ustedes" closer to "uhtedeh" (two separate syllable-final /s/ in one word — the first ending "us-," the second ending the whole word — both can weaken independently), "estás" closer to "ehtás" (here the s softens toward [h], a step short of Level 0’s fully-dropped "etá"). Thinking of it as full [s] → aspirated [h] → zero gives you a real target to aim for when a word doesn’t fully drop the sound, which is extremely common.',
+      'Level 0 covered syllable-final r sounding like l (puerta → puelta, verde → velde) — that’s the single best-documented liquid pattern in Puerto Rican Spanish, and it reaches further than those first two examples: cuerpo → cuelpo, cuerda → cuelda, amor → amol, calor → calol, mejor (said fast, casual) → mejol.',
+      'Honest sourcing on the reverse direction, l → r (a lateral sounding like a trill): it’s a real, attested Caribbean Spanish feature, but it’s far more strongly associated with Dominican Spanish ("el carro" sounding like "er carro") than with Puerto Rican Spanish specifically — general/learner references describe it as present in Puerto Rico too, but much less consistently and less often remarked on than r → l. Worth knowing it exists in the wider Caribbean family of patterns; don’t treat it as an equally dominant Puerto Rican rule the way r → l actually is.',
+      'Elision beyond intervocalic /d/: in very casual speech, infinitives often drop their final r entirely — comer → comé, hablar → hablá, trabajar → trabajá ("¿Qué tú vas a comé?"). "Para" commonly reduces to "pa’" (pa’ allá, pa’ la casa, ¿pa’ dónde vas?), and "nada" can reduce to "ná" (no sé ná). None of these are "lazy" or incorrect Spanish — they’re regular, rule-governed reductions that show up constantly in real casual speech, the same honest framing Level 0 used for /d/-dropping.',
+      'These patterns stack, same as Level 0’s did: "¿Para dónde vas tú?" said fast and casually can come out close to "¿Pa’ dónde va’ tú?" — aspirated/dropped final s on "vas," plus "para" reduced to "pa’" — two patterns on top of each other in one ordinary sentence, not a special or exaggerated case.',
+      'Real drill material — actually practice producing these, don’t just read them: los dos → loh doh, ustedes van → uhtedeh van, cuerpo → cuelpo, amor → amol, para allá → pa’ allá, voy a comer → voy a comé, nada que ver → ná que ver. Say each one out loud at a normal, casual speaking pace — not exaggerated — a few times. The FSI Spanish Headstart for Puerto Rico audio course (free/public domain, already in this app’s Library) is real Puerto Rico-specific recorded speech you can listen to for how these sounds actually land in context, rather than guessing from text alone.',
+      'Sourcing note, same convention as both Level 0 lessons: the aspiration stage and the elision patterns above are drawn from general/learner references on Caribbean Spanish phonology, well enough reported to be a reasonable production target — but, as always, a living accent varies person to person and situation to situation. Your own family, and the FSI recordings, are better authorities on exactly how these land than any single rule stated here.',
+    ],
+    checks: [
+      {
+        prompt: 'Aspiration refers to syllable-final /s/ doing what, specifically?',
+        options: [
+          'Disappearing completely in one step',
+          'First weakening to a breathy [h]-like sound, as a stage before it may disappear',
+        ],
+        answer: 'First weakening to a breathy [h]-like sound, as a stage before it may disappear',
+        explanation: 'Aspiration is the in-between stage — full [s] → aspirated [h] → zero — not a synonym for the s just vanishing outright.',
+      },
+      {
+        prompt: 'Rewrite "comer" the way it might sound in very casual, elided speech (infinitive r-dropping):',
+        answer: 'comé',
+        explanation: 'In casual Caribbean speech, infinitives commonly drop their final r entirely: comer → comé, hablar → hablá.',
+      },
+      {
+        prompt: 'Which direction of liquid swap (l/r) is the well-documented, dominant Puerto Rican pattern?',
+        options: ['l sounding like r (lateral → trill)', 'r sounding like l (trill → lateral)'],
+        answer: 'r sounding like l (trill → lateral)',
+        explanation: 'Syllable-final r sounding like l (puerta → puelta, cuerpo → cuelpo) is the best-documented Puerto Rican pattern. The reverse (l → r) is real in Caribbean Spanish but much more associated with Dominican Spanish specifically.',
+      },
+    ],
+    productionPrompts: [
+      'Say the drill list out loud (or record yourself) at a normal casual pace: los dos, ustedes van, cuerpo, amor, para allá, voy a comer, nada que ver — applying aspiration, the r→l swap, and elision where each word calls for it. Then write out, phonetically, how you actually produced two of them.',
+      'Listen to one short unit of the FSI Spanish Headstart for Puerto Rico audio course in the Library, pick one sentence from it, and write that sentence out twice: once in standard spelling, once showing how you’d say it with at least two of today’s three patterns (aspiration, l/r, elision) applied.',
+    ],
+  },
+  {
+    id: 'pr-vocabulary-sets',
+    scope: 'pr',
+    title: 'The words your family actually uses',
+    objective: 'Move past tourist Spanish and the greetings-lesson basics — real home, food, slang, and family vocabulary your relatives actually reach for every day.',
+    input: [
+      'This lesson picks up where the Level 0 greetings lesson left off, into new territory across four areas: what you call things around the house, real Puerto Rican dishes by name, everyday slang, and the family terms you’ll actually hear, not just the tío/a and hermano/a from the shared family-vocabulary lesson. For a deeper published guide to all of this (regional slang changes fast and varies family to family), Jared Romey’s Speaking Boricua is a real, well-known resource worth checking once you’re past this lesson — but everything taught here is independent, standard, widely documented Puerto Rican vocabulary, written fresh, not pulled from that book.',
+      'Around the house: la nevera (the fridge) is what you’ll hear far more than el refrigerador — shared with Spain and several other Caribbean/northern South American countries, so it’s not uniquely Puerto Rican, but it is the word your family uses. La marquesina, on the other hand, is distinctly Puerto Rican: the covered carport built into the front of practically every PR house — most other dialects would just say el garaje, which usually implies an enclosed structure PR homes often don’t have.',
+      'Three real, named Puerto Rican dishes worth knowing before you sit down at your family’s table: mofongo (fried green plantains mashed with garlic, olive oil, and pork cracklings, often topped with meat or seafood), alcapurria (a fritter of grated green banana/yautía dough, usually stuffed with picadillo and deep-fried), and asopao (a soupy, gumbo-like rice stew, usually with chicken — not quite the same thing as an "arroz caldoso" elsewhere).',
+      'Pasteles deserve their own note because the word is a trap: in general Spanish, "pastel" usually means cake or pastry. In Puerto Rico, pasteles are a savory Christmas dish — a masa of grated root vegetables (yautía, green banana, plantain) and meat, wrapped in banana leaves and boiled, closer to a tamale than anything sweet. If a family member says they’re "making pasteles" in December, don’t expect dessert.',
+      'Janguear ("to hang out") is a clean example of a whole category of Puerto Rican slang: an English word (hang, as in "hang out") given a regular Spanish -ear verb ending and conjugated like any other -ar verb — jangueo, jangueas, janguea. Dar pon works the other direction: a fully Spanish idiom with no direct English equivalent — pon is a ride/lift, and dar pon or pedir un pon are how Puerto Ricans actually talk about giving or asking for one: ¿Me das un pon? (Can you give me a ride?).',
+      'Pana and corillo both live in "friend" territory but aren’t identical: pana (also common in Venezuela and the Dominican Republic, not exclusively PR) means a friend, usually a close one — mi pana. Corillo refers to the group itself, your whole circle of friends: salí con el corillo (I went out with my friend group).',
+      'Titi is the word you’ll actually hear for "aunt" in casual, warm family speech — tía still exists and is understood everywhere, but titi (sometimes tete for an uncle, though that one is used far less consistently) is what a Puerto Rican kid grows up calling the actual person. Mijo/mija (a contraction of mi hijo/mi hija) gets used even more broadly than literally "my son/my daughter" — a parent, grandparent, or family friend will say it affectionately to someone much younger than them, without literally claiming parentage.',
+      'Sourcing note, same caveat as the other pr- lessons in this course: this vocabulary is drawn from general/learner references on Puerto Rican Spanish, not an exhaustive academic survey — spelling and usage can vary family to family and generation to generation (jangueo vs. janguear, titi used alongside tía). Treat this as a solid starting point, and your own family’s actual usage as the final word.',
+    ],
+    checks: [
+      {
+        prompt: 'What is mofongo?',
+        options: ['A sweet pastry', 'Mashed fried green plantains with garlic and pork cracklings', 'A type of public bus'],
+        answer: 'Mashed fried green plantains with garlic and pork cracklings',
+        explanation: 'Mofongo is one of Puerto Rico’s signature dishes — fried plantains mashed with garlic, olive oil, and pork cracklings, often topped with meat or seafood.',
+      },
+      {
+        prompt: 'Fill in the blank: "¿Me ___ un pon al aeropuerto?" (Can you give me a ride to the airport?)',
+        answer: 'das',
+        explanation: 'dar pon is the Puerto Rican idiom for giving someone a ride — pon is the ride itself, and dar (conjugated das for tú) is the verb that gives it.',
+      },
+      {
+        prompt: 'In casual Puerto Rican family speech, what does "titi" mean?',
+        options: ['Grandmother', 'A warm, everyday word for aunt', 'A formal title for an elder'],
+        answer: 'A warm, everyday word for aunt',
+        explanation: 'titi is what most Puerto Rican kids actually call their aunt growing up — tía still exists and is understood, but titi is the warmer, more common family-speech version.',
+      },
+    ],
+    productionPrompts: [
+      'Describe what’s actually in your (or your family’s) nevera right now — at least 2 sentences, using "la nevera," not "el refrigerador."',
+      'Write a real text message you’d send a pana, asking if they can dar pon somewhere — keep it casual, the way you’d actually text it.',
+    ],
+  },
+  {
+    id: 'code-meshing-identity',
+    scope: 'pr',
+    title: 'Spanish, English, and in-between',
+    objective: 'If you already catch yourself mixing English and Spanish mid-sentence with family, that’s not a sign you don’t know Spanish well enough — it’s a real, well-studied bilingual skill with its own grammar, and this lesson is about using it on purpose instead of feeling like you need to apologize for it.',
+    input: [
+      'Code-switching and code-meshing are real, well-studied linguistic terms for alternating or blending two languages within a conversation or even a single sentence — not "broken" Spanish, English, or some in-between half-language. Decades of research (Shana Poplack’s foundational work on Puerto Rican bilinguals in New York is some of the most-cited in the field) show fluent code-switchers follow real grammatical rules most of the time, not random insertion. If you want the fuller social/historical angle — Duany’s point that language and identity aren’t the same thing, Zentella’s research on Nuyorican dual identity, the Nuyorican Poets Café — see Culture →; this lesson is about actually using the skill, not just reading about it.',
+      'Inter-sentential switching happens between whole sentences or clauses, each one staying fully grammatical in its own language: "Me encanta el pernil que hace mi abuela. I could eat it every single day." Nothing inside either sentence is mixed — the switch happens at the biggest possible boundary, the seam between two complete thoughts.',
+      'Intra-sentential switching happens mid-sentence, and this is where the real grammar shows up: the switch tends to land at a natural phrase boundary — right before a noun phrase, a verb phrase, or a clause — not in the middle of one. "Voy a hacer mi tarea before I lose the light" switches cleanly at the edge of a full clause. "Tengo que ir to the store antes de que cierre" switches right at a prepositional phrase’s edge. Both sound natural to a fluent bilingual ear because the switch respects each language’s own sentence structure.',
+      'Compare that to a switch that breaks the pattern: "Teng-o que ir to the store" — splitting tengo itself in half mid-word — sounds wrong to any bilingual speaker, fluent or not, for the same reason splitting any single word between two languages always sounds wrong. That’s the actual evidence this is grammar, not randomness: speakers who’ve never studied linguistics still reliably reject the mid-word break and accept the phrase-boundary switch, every time, without being taught the rule explicitly.',
+      'A specific, teachable pattern you’ll hear constantly from Puerto Rican and Nuyorican speakers: English verb roots get folded into regular -ar conjugation, the exact same pattern you already know from hablar. textear (to text): texteo, texteas, textea, texteamos, textean. Three more real, widely used ones: parquear (to park a car — not the more formal estacionar, but what people actually say), lonchear (to have lunch), printear (to print, alongside the more formal imprimir).',
+      'These aren’t mistakes or a sign of "forgetting" Spanish — they’re new vocabulary built the same way Spanish has always built vocabulary, by taking a root and applying a regular conjugation pattern to it. The verb root changed (an English word instead of a Latin one), but the grammar doing the work is 100% real, standard Spanish -ar conjugation, the same five endings you use on every other -ar verb.',
+      'Here’s the part worth saying directly: this isn’t a lesser, "watered-down," or incomplete version of either language. Linguists treat a fluent bilingual’s code-switching/code-meshing as its own coherent system, with its own real rules — not two languages leaking into each other by accident. If you already catch yourself mixing English and Spanish mid-sentence with your family, that’s not something to train out of yourself before you’ll "really" know Spanish. It’s evidence you’re already doing something a monolingual speaker can’t do at all.',
+      'You’re allowed to write this way too, not just speak it — a text to a cousin, a journal entry, a sentence in Tutor Chat. Code-meshing in writing follows the same logic as speech: pick whichever word or phrase actually comes to mind first, mid-sentence if that’s how it naturally lands, instead of translating a thought into "pure" Spanish (or "pure" English) before you’re allowed to say it.',
+    ],
+    checks: [
+      {
+        prompt: 'Which of these is the kind of switch a fluent bilingual speaker would actually produce (and accept as sounding right)?',
+        options: ['Tengo que ir to the store antes de que cierre.', 'Teng-o que ir to the store antes de que cierre.'],
+        answer: 'Tengo que ir to the store antes de que cierre.',
+        explanation: 'Real code-switching lands at a phrase boundary — right before "to the store" — never splitting a single word like tengo in half; that mid-word break is what every fluent bilingual rejects, switched language or not.',
+      },
+      {
+        prompt: 'Conjugate "textear" (to text) for "nosotros," following the same regular -ar pattern as hablar:',
+        answer: 'texteamos',
+        explanation: 'textear takes an English root but conjugates with completely regular -ar endings: text + eamos = texteamos, same pattern as habl + amos = hablamos.',
+      },
+      {
+        prompt: 'What do linguists who study fluent code-switchers (like Shana Poplack’s research on Puerto Rican bilinguals in New York) actually find?',
+        options: ['Switching is random — a sign the speaker never fully learned either language', 'Switching follows real grammatical patterns and reflects strong command of both languages'],
+        answer: 'Switching follows real grammatical patterns and reflects strong command of both languages',
+        explanation: 'Fluent code-switching is rule-governed, not random insertion — the opposite of the "doesn’t really know either language" stereotype it’s often judged by.',
+      },
+    ],
+    productionPrompts: [
+      'Write a short text message (3-4 lines) to a cousin or friend, mixing English and Spanish the way you’d actually text it — don’t force a switch in or force yourself to stay in one language the whole time, just write it the way it would really come out.',
+      'Pick one of textear, parquear, lonchear, or printear, conjugate it for a person other than "yo," and use it in one real sentence about something you actually did or do.',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {

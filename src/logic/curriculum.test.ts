@@ -128,6 +128,10 @@ describe('lessonsForDialect', () => {
     'register-switching',
     'idioms-and-modismos',
   ]
+  // Level 5 ("Your family's Spanish," the PR mastery track) is PR-only —
+  // every topic is scope: 'pr', not 'shared', so these only ever show up
+  // for the 'pr' dialect, never the light-tier ('ar') test below.
+  const LEVEL_5_PR_LESSON_IDS = ['pr-phonology-deep', 'pr-vocabulary-sets', 'code-meshing-identity']
 
   it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons, in the intended sequence', () => {
     const prLessons = lessonsForDialect('pr')
@@ -139,6 +143,7 @@ describe('lessonsForDialect', () => {
       ...LEVEL_2_SHARED_LESSON_IDS,
       ...LEVEL_3_SHARED_LESSON_IDS,
       ...LEVEL_4_SHARED_LESSON_IDS,
+      ...LEVEL_5_PR_LESSON_IDS,
     ])
   })
 

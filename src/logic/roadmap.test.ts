@@ -27,7 +27,7 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it("every lessonId reference points at a real lesson (Levels 0-4 only, today)", () => {
+  it("every lessonId reference points at a real lesson (Levels 0-5 only, today)", () => {
     const realIds = new Set(LESSONS.map((l) => l.id))
     for (const level of ROADMAP_LEVELS) {
       for (const topic of level.topics) {
@@ -36,12 +36,12 @@ describe('ROADMAP_LEVELS content integrity', () => {
     }
   })
 
-  it('Levels 0-4 have a lessonId on every topic; Levels 5+ do not yet', () => {
-    const built = ROADMAP_LEVELS.filter((l) => l.order <= 4)
+  it('Levels 0-5 have a lessonId on every topic; Levels 6+ do not yet', () => {
+    const built = ROADMAP_LEVELS.filter((l) => l.order <= 5)
     for (const level of built) {
       for (const topic of level.topics) expect(topic.lessonId).toBeDefined()
     }
-    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 5)) {
+    for (const level of ROADMAP_LEVELS.filter((l) => l.order >= 6)) {
       for (const topic of level.topics) expect(topic.lessonId).toBeUndefined()
     }
   })
@@ -66,8 +66,8 @@ describe('isLevelComplete / currentLevel', () => {
     expect(isLevelComplete(footing, allFootingLessonIds)).toBe(true)
   })
 
-  it('a level with no lesson content yet (order 5+) can never be complete', () => {
-    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 5)!
+  it('a level with no lesson content yet (order 6+) can never be complete', () => {
+    const noContentYet = ROADMAP_LEVELS.find((l) => l.order === 6)!
     expect(isLevelComplete(noContentYet, allFootingLessonIds)).toBe(false)
   })
 
@@ -76,7 +76,7 @@ describe('isLevelComplete / currentLevel', () => {
     expect(currentLevel(allFootingLessonIds.slice(0, 3)).id).toBe('footing')
   })
 
-  it.each([1, 2, 3, 4, 5])('currentLevel advances to Level %i once every earlier level is fully done', (order) => {
+  it.each([1, 2, 3, 4, 5, 6])('currentLevel advances to Level %i once every earlier level is fully done', (order) => {
     const level = ROADMAP_LEVELS.find((l) => l.order === order)!
     expect(currentLevel(lessonIdsThroughOrder(order)).id).toBe(level.id)
   })

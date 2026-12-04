@@ -721,21 +721,22 @@ just a title + one sentence (Adrian explicitly asked for "easy to follow,
 not intimidating" — this progressive disclosure is the direct answer, the
 same principle `GUIDED_NAV_IDS` already applies to the nav).
 
-**Exact status as of 2026-12-03, end of day: 37 of 45 roadmap topics have
-real lesson content** (all of Levels 0-4). `src/content/lessons.ts` has
-37 real `Lesson` entries; every one of Levels 0-4's `roadmap.ts` topics
-has a real `lessonId` pointing at one. Levels 5-6 (8 topics: Level 5's
-Puerto Rico mastery track — `pr-phonology-deep`, `pr-vocabulary-sets`,
-`code-meshing-identity`; Level 6's fluency/maintenance —
+**Exact status as of 2026-12-03, end of day: 40 of 45 roadmap topics have
+real lesson content** (all of Levels 0-5). `src/content/lessons.ts` has
+40 real `Lesson` entries; every one of Levels 0-5's `roadmap.ts` topics
+has a real `lessonId` pointing at one. Level 5 (the Puerto Rico mastery
+track — `pr-phonology-deep`, `pr-vocabulary-sets`, `code-meshing-identity`)
+is PR-only (`scope: 'pr'`), unlike every earlier level's mix of shared +
+dialect-flavor lessons. Only Level 6 (5 topics: fluency/maintenance —
 `extensive-reading-ladder`, `media-habit`, `long-form-conversation`,
-`spanish-journaling`, `maintenance-review`) are still topic-title-only,
-no lesson content written. The upload-your-own-book feature hasn't been
+`spanish-journaling`, `maintenance-review`) is still topic-title-only, no
+lesson content written. The upload-your-own-book feature hasn't been
 started at all. **If picking this up on a different machine: this
 paragraph is the one to trust over anything else in this file for "what's
 actually built" — update it, don't just append below it, every time a
 level finishes.**
 
-**The method used to build Levels 1-4, to repeat for Levels 5-6 (and any
+**The method used to build Levels 1-5, to repeat for Level 6 (and any
 later re-pass over earlier levels):**
 1. Read the level's topics straight from `roadmap.ts` (id/title/summary/
    resourceNote) — don't invent topics, the roadmap is already the real
