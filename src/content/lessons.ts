@@ -1570,6 +1570,210 @@ export const LESSONS: Lesson[] = [
       'Pick one of textear, parquear, lonchear, or printear, conjugate it for a person other than "yo," and use it in one real sentence about something you actually did or do.',
     ],
   },
+  // ---- Level 6: "Living in the language" (year two and beyond — maintenance, not a finish line) ----
+  {
+    id: 'extensive-reading-ladder',
+    scope: 'shared',
+    title: 'Reading real Spanish',
+    objective: 'Reading grows your Spanish faster than almost anything else once you can do it for real — but only if you read in a way that keeps you reading, not stuck looking up every third word.',
+    input: [
+      'There are two genuinely different ways to read, and this app already does one of them: intensive reading is what Lessons and Reference’s grammar tables are — slow, precise, look-up-everything study of a short passage. Extensive reading is the opposite: reading a lot, for enjoyment and exposure, at a level where you already understand roughly 90%+ of the words without a dictionary. Both are real, useful skills — this lesson is specifically about building the second one, since nothing else in this app does.',
+      'Here’s why most people who try extensive reading quit within a chapter: they start with something too hard. If you’re stopping to look up a word every sentence or two, you’re not actually reading anymore — you’re decoding, one word at a time, which is exhausting and defeats the entire point. Extensive reading only works at a level where you can move through pages at something close to a normal reading pace.',
+      'That’s what the "ladder" really is: starting a level too hard, not a lack of discipline, is the thing that actually kills the habit — so the fix is picking an easier book, not trying harder on a book that’s wrong for you yet.',
+      'Reference’s real reading list (the "Reference" page in this app, not a new list — go there to actually pick something) is already organized as that ladder: beginner-tier graded readers and short stories (Easy Spanish Reader, Spanish Short Stories for Beginners Vols. 1 and 2) are written specifically so a first-time reader can get through them without a dictionary; intermediate-tier real novels and memoirs (Spanish Short Stories for Intermediate Learners, Cuando era puertorriqueña, Como agua para chocolate, Sin noticias de Gurb) use natural, un-simplified prose but stay approachable; advanced-tier novels (Marina) are denser, fully literary Spanish with no training wheels. Climb it in that order — don’t skip to a 300-page novel because the beginner stuff looks too easy to bother with; "too easy" is exactly the point at first.',
+      'A concrete signal for when to move up: once you can get through a whole chapter (or several pages) at your current level without needing to stop more than a couple of times to check a word, that level has done its job — the next rung is ready for you. If you’re still stopping constantly, stay where you are; there’s no prize for rushing the ladder.',
+      'The single skill that actually makes extensive reading work, more than book choice: what to do about a word you don’t know. The rule — if you can still follow what the sentence means overall without that word, skip it and keep reading; only stop and look it up if not knowing that one word breaks the whole sentence, so you genuinely can’t tell what’s happening. Most unknown words clear up from context a page or two later anyway. Skip this rule and extensive reading quietly turns back into intensive reading, word by word, which is the exact thing you’re trying to get away from.',
+      'This lesson’s job was teaching the strategy, not handing you a book — the real list, tagged by level and, where it matters, by dialect (Cuando era puertorriqueña is tagged for Puerto Rican Spanish, Sin noticias de Gurb and Marina for Peninsular Spanish, Como agua para chocolate for Mexican Spanish), lives on Reference. Go there, find your level and your dialect if it has one, and start the book you can actually get through this week — not the one that sounds most impressive.',
+    ],
+    checks: [
+      {
+        prompt: 'What actually makes reading "extensive" rather than "intensive"?',
+        options: [
+          'Reading a lot, at a level you understand well enough to not need a dictionary',
+          'Reading slowly and looking up every unfamiliar word for precision',
+        ],
+        answer: 'Reading a lot, at a level you understand well enough to not need a dictionary',
+        explanation: 'Intensive reading (what Lessons/Reference’s grammar tables already give you) is the slow, look-everything-up mode. Extensive reading is volume- and comprehension-driven — understanding roughly 90%+ without stopping — which is what this lesson is building.',
+      },
+      {
+        prompt: 'Fill in the blank: comfortable extensive reading means understanding roughly ___ of the page without a dictionary.',
+        answer: '90%',
+        explanation: 'That’s the rough threshold that keeps reading feeling like reading instead of decoding — well below it, and you’re stopping so often the habit stops being sustainable.',
+      },
+      {
+        prompt: 'You’re reading a page and hit a word you don’t know, but you can still tell exactly what the sentence means without it. What should you do?',
+        options: ['Stop and look it up before continuing', 'Skip it and keep reading'],
+        answer: 'Skip it and keep reading',
+        explanation: 'Only stop when not knowing the word breaks the sentence’s meaning entirely. Stopping for every unknown word you could otherwise follow around is exactly what turns extensive reading back into intensive reading by accident.',
+      },
+    ],
+    productionPrompts: [
+      'Open Reference’s reading list (it’s organized by level, with your own dialect’s pick surfaced first). Write 2-3 sentences: which book you’d actually start with this week, what level it’s tagged at, and why you picked that one over the others.',
+      'Next time you read anything real in Spanish — a text, a label, a song lyric, a page of one of these books — notice one word you didn’t know but could skip without losing the sentence. Write down what the word was and how you still followed the sentence without it.',
+    ],
+  },
+  {
+    id: 'media-habit',
+    scope: 'shared',
+    title: 'Spanish in your daily life',
+    objective:
+      'This is maintenance, not acquisition — the question for a Level 6 media habit isn’t "am I learning something new from this," it’s "do I understand and enjoy most of this, regularly."',
+    input: [
+      'Comprehensible, enjoyable input consumed regularly — not studied — is what keeps a language alive once you’re past the acquisition phase. That’s a real shift in what "good input" means: at Level 0-5, input was there to teach you something; here, its job is just to keep Spanish genuinely running through your week, the same way you keep reading in your first language without "studying" most of it.',
+      'Immersion (the feature, not this lesson) already covers the foundational habits worth having running at all times: watching shows/movies with Spanish subtitles instead of English ones, looping a small set of Spanish songs you actually like instead of chasing a constantly-new playlist, and switching a few phone apps to Spanish. Those stay exactly as useful at Level 6 as they were when you started — this lesson isn’t re-teaching them, it’s building on top of them.',
+      'The genuinely new angle Immersion doesn’t cover: a regular Spanish-language news or podcast habit. News and podcasts fill a different gap than shows or songs — they’re current (today’s actual world, not a fixed script), spoken-register (closer to how people really talk than a song’s lyrics or a show’s written dialogue), and often slower and more clearly enunciated than fast conversational speech, because a host or anchor is usually speaking to be understood by a wide audience, not just to a friend.',
+      'Pick a format that matches something you’d actually read or listen to in English anyway — checking a Spanish-language news site’s headlines over coffee, or a specific podcast category you already like (interview shows, true crime, history, comedy) in Spanish instead of English. Matching your real interests is what makes this a habit instead of a chore — the same "pick something you’d watch anyway" logic Immersion already uses for shows.',
+      'How to tell a habit has gotten too easy to be doing real work anymore: you understand it effortlessly, without pausing or re-reading/re-listening; you can’t remember the last time it taught you a word or phrase you didn’t already know; your mind can wander and you still follow it completely. None of that is bad — it means the habit succeeded — but "succeeded" at this level means it’s time to escalate, not time to stop.',
+      'What escalating actually looks like in practice, concretely: a show moves from Spanish subtitles on to subtitles off entirely; a podcast moves from a produced, edited interview show (where hosts speak clearly and in turns) to a more natural conversational format — a call-in show, friends talking over each other, unscripted vlogging — where real speech is faster, messier, and full of the overlapping/trailing-off patterns scripted or produced speech edits out.',
+      'The goal isn’t finishing a checklist of harder and harder media — it’s having Spanish genuinely mixed into normal daily life, the same way Immersion framed its own habits from day one. A rotating stack of 2-3 active habits (one show/song habit, one news/podcast habit, maybe one escalated one you’re working up to) is plenty; this is about what’s still running next year, not about stacking on more than you can sustain.',
+    ],
+    checks: [
+      {
+        prompt: 'What’s the actual bar for whether a Level 6 media habit is "working" — understanding and enjoying most of it, or learning something new from it every time?',
+        options: ['Learning something new every time', 'Understanding and enjoying most of it, regularly'],
+        answer: 'Understanding and enjoying most of it, regularly',
+        explanation: 'At this level the goal is maintenance, not new acquisition — a habit succeeding looks like effortless, regular understanding, not a constant stream of new vocabulary.',
+      },
+      {
+        prompt: 'Name one new kind of media this lesson adds that Immersion doesn’t already cover, and say briefly why it fills a different gap than shows or songs.',
+        answer: 'News or podcasts — spoken-register, current, and often clearer/slower than fast conversational speech',
+        explanation: 'Shows and songs are either scripted/written or lyrical; news and podcasts are current, spoken to be broadly understood, and usually slower and more clearly enunciated than two native speakers talking to each other.',
+      },
+      {
+        prompt: 'You’ve followed a subtitled show for months and now understand it completely without ever needing to look at the subtitles. What should you do?',
+        options: ['Keep it exactly as is — it’s still working, don’t touch it', 'Turn the subtitles off, or move to something genuinely harder'],
+        answer: 'Turn the subtitles off, or move to something genuinely harder',
+        explanation: 'Effortless, no-pause understanding is the signal a habit has gotten too easy to be doing real work anymore — the response is escalation, not abandoning the habit or leaving it unchanged.',
+      },
+    ],
+    productionPrompts: [
+      'Pick one real Spanish-language news source or podcast (not a hypothetical one) and actually bookmark or subscribe to it today. Then write 2-3 sentences in Spanish about what you expect to understand easily versus where you think you’ll struggle.',
+      'Think of one Immersion habit (a show, a song rotation, a phone app) you’ve had running for a while. Write in Spanish whether it still challenges you at all — and if it doesn’t, name the specific next step up you’ll actually take (subtitles off, a harder podcast register, etc.), not just "make it harder."',
+    ],
+  },
+  {
+    id: 'long-form-conversation',
+    scope: 'shared',
+    title: 'Harder conversations',
+    objective: 'Every tool for this already exists in your head — subjunctive, si-clauses, discourse connectors, register-switching. This lesson is the first time you’re asked to use several of them together, in one real back-and-forth, instead of one at a time.',
+    input: [
+      'Every piece you need for a real, sustained conversation is already built: the subjunctive lessons gave you how to express doubt and opinion (no creo que sea cierto, dudo que..., es posible que...), si-clauses gave you how to float a hypothetical (si yo fuera tú..., si pudiera...), discourse connectors gave you how to actually bridge one idea to the next instead of a string of disconnected sentences (o sea, pues, entonces, igual), and register-switching gave you a tú/usted sense of tone. This lesson isn’t a new grammar point — it’s the first time you’re asked to use several of those tools in the same conversation, back to back, the way a real conversation actually demands.',
+      'The single biggest difference between a real conversation and a scripted exchange is whether you ask a genuine follow-up question. Answering and stopping — tutor: "¿Qué opinas de las redes sociales?" you: "No me gustan." — ends the exchange right there. Add a follow-up and it keeps going: ¿Y tú qué piensas? (And what do you think?), ¿Por qué dices eso? (Why do you say that?), ¿Tú crees que...? (Do you think that...?) turn your answer into the start of the next exchange instead of its end.',
+      'Disagreeing with a flat "no" shuts a conversation down just as fast as answering and stopping does. Softer, more natural ways to push back while still making your actual point: no estoy tan seguro/a de eso (I’m not so sure about that), lo veo de otra manera (I see it differently), entiendo tu punto, pero... (I get your point, but...), tienes razón en parte, pero... (you’re partly right, but...). All four let you actually disagree — they’re not a way of avoiding disagreement, just a way of doing it like a real conversation partner would, not like an argument.',
+      'A flat opinion (Es bueno. Es malo.) reads as a one-line judgment; a nuanced one sounds like you actually thought about it: me parece que... (it seems to me that...) states a real opinion of your own — note it normally takes the indicative, the same way creo que does, since stating your own view affirmatively isn’t the doubt the subjunctive-triggers lesson covered (though no me parece que + subjunctive works exactly like no creo que did). depende de... (it depends on...) sets up a condition without fully committing to one side, and por un lado... por otro lado... (on one hand... on the other hand...) lets you hold two sides of an issue in the same breath — exactly the shape a real debate or opinion exchange takes, not a single verdict.',
+      'The moment that derails more real conversations than any grammar gap: not understanding something someone just said. The instinct is to freeze or switch to English — but a short list of clarifying phrases keeps you in Spanish and keeps the conversation moving instead of ending it: ¿Cómo? (a quick, natural "what/come again?"), ¿Puedes repetir eso? (Can you repeat that?), ¿Qué quiere decir "X"? (What does "X" mean?), ¿Puedes explicarlo de otra manera? (Can you explain it another way?). Every one of these is a normal thing a native speaker says constantly, not a beginner’s crutch — using one is what makes a conversation recoverable instead of over.',
+      'What a "harder conversation" concretely looks like in Tutor Chat: pick one real opinion topic — a show you actually have a take on, a current event, a hypothetical ("¿qué harías si...?") — and deliberately try to sustain 5 or more exchanges on it, not a quick question-and-answer. That’s long enough that you’ll likely need at least one follow-up question, one moment of disagreement or nuance, and realistically one point where you don’t fully understand something the tutor says — real practice for everything above at once, not an isolated drill for each one.',
+      'Tutor Chat defaults to a conversational tú register, matching a friendly tutor role — but reading the room still matters here, the same skill from register-switching: if you’re rehearsing a conversation you’d actually have with an older relative or someone you’d address as usted, deliberately switch your own phrasing instead of defaulting to tú just because that’s the app’s normal mode.',
+    ],
+    checks: [
+      {
+        prompt: 'Your tutor says "Me parece que el fútbol es el deporte más importante del mundo." Which reply keeps the conversation going instead of just agreeing and stopping?',
+        options: ['Sí, tienes razón.', '¿Por qué piensas eso? A mí me gusta más el béisbol.', 'OK.'],
+        answer: '¿Por qué piensas eso? A mí me gusta más el béisbol.',
+        explanation: 'A genuine follow-up question plus your own opinion keeps the exchange going; "Sí, tienes razón" and "OK" both close the conversation instead of extending it.',
+      },
+      {
+        prompt: 'Rewrite "No, estás equivocado" (No, you’re wrong) as a politer disagreement that still makes your actual point.',
+        answer: 'No estoy tan seguro/a de eso',
+        explanation: 'Phrases like "no estoy tan seguro/a de eso" or "lo veo de otra manera" disagree just as directly as a flat "no" without its bluntness — you’re still pushing back, just the way a real conversation partner would.',
+      },
+      {
+        prompt: 'Your tutor uses a word you don’t recognize mid-conversation. Instead of switching to English or going silent, what should you say?',
+        answer: '¿Qué quiere decir eso?',
+        explanation: 'Asking for clarification in Spanish (¿cómo?, ¿puedes repetir eso?, ¿qué quiere decir "X"?) keeps the conversation in Spanish and moving, instead of freezing or switching to English — exactly the moment that derails a real conversation if you don’t have a phrase ready for it.',
+      },
+    ],
+    productionPrompts: [
+      'Open Tutor Chat and pick one real opinion — a show, a current event, something you actually disagree with a friend about — and try to sustain at least 5 exchanges on it, using at least one follow-up question and one polite disagreement from this lesson.',
+      'Write down, in Spanish, one clarifying question you’d use the next time you don’t understand something mid-conversation — then actually use it for real the next time it happens, in Tutor Chat or with family.',
+    ],
+  },
+  {
+    id: 'spanish-journaling',
+    scope: 'shared',
+    title: 'Thinking in Spanish on paper',
+    objective: 'Writing is slower than speaking, and that slowness is the point — it surfaces exactly the gaps fast conversation lets you paper over. This lesson turns the Journal you already have into a real maintenance habit, not just a place notes land automatically.',
+    input: [
+      'Speaking has momentum on its side: a wrong verb ending or a dropped word often slides by unnoticed because the conversation keeps moving. Writing has no momentum to hide behind — you sit with every sentence, which means you actually notice when "voy a ido" doesn’t look right, in a way you might not catch it out loud. That friction is a feature, not an annoyance; it’s the same "Output-first" idea this whole app is built on (see this app’s own CLAUDE.md), just applied to a slower, more deliberate kind of output than Tutor Chat’s back-and-forth.',
+      'You already have the tool for this: "Mi diario de español," the Journal you’ve seen auto-fill with lesson milestones and tutor corrections. Those auto-logged entries are a record of what happened to you in the app. A written reflection you compose yourself — the "＋ Write a note" form — is a different, more active use of the same feature: deliberately producing Spanish, not just reviewing a record of it.',
+      'Don’t aim for a polished essay. A few real, honest sentences about your actual day — what you did, who you talked to, what annoyed or pleased you — is a complete entry. Low friction matters more than length here: three true sentences you actually write beat ten you never start.',
+      '"Thinking in Spanish on paper" (this lesson’s own title) means starting from what actually happened or what you actually think, in Spanish, rather than forming the sentence in English first and translating it word for word. That’s the exact trap Level 0’s very first lesson (ser vs. tener) was built to break: "I’m 20 years old" translated literally gives you "Soy 20 años," which is wrong, because Spanish doesn’t carve up that idea the same way English does. The same trap shows up at the sentence level in a journal: "I was annoyed at my brother today" translated piece by piece can come out as something like "Yo fui muy molesto en mi hermano hoy" — stiff and wrong in more than one place — where thinking the thought directly in Spanish gives you something more natural, like "Mi hermano me molestó hoy."',
+      'The real test comes mid-entry, the moment you don’t know a word for something you actually want to say. Stopping to look it up right there breaks your flow and turns writing practice into a dictionary errand. Two better moves: write the English word in brackets and keep going — "Fui al [DMV] a renovar mi licencia" — and look it up after you finish the entry; or rephrase around the gap using words you do know, which is its own real production skill (circumlocution), not a workaround to feel bad about — "fui a la oficina donde se renuevan las licencias" instead of reaching for a word you don’t have yet.',
+      'Journaling is also a natural place to process something that actually matters to you, not just log a day. Adrian’s own reason for building this whole app was reconnecting with family and thinking in Spanish instead of translating — a real family memory, a conversation you had (or wish you’d had) with a relative, or a question you want to ask someone in your family makes a far more meaningful entry than a generic "describe your day," and it gives you real vocabulary you’ll actually need the next time that conversation happens for real.',
+      'Rereading old entries later is part of the habit too, not an afterthought: a line you wrote a few months ago, in your own words about your own life, is a better review prompt than a random flashcard — you’ll notice both how a phrase you once reached around now comes easily, and which gaps are still there.',
+    ],
+    checks: [
+      {
+        prompt: 'Why does writing in your Journal tend to expose mistakes that fast spoken conversation can let slide by?',
+        options: [
+          'Because the Journal feature automatically corrects your Spanish as you type',
+          'Because writing is slower, so a wrong verb ending or word choice doesn’t get carried past you by momentum the way it can in quick speech',
+          'Because journal entries are graded on grammar',
+        ],
+        answer: 'Because writing is slower, so a wrong verb ending or word choice doesn’t get carried past you by momentum the way it can in quick speech',
+        explanation: 'Speech moves fast enough that small errors often slide by unnoticed; writing forces you to sit with each sentence, which is exactly why it catches different gaps than conversation does — not because anything in the app is correcting you.',
+      },
+      {
+        prompt: 'You’re mid-entry and don’t know the Spanish word for something you want to say. What should you do instead of stopping to look it up immediately?',
+        answer: 'Write the English word in brackets and keep going, or rephrase around it with words you already know',
+        explanation: 'Stopping to look up a word breaks your flow and turns writing practice into a dictionary errand. Bracketing the English word (to look up later) or rephrasing around the gap are both real strategies — the second one, circumlocution, is a genuine production skill, not just a stopgap.',
+      },
+      {
+        prompt: 'Which version is actually "thinking in Spanish on paper," rather than translating an English thought word for word?',
+        options: [
+          '"Yo fui muy molesto en mi hermano hoy." (built by translating "I was annoyed at my brother today" piece by piece)',
+          '"Mi hermano me molestó hoy." (built by thinking directly about what happened, in Spanish)',
+        ],
+        answer: '"Mi hermano me molestó hoy." (built by thinking directly about what happened, in Spanish)',
+        explanation: 'Translating English word for word often forces the wrong structure into Spanish (English "annoyed at" doesn’t map onto "molesto en"). Starting from the event itself and reaching for how Spanish actually expresses it — using molestar as the verb that does the work — gives you the natural sentence, the same trap the ser-vs-tener lesson first taught you to watch for.',
+      },
+    ],
+    productionPrompts: [
+      'Open a blank Journal entry and write 3-4 real sentences about something that actually happened today — not an imagined "perfect day." If you hit a word you don’t know partway through, bracket the English word or rephrase around it and keep writing, rather than stopping to look it up.',
+      'Write a Journal entry about one real family memory, a conversation you’ve had (or want to have) with a relative, or a question you’d actually want to ask someone in your family — in Spanish, starting from what you actually remember or want to ask, not from an English sentence you translate afterward.',
+    ],
+  },
+  {
+    id: 'maintenance-review',
+    scope: 'shared',
+    title: 'Not losing what you’ve built',
+    objective: 'You’ve finished Levels 0-5 — a real amount of grammar, vocabulary, phonology, and culture. None of it stays automatically; this lesson is about the actual system this app uses to keep it, and how to use that system sustainably for years, not weeks.',
+    input: [
+      'Name the problem honestly: you’ve now been through ser/tener, every verb tense through the subjunctive and compound tenses, object pronouns, commands, Puerto Rican phonology and vocabulary sets, and real culture content. That’s genuinely a lot, and the honest fact — backed by over a century of memory research, not a scare tactic — is that anything you stop actively using will fade. That isn’t a sign you learned it wrong; it’s just how memory works for everyone, which is exactly why this app has a review system at all.',
+      'The actual mechanism behind why review works is called the spacing effect, first documented by Hermann Ebbinghaus in 1885 and one of the most replicated findings in learning research since. A fact or phrase reviewed right around the moment you’re about to forget it gets locked in far more durably than the same fact crammed ten times in one sitting, or reviewed so often it never gets the chance to fade and re-strengthen. The timing of the review — catching it near the edge of forgetting — is what does the work, not the raw number of times you’ve seen it.',
+      'This app’s Flashcards deck isn’t a vocabulary list someone else built for you. Look at how a card actually gets made (`src/logic/srs.ts`’s `createCardFromMistake`): right now, every real correction Tutor Chat gives you during a conversation automatically becomes its own flashcard (`src/ui/tutorChat.ts`), and you can add any card yourself by hand in Flashcards too. The deck you review is built out of your own actual gaps, not a fixed generic list every learner gets.',
+      'Why that matters practically: reviewing something you already have cold wastes a review slot that could’ve gone to something you’re genuinely shaky on. "The 20 phrases you personally got wrong this week" is a far better use of limited review time than "200 words a textbook decided every learner should know" — the app is already doing that sorting for you, since the only things that land in your deck are things you actually got wrong.',
+      'The scheduling itself is deterministic plain code, not something the model decides turn to turn (`scheduleNextReview` in `srs.ts` — an SM-2-style algorithm, the same family SuperMemo and Anki are built on). Get a brand-new card right for the first time and it comes back in 1 day; get it right a second time and it jumps to 6 days; every correct review after that multiplies the previous interval by the card’s own "ease factor," which itself nudges up or down depending on how easy or hard you marked it (with a floor, so a card can never spiral down to reviewing every few hours forever).',
+      'Get a card wrong — grade it "Again" — and it isn’t deleted or buried somewhere you’ll never see it again: it just resets to 0 repetitions and a 1-day interval, so you see it tomorrow instead of in three weeks. A missed or wrong review means a short reset, never a lost card and never starting the whole deck over.',
+      'A realistic cadence for this stage: checking Flashcards for whatever’s actually due a few times a week — three or four short sessions beat one long cram, and definitely beat an everyday-or-nothing streak you’ll eventually break — is enough, because the algorithm is already doing the timing work for you. And missing a review here and there genuinely isn’t the same kind of setback it may have felt like earlier in the course, when skipping a day meant stalling your progress through new lessons. At this stage there’s no new ground to lose, only old ground to keep a light hold on — an occasional missed day just means one card resets to a 1-day interval, not that months of work are gone.',
+    ],
+    checks: [
+      {
+        prompt: 'Why does reviewing a phrase right around when you’re about to forget it work better than cramming it many times in one sitting?',
+        options: [
+          'Reviewing at the edge of forgetting resets the forgetting curve and builds much longer-lasting retention',
+          'Cramming produces equally durable memory, just faster',
+          'Timing doesn’t matter, only the total number of reviews',
+        ],
+        answer: 'Reviewing at the edge of forgetting resets the forgetting curve and builds much longer-lasting retention',
+        explanation: 'This is the spacing effect Ebbinghaus documented in 1885: timing a review to just before you’d forget something is what makes it stick — cramming or reviewing too often doesn’t give the memory the chance to fade and re-strengthen the way spaced review does.',
+      },
+      {
+        prompt: 'In Think in Spanish, where do new flashcards actually come from right now?',
+        answer: 'your own mistakes',
+        explanation: '`createCardFromMistake` in src/logic/srs.ts is what builds a card, and Tutor Chat calls it on every real correction it gives you (src/ui/tutorChat.ts) — the deck is personalized to your own actual gaps, not a pre-made generic list.',
+      },
+      {
+        prompt: 'You review a card and grade it "Again" because you got it wrong. How long until it’s due again?',
+        answer: '1 day',
+        explanation: 'A grade below 3 resets repetitions to 0 and sets the interval back to 1 day in `scheduleNextReview` — the card isn’t lost, it just re-enters the short review cycle so you see it again soon, not that you’ve undone any progress.',
+      },
+    ],
+    productionPrompts: [
+      'Open Flashcards right now, clear out whatever’s actually due, and write one sentence in Spanish about how many cards were waiting and whether any of them surprised you.',
+      'Decide on your own realistic review cadence for this stage — for example, three set days a week rather than "every day forever" — and write that plan down as a sentence in Spanish, something you can actually keep.',
+    ],
+  },
 ]
 
 export function lessonsForDialect(dialect: DialectId): Lesson[] {

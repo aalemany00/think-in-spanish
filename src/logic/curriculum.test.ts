@@ -132,6 +132,16 @@ describe('lessonsForDialect', () => {
   // every topic is scope: 'pr', not 'shared', so these only ever show up
   // for the 'pr' dialect, never the light-tier ('ar') test below.
   const LEVEL_5_PR_LESSON_IDS = ['pr-phonology-deep', 'pr-vocabulary-sets', 'code-meshing-identity']
+  // Level 6 ("Living in the language") is back to scope: 'shared' for every
+  // topic, like Levels 0-4 — so unlike Level 5, these show up in BOTH the
+  // 'pr' and light-tier ('ar') tests below, appended last in array order.
+  const LEVEL_6_SHARED_LESSON_IDS = [
+    'extensive-reading-ladder',
+    'media-habit',
+    'long-form-conversation',
+    'spanish-journaling',
+    'maintenance-review',
+  ]
 
   it('gives Puerto Rico every shared lesson plus its own dialect-flavor lessons, in the intended sequence', () => {
     const prLessons = lessonsForDialect('pr')
@@ -144,6 +154,7 @@ describe('lessonsForDialect', () => {
       ...LEVEL_3_SHARED_LESSON_IDS,
       ...LEVEL_4_SHARED_LESSON_IDS,
       ...LEVEL_5_PR_LESSON_IDS,
+      ...LEVEL_6_SHARED_LESSON_IDS,
     ])
   })
 
@@ -155,6 +166,7 @@ describe('lessonsForDialect', () => {
       ...LEVEL_2_SHARED_LESSON_IDS,
       ...LEVEL_3_SHARED_LESSON_IDS,
       ...LEVEL_4_SHARED_LESSON_IDS,
+      ...LEVEL_6_SHARED_LESSON_IDS,
     ])
   })
 })

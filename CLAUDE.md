@@ -721,23 +721,27 @@ just a title + one sentence (Adrian explicitly asked for "easy to follow,
 not intimidating" — this progressive disclosure is the direct answer, the
 same principle `GUIDED_NAV_IDS` already applies to the nav).
 
-**Exact status as of 2026-12-03, end of day: 40 of 45 roadmap topics have
-real lesson content** (all of Levels 0-5). `src/content/lessons.ts` has
-40 real `Lesson` entries; every one of Levels 0-5's `roadmap.ts` topics
-has a real `lessonId` pointing at one. Level 5 (the Puerto Rico mastery
-track — `pr-phonology-deep`, `pr-vocabulary-sets`, `code-meshing-identity`)
-is PR-only (`scope: 'pr'`), unlike every earlier level's mix of shared +
-dialect-flavor lessons. Only Level 6 (5 topics: fluency/maintenance —
-`extensive-reading-ladder`, `media-habit`, `long-form-conversation`,
-`spanish-journaling`, `maintenance-review`) is still topic-title-only, no
-lesson content written. The upload-your-own-book feature hasn't been
-started at all. **If picking this up on a different machine: this
-paragraph is the one to trust over anything else in this file for "what's
-actually built" — update it, don't just append below it, every time a
-level finishes.**
+**Exact status as of 2026-12-03, end of day: all 45 of 45 roadmap topics
+have real lesson content** (all 7 levels, 0-6 — the full roadmap as
+planned). `src/content/lessons.ts` has 45 real `Lesson` entries; every
+`roadmap.ts` topic across every level has a real `lessonId` pointing at
+one. Level 5 (the Puerto Rico mastery track — `pr-phonology-deep`,
+`pr-vocabulary-sets`, `code-meshing-identity`) is PR-only (`scope: 'pr'`),
+unlike every other level's mix of shared + dialect-flavor (or all-shared)
+lessons. Level 6 ("Living in the language" — `extensive-reading-ladder`,
+`media-habit`, `long-form-conversation`, `spanish-journaling`,
+`maintenance-review`) is all `scope: 'shared'` and is the **last level in
+this roadmap** — there is no Level 7 to build next. The single largest
+remaining piece of work is the upload-your-own-book feature (below),
+which hasn't been started at all. **If picking this up on a different
+machine: this paragraph is the one to trust over anything else in this
+file for "what's actually built" — update it, don't just append below it,
+if a later re-pass over an existing level, or a new level, ever gets
+added.**
 
-**The method used to build Levels 1-5, to repeat for Level 6 (and any
-later re-pass over earlier levels):**
+**The method used to build Levels 1-6 (every level past Level 0), kept
+here for any later re-pass over an existing level or a new level added to
+the roadmap:**
 1. Read the level's topics straight from `roadmap.ts` (id/title/summary/
    resourceNote) — don't invent topics, the roadmap is already the real
    plan.
@@ -787,11 +791,13 @@ later re-pass over earlier levels):**
    the pattern), then set each matching topic's `lessonId` in
    `roadmap.ts`.
 6. Update the two test files that assert on level boundaries:
-   `roadmap.test.ts`'s "Levels 0-N have a lessonId; Levels N+1+ do not"
-   boundary check, and its `it.each` progression test's array (currently
-   `[1, 2, 3, 4, 5]` — extend it as new levels complete; the
-   `lessonIdsThroughOrder` helper means this is the only line that needs
-   touching for that test). `curriculum.test.ts` needs a new
+   `roadmap.test.ts`'s "every level has a lessonId on every topic" check
+   (now level-agnostic — a new level just needs adding to `ROADMAP_LEVELS`
+   with real `lessonId`s, no test edit needed there) and its `it.each`
+   progression test's array (currently `[1, 2, 3, 4, 5, 6]` — extend it as
+   new levels complete; the `lessonIdsThroughOrder` helper means this is
+   the only line that needs touching for that test). `curriculum.test.ts`
+   needs a new
    `LEVEL_N_SHARED_LESSON_IDS` array added to both the PR-dialect test
    and the light-tier-dialect test, in real `LESSONS` array order (new
    lessons get appended at the end of the array, so they come after

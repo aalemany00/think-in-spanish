@@ -13,12 +13,14 @@
  * learner's *current* level; earlier levels collapse to a checkmark, later
  * ones to a title + one line — see that file for why.
  *
- * As of 2026-12-03, Levels 0-5's topics all point at real, built lesson
- * content (`lessonId` into src/content/lessons.ts). Only Level 6 is still
- * topic-title-only — real planning, not filler, but its lesson content
- * doesn't exist yet; `src/ui/roadmap.ts` says so honestly ("not built yet")
- * rather than pretending a topic is reachable before it is. Keep this line
- * current as later levels get built, same as CLAUDE.md's status paragraph.
+ * As of 2026-12-03, every topic across all 7 levels (0-6) points at real,
+ * built lesson content (`lessonId` into src/content/lessons.ts) — all 45
+ * roadmap topics now have real lessons. Level 6 ("Living in the language")
+ * is the last level in this roadmap; there is no Level 7 to build next. The
+ * next real piece of remaining work is the upload-your-own-book feature
+ * (see CLAUDE.md), not a new curriculum level. Keep this line current if a
+ * later re-pass or new level ever gets added, same as CLAUDE.md's status
+ * paragraph.
  *
  * `resourceNote` is a plain citation (title + rough chapter range), never
  * the book's actual text — see CLAUDE.md "Going live" section and this
@@ -31,7 +33,7 @@ export interface RoadmapTopic {
   id: string
   title: string
   summary: string
-  /** Set only for Level 0 topics, which already have real lesson content. */
+  /** Set once a topic has real lesson content built (all topics, as of Level 6). */
   lessonId?: string
   resourceNote?: string
 }
@@ -140,11 +142,11 @@ export const ROADMAP_LEVELS: RoadmapLevel[] = [
     title: 'Living in the language',
     blurb: 'Year two and beyond — maintenance, not a finish line. Real books, real media, real conversation.',
     topics: [
-      { id: 'extensive-reading-ladder', title: 'Reading real Spanish', summary: 'graded readers → real novels, in order', resourceNote: 'Sin noticias de Gurb → Marina → Cuando era puertorriqueña' },
-      { id: 'media-habit', title: 'Spanish in your daily life', summary: 'news, music, shows — ties into Immersion' },
-      { id: 'long-form-conversation', title: 'Harder conversations', summary: 'opinions, debates, real scenarios in Tutor Chat' },
-      { id: 'spanish-journaling', title: 'Thinking in Spanish on paper', summary: 'writing your Journal entries in Spanish' },
-      { id: 'maintenance-review', title: 'Not losing what you’ve built', summary: 'ongoing spaced review across everything' },
+      { id: 'extensive-reading-ladder', title: 'Reading real Spanish', summary: 'graded readers → real novels, in order', resourceNote: 'Sin noticias de Gurb → Marina → Cuando era puertorriqueña', lessonId: 'extensive-reading-ladder' },
+      { id: 'media-habit', title: 'Spanish in your daily life', summary: 'news, music, shows — ties into Immersion', lessonId: 'media-habit' },
+      { id: 'long-form-conversation', title: 'Harder conversations', summary: 'opinions, debates, real scenarios in Tutor Chat', lessonId: 'long-form-conversation' },
+      { id: 'spanish-journaling', title: 'Thinking in Spanish on paper', summary: 'writing your Journal entries in Spanish', lessonId: 'spanish-journaling' },
+      { id: 'maintenance-review', title: 'Not losing what you’ve built', summary: 'ongoing spaced review across everything', lessonId: 'maintenance-review' },
     ],
   },
 ]
