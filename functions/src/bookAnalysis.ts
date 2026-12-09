@@ -94,9 +94,17 @@ function parseModelResponse(raw: string): Omit<AnalyzeBookResponse, 'stats' | 'u
   return { levelFit, recommendation, roadmapFit }
 }
 
+// The Admin SDK's default bucket name (`{projectId}.appspot.com`) doesn't
+// match this project's actual bucket (`think-in-spanish.firebasestorage.app`,
+// Firebase's newer naming scheme, confirmed live via the Storage emulator
+// UI) — without this, `bucket()` silently points at a bucket that doesn't
+// exist in the emulator, so every file lookup 404s even though the file is
+// really there.
+const STORAGE_BUCKET = 'think-in-spanish.firebasestorage.app'
+
 function getAdminBucket() {
   if (admin.apps.length === 0) {
-    admin.initializeApp()
+    admin.initializeApp({ storageBucket: STORAGE_BUCKET })
   }
   return admin.storage().bucket()
 }

@@ -914,10 +914,44 @@ standalone smoke test (outside the emulator, calling the compiled
 novel (*Sin noticias de Gurb*) extracted its full text in 323ms with
 sane stats (29,000 words, 6,659 distinct word forms); the scanned FSI
 glossary correctly triggered the OCR fallback and returned real
-(if messy, given the source scan) text. Live verification against the
-actual Groq call, in the real browser against the emulators, is the
-next step before calling this done — see LOG.md for the up-to-date
-status on that pass.
+(if messy, given the source scan) text.
+
+**Then verified live against a real Groq call, and found (and fixed) two
+real bugs along the way — not just a clean pass:**
+1. `package.json`'s own `"emulators"` script had `--project
+   demo-think-in-spanish` baked in (added earlier this session as a
+   workaround attempt for an unrelated terminal-classifier glitch, without
+   checking it still matched the client). A `demo-`-prefixed project skips
+   real GCP auth, but the client's `src/firebase.ts` always targets the
+   real `think-in-spanish` project id — so every Cloud Function call
+   (not just `analyzeBook`; this would have broken `tutorTurn`/`ttsSpeak`
+   too) 404'd, silently, because Storage/Firestore calls don't care about
+   that mismatch the same way and kept working, masking it. Fixed by
+   dropping the override (`firebase emulators:start` now just uses
+   `.firebaserc`'s real project id, matching the client) — confirmed this
+   doesn't need real Firebase login: the CLI prints "Authentication Error:
+   your credentials are no longer valid" as a non-fatal warning and the
+   emulators start and work anyway.
+2. `functions/src/bookAnalysis.ts`'s `admin.initializeApp()` (no
+   `storageBucket` passed) made the Admin SDK default to the legacy
+   `{projectId}.appspot.com` bucket name, while this project's real bucket
+   (confirmed live via the Storage emulator UI) is
+   `think-in-spanish.firebasestorage.app` — so the function's own file
+   lookup 404'd even though the upload had genuinely succeeded. Fixed by
+   passing `storageBucket` explicitly.
+
+With both fixed, uploaded a real book (*Sin noticias de Gurb*) through a
+fresh onboarded test account (Puerto Rico, self-assessed false-beginner/
+low-intermediate skills) and got back a real Groq-written assessment,
+end to end, confirmed via a genuine `200 OK` network response: **"✅ A good
+fit right now — around Level 2"**, with a specific, non-generic
+recommendation ("short chapters let you dip in without feeling
+overwhelmed... After finishing a chapter, revisit the parts that puzzled
+you and try to retell them out loud, which will help you break the freeze
+in real conversations" — a real callback to this learner's own stated
+struggle, not boilerplate), and the real full-book stats underneath
+(29,000 words, avg. sentence length 10.8 — matching the earlier
+standalone smoke test's numbers exactly).
 
 See `LOG.md`'s dated entries across 2026-12-03 for the full blow-by-blow
 of every level's build (what was asked, what each fork was told, what the
