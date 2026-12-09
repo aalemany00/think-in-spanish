@@ -83,6 +83,17 @@ export interface UserProfile {
    * learner is doing *now*, not just their first pass.
    */
   lessonPerformance: Record<string, { correct: number; total: number }>
+  /**
+   * Keyed by lessonId — the learner's decision once a lesson's real-world
+   * example (`Lesson.realWorldExample`) is sourced from a dialect that
+   * doesn't match their own (e.g. a Mexican-Spanish learner seeing a real
+   * Puerto Rican FSI-course line) — see src/ui/lesson.ts. Absent until
+   * decided. 'kept' = show it anyway, no more notice; 'removed' = hide it
+   * from this learner from now on. A profile from before this field
+   * existed simply has none decided yet — read with `?? {}`, never assumed
+   * present.
+   */
+  dialectExampleDecisions: Record<string, 'kept' | 'removed'>
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime

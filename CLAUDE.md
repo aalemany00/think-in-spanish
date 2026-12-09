@@ -1086,5 +1086,59 @@ new) with the right ids. 14 new tests (a new `audioCourse.test.ts`
 guarding every unit's audio `storagePath`s against catalog drift, plus
 unit/conversation shape checks), 133 total, clean typecheck, clean build.
 
+## Real FSI dialogue woven into the main lesson curriculum, with an honest dialect-mismatch safeguard
+
+A follow-on to the section above: Adrian asked whether the FSI content had
+been incorporated into the main 45-lesson curriculum too (it hadn't — the
+first pass only touched Library and Shadowing), then asked for it, with one
+explicit condition: since the FSI course is specifically Puerto Rican
+Spanish, any learner studying a *different* dialect should be told when a
+lesson's added example doesn't match what they're learning, and get to
+decide — keep it anyway, or have it removed.
+
+**Built:** `Lesson` gained an optional `realWorldExample?: RealWorldExample`
+field (`src/content/lessons.ts`) — a single real, cited line (never
+invented) illustrating the lesson's own grammar point. 6 shared lessons
+(scoped `'shared'`, so every dialect's learners see them — this is exactly
+why the mismatch question is real, not hypothetical) got one each, picked
+to match the lesson's actual teaching point and sourced from the real FSI
+units already transcribed in `audioCourse.ts`: `ser-vs-tener` (tener for
+possession — "Tenemos dos hijos"), `asking-questions` (dónde — "¿Dónde
+viven ustedes?"), `gustar-and-friends` ("¿Le gusta Puerto Rico? — Sí, me
+gusta..."), `describing-people-ser-estar` (a real ser/estar contrast from
+the same unit's conversation vs. its own drill exercise — "Es... deliciosa"
+vs. "¿Qué tal está la sopa? — Está muy buena"), `commands` (a formal usted
+command with an attached pronoun — "Tráigame un cuba libre"), and
+`object-pronouns` (a real "le" + clarifying "a mi esposa" — "le presento a
+mi esposa Lisa").
+
+**The mismatch safeguard**: `UserProfile.dialectExampleDecisions:
+Record<lessonId, 'kept' | 'removed'>`, read defensively (`?? {}`) since
+Adrian's own real, already-live profile predates this field — same reason
+the project avoided unnecessary defensive code for a *test* profile
+earlier in this log, but a real production account with real progress is
+exactly the system-boundary case that warrants it. The actual decision
+logic is pure and tested (`src/logic/dialectExamples.ts`,
+`dialectExamples.test.ts`), not buried in UI code:
+`isExampleDialectMismatched`, `needsDialectDecision`, `shouldShowExample`.
+`src/ui/lesson.ts` shows the example plainly when it matches the learner's
+own dialect (no notice — it's genuinely theirs); when it doesn't, it shows
+a plain-language warning naming both dialects (via the existing
+`dialectAdjective` helper) plus "Keep it" / "Remove it" buttons. Removing
+one hides it permanently for that learner (persisted to Firestore via the
+existing `saveProfile`), without touching lesson completion or any other
+profile field.
+
+**Verified live** (same dynamic-import technique as the Library
+verification above, mounting the real compiled `mountLesson` directly):
+confirmed a Mexican-dialect learner sees the "¿Le gusta Puerto Rico?"
+example with the mismatch notice and both buttons, confirmed "Remove it"
+hides the whole block (falling straight through to the lesson's checks,
+nothing orphaned), and confirmed a Puerto Rico-dialect learner sees the
+exact same example with no notice at all, since it's genuinely their own
+dialect's material. 9 new tests (`dialectExamples.test.ts` +
+`lessons.test.ts`'s content-integrity checks), 142 total, clean typecheck,
+clean build.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

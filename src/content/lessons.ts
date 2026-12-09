@@ -13,6 +13,24 @@ export interface CheckItem {
   explanation: string
 }
 
+/**
+ * A single real line (or short exchange) of attested speech illustrating the
+ * lesson's grammar point — never invented, always cited. The first source:
+ * the FSI "Spanish Headstart for Puerto Rico" audio course (public domain,
+ * see src/content/audioCourse.ts) — which is Puerto Rican Spanish
+ * specifically, not neutral. A shared lesson's learner may be studying a
+ * different dialect, so `sourceDialect` lets the UI (src/ui/lesson.ts) warn
+ * when it doesn't match the learner's own and let them keep or remove it —
+ * see `UserProfile.dialectExampleDecisions`.
+ */
+export interface RealWorldExample {
+  sourceDialect: DialectId
+  /** Cited openly, same sourcing-honesty standard as this project's Culture/Reference content. */
+  sourceNote: string
+  es: string
+  en: string
+}
+
 export interface Lesson {
   id: string
   /** 'shared' = every dialect; otherwise only that dialect's "deep" tier gets it (see CLAUDE.md "Dialect coverage"). */
@@ -21,6 +39,8 @@ export interface Lesson {
   objective: string
   /** Each string is one paragraph/bullet of teaching content, shown before the checks. */
   input: string[]
+  /** Optional: a real attested example backing the lesson's point — see RealWorldExample above. */
+  realWorldExample?: RealWorldExample
   /**
    * Added 2026-12-03 after Adrian tried Lesson 1 live and found "read 4
    * bullets, write 3 sentences" too shallow for a years-long companion
@@ -51,6 +71,12 @@ export const LESSONS: Lesson[] = [
       'Two tener expressions worth knowing now because they come up constantly: tener que + infinitive ("to have to" — Tengo que trabajar), and tener ganas de + infinitive ("to feel like" — Tengo ganas de comer).',
       'Quick contrast: Soy nervioso (I’m a nervous person — a trait) vs. Tengo miedo (I’m scared right now — tener, not ser, even though both could loosely translate to "I’m afraid"). Which verb you reach for changes what you’re actually claiming about yourself.',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From a real 1982 government Puerto Rican Spanish course, the FSI "Spanish Headstart for Puerto Rico" (public domain — Library → Audio course, Module 1, Unit 3).',
+      es: 'Sí, tenemos dos hijos, un niño y una niña.',
+      en: 'Yes, we have two children, a boy and a girl.',
+    },
     checks: [
       {
         prompt: 'Fill in the blank: "___ 25 años."',
@@ -123,6 +149,12 @@ export const LESSONS: Lesson[] = [
       'Don’t confuse "por qué" (why, two words, question) with "porque" (because, one word, answer): ¿Por qué estudias español? Porque quiero hablar con mi familia.',
       '¿cuál? vs. ¿qué? both can mean "which/what," but cuál picks from a known set (¿Cuál es tu color favorito?) while qué asks for a definition or open-ended info (¿Qué es esto?).',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From the FSI "Spanish Headstart for Puerto Rico" audio course (public domain — Library → Audio course), Module 1, Unit 3 — the unit is literally titled this question.',
+      es: '¿Dónde viven ustedes?',
+      en: 'Where do you live?',
+    },
     checks: [
       {
         prompt: 'Which question word asks about a place?',
@@ -197,6 +229,12 @@ export const LESSONS: Lesson[] = [
       'When the thing liked is an action (an infinitive), it’s always singular gusta, no matter how many actions: Me gusta leer y escribir (not gustan) — infinitives don’t pluralize.',
       'To clarify or add emphasis to an ambiguous "le," add a {a + person}: A mi hermano le gusta el fútbol (My brother likes soccer) — le alone could mean him, her, or "you" formal.',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From the FSI "Spanish Headstart for Puerto Rico" audio course (public domain — Library → Audio course), Module 1, Unit 2.',
+      es: '¿Le gusta Puerto Rico? — Sí, me gusta, pero hace mucho calor.',
+      en: 'Do you like Puerto Rico? — Yes, I like it, but it is very hot.',
+    },
     checks: [
       {
         prompt: 'Fill in the blank: "Me ___ los perros." (I like dogs — plural)',
@@ -269,6 +307,12 @@ export const LESSONS: Lesson[] = [
       'Another pair worth knowing: Es malo (he’s a bad/mean person) vs. Está malo (he’s sick, or the food has gone bad) — same adjective, genuinely different meaning depending on the verb.',
       'A useful memory hook: estar covers location, mood, and condition (think "how are you feeling/where are you right now"); ser covers identity, origin, and characteristics (think "what/who you fundamentally are").',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From the FSI "Spanish Headstart for Puerto Rico" audio course (public domain — Library → Audio course), Module 4, Unit 2 — the unit\'s own conversation uses ser to describe the dish itself ("Es una sopa de vegetales... Es deliciosa"), while a drill exercise in that same unit asks about one particular bowl right now with estar — the exact distinction above, from the same real unit.',
+      es: '¿Qué tal está la sopa? — Está muy buena.',
+      en: "How is the soup? — It's very good (right now).",
+    },
     checks: [
       {
         prompt: 'Which is correct for "She is happy today" (implying a temporary mood)?',
@@ -607,6 +651,12 @@ export const LESSONS: Lesson[] = [
       'The pronoun always agrees with the noun it’s replacing, not with the speaker or anything else in the sentence: "¿Tienes las llaves? Sí, las tengo." (las llaves is feminine plural, so the pronoun is las.)',
       'The real payoff: without these, you’d have to keep repeating "el libro," "mi abuela," "las llaves" every time they come up — pronouns are what actually lets a conversation move at a normal pace instead of sounding like a list being read aloud.',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From the FSI "Spanish Headstart for Puerto Rico" audio course (public domain — Library → Audio course), Module 1, Unit 1 — "le" is the formal indirect object pronoun (to the listener, usted), stated right alongside "a mi esposa" the same way the ambiguous-le pattern above gets clarified.',
+      es: 'Señor Aponte, le presento a mi esposa Lisa.',
+      en: 'Mr. Aponte, may I introduce my wife Lisa to you?',
+    },
     checks: [
       {
         prompt: 'Rewrite replacing "las llaves" with a pronoun: "Busco las llaves." →',
@@ -645,6 +695,12 @@ export const LESSONS: Lesson[] = [
       'Pronoun placement flips between affirmative and negative: on an affirmative command, pronouns attach to the end (sometimes adding a written accent to keep the original stress) — Dímelo (tell it to me), Siéntate (sit down), Levántense (get up, ustedes). On a negative command, the pronoun goes back in front, unattached: No me lo digas, No te sientes, No se levanten.',
       '"Let’s" (the nosotros command) is worth knowing too, since it’s common in everyday speech: Vamos (let’s go) is the one irregular exception used for affirmative "let’s," while the regular pattern (hablemos, comamos) covers "let’s" for other verbs and for negative "let’s not" with ir too (no vayamos).',
     ],
+    realWorldExample: {
+      sourceDialect: 'pr',
+      sourceNote: 'From the FSI "Spanish Headstart for Puerto Rico" audio course (public domain — Library → Audio course), Module 4, Unit 1 — a real formal usted command, with the pronoun attached to the end exactly as taught above.',
+      es: 'Tráigame un cuba libre.',
+      en: 'Bring me a cuba libre.',
+    },
     checks: [
       {
         prompt: 'What’s the tú affirmative command for "hablar" (talk to a friend)?',

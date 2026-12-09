@@ -2,6 +2,8 @@ import { completeLesson } from '../logic/curriculum.ts'
 import { checkAnswerMatches } from '../logic/lessonChecks.ts'
 import { saveProfile } from '../data/profile.ts'
 import { addJournalEntry } from '../data/journal.ts'
+import { dialectAdjective } from '../logic/dialects.ts'
+import { needsDialectDecision, shouldShowExample } from '../logic/dialectExamples.ts'
 import type { Lesson } from '../content/lessons.ts'
 import type { UserProfile } from '../types.ts'
 
@@ -37,6 +39,28 @@ export function mountLesson(
     error: null,
   }
   const [firstParagraph, ...restParagraphs] = lesson.input
+  let currentProfile = profile
+
+  function realWorldExampleHtml(): string {
+    const example = lesson.realWorldExample
+    if (!example || !shouldShowExample(example, currentProfile, lesson.id)) return ''
+    const needsDecision = needsDialectDecision(example, currentProfile, lesson.id)
+
+    return `
+      <div class="note-card" style="margin:14px 0;" data-role="real-world-example">
+        <div class="small-label">A real example</div>
+        <p style="margin:6px 0;"><strong>${escapeHtml(example.es)}</strong><br/><span class="quiet">${escapeHtml(example.en)}</span></p>
+        <p class="quiet" style="margin:6px 0; font-size:0.9em;">${escapeHtml(example.sourceNote)}</p>
+        ${
+          needsDecision
+            ? `<p style="margin:10px 0 6px;">This line is real ${dialectAdjective(example.sourceDialect)} Spanish — it may not match the ${dialectAdjective(currentProfile.dialect)} Spanish you're learning. Keep it as a bonus example, or remove it?</p>
+               <button type="button" class="secondary" data-role="keep-example" style="margin-right:8px;">Keep it</button>
+               <button type="button" class="secondary" data-role="remove-example">Remove it</button>`
+            : ''
+        }
+      </div>
+    `
+  }
 
   function render() {
     const allProductionsFilled = state.productions.every((p) => p.trim().length > 0)
@@ -56,6 +80,7 @@ export function mountLesson(
           <div class="small-label">01 / Entender</div>
           <p class="drop">${escapeHtml(firstParagraph)}</p>
           ${restParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+          ${realWorldExampleHtml()}
 
           <div class="writing-paper">
             <div class="small-label">02 / Comprueba · quick checks</div>
@@ -125,6 +150,17 @@ export function mountLesson(
 
     root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
 
+    function decideOnExample(decision: 'kept' | 'removed') {
+      const patch = {
+        dialectExampleDecisions: { ...(currentProfile.dialectExampleDecisions ?? {}), [lesson.id]: decision },
+      }
+      currentProfile = { ...currentProfile, ...patch }
+      render()
+      void saveProfile(currentProfile.uid, patch)
+    }
+    root.querySelector('[data-role="keep-example"]')?.addEventListener('click', () => decideOnExample('kept'))
+    root.querySelector('[data-role="remove-example"]')?.addEventListener('click', () => decideOnExample('removed'))
+
     lesson.checks.forEach((_check, i) => {
       const textInput = root.querySelector<HTMLInputElement>(`[data-check-input="${i}"]`)
       textInput?.addEventListener('input', () => {
@@ -163,16 +199,16 @@ export function mountLesson(
       render()
 
       const correct = state.checks.filter((cs, i) => cs.revealed && checkAnswerMatches(cs.input, lesson.checks[i])).length
-      const patch = completeLesson(profile, lesson.id, { performance: { correct, total: lesson.checks.length } })
+      const patch = completeLesson(currentProfile, lesson.id, { performance: { correct, total: lesson.checks.length } })
       const combinedProduction = state.productions.map((p) => p.trim()).join('\n\n')
-      saveProfile(profile.uid, patch)
+      saveProfile(currentProfile.uid, patch)
         .then(() => {
           // A no-op lesson re-completion (see completeLesson's own guard)
           // shouldn't log a duplicate milestone every time it's revisited.
-          if (!profile.completedLessonIds.includes(lesson.id)) {
-            void addJournalEntry(profile.uid, 'milestone', `Completed a lesson: ${lesson.title}`, combinedProduction)
+          if (!currentProfile.completedLessonIds.includes(lesson.id)) {
+            void addJournalEntry(currentProfile.uid, 'milestone', `Completed a lesson: ${lesson.title}`, combinedProduction)
           }
-          onComplete({ ...profile, ...patch })
+          onComplete({ ...currentProfile, ...patch })
         })
         .catch((err: unknown) => {
           state.error = err instanceof Error ? err.message : String(err)
