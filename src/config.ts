@@ -8,12 +8,9 @@
  * book-reading features all work there now.
  *
  * In dev, `npm run dev` (in `cf-worker/`) runs `wrangler dev` on its
- * default port, 8787. In production, this must point at the real
- * deployed Worker URL from `wrangler deploy`'s own output (looks like
- * `https://think-in-spanish-relay.<your-subdomain>.workers.dev`) — update
- * this the first time the Worker is actually deployed; see
- * `cf-worker/README.md`.
+ * default port, 8787. In production, this is the real URL `wrangler
+ * deploy` printed on 2026-12-09, Adrian's own Cloudflare subdomain.
  */
 export const WORKER_URL = import.meta.env.DEV
   ? 'http://127.0.0.1:8787'
-  : 'https://think-in-spanish-relay.aalemany00.workers.dev'
+  : 'https://think-in-spanish-relay.adrian-alemany2-ae1.workers.dev'
