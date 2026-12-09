@@ -1,0 +1,24 @@
+name = "think-in-spanish-relay"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Not a secret: identifies which Firebase project's tokens to trust (the
+# issuer/audience of a real Firebase ID token). Safe to commit, same
+# reasoning as firebaseConfig in src/firebase.ts.
+FIREBASE_PROJECT_ID = "think-in-spanish"
+ENVIRONMENT = "production"
+
+# Secrets (never committed — set with `npx wrangler secret put <NAME>`):
+#   GROQ_API_KEY
+#   ELEVENLABS_API_KEY
+#   ELEVENLABS_VOICE_IDS   (same JSON shape as functions/.secret.local used)
+
+# Local dev: `npx wrangler dev` reads this block instead of [vars] above.
+# Trusts the Firebase Auth EMULATOR's own unsigned tokens rather than
+# verifying a real Google-signed JWT — same dev/prod split
+# src/firebase.ts already makes via import.meta.env.DEV. Secrets for local
+# dev go in a gitignored .dev.vars file (see cf-worker/README.md).
+[env.development.vars]
+FIREBASE_PROJECT_ID = "think-in-spanish"
+ENVIRONMENT = "development"

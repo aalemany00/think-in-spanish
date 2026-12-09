@@ -1,10 +1,9 @@
-import { httpsCallable } from 'firebase/functions'
-import { functions } from '../firebase.ts'
+import { callWorker } from '../data/workerClient.ts'
 import { addTutorMessage, getTutorMessages } from '../data/tutorMessages.ts'
 import { addCard } from '../data/srsCards.ts'
 import { addJournalEntry } from '../data/journal.ts'
 import { createCardFromMistake } from '../logic/srs.ts'
-import { dialectName } from '../logic/dialects.ts'
+import { dialectAdjective, dialectName } from '../logic/dialects.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
 import type { TutorMessage, UserProfile } from '../types.ts'
 
@@ -74,11 +73,6 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
     error: null,
     lastCardsAdded: null,
   }
-  const tutorTurn = httpsCallable<
-    { dialect: string; messages: { role: 'user' | 'assistant'; content: string }[]; level?: string; focusAreas?: string[] },
-    TutorTurnResponse
-  >(functions, 'tutorTurn')
-
   async function loadHistory() {
     try {
       state.messages = await getTutorMessages(profile.uid)
@@ -198,13 +192,12 @@ export function mountTutorChat(root: HTMLElement, profile: UserProfile, onBack: 
     void (async () => {
       try {
         await addTutorMessage(profile.uid, { role: 'user', content, createdAt: now })
-        const result = await tutorTurn({
-          dialect: profile.dialect,
+        const { reply, corrections } = await callWorker<TutorTurnResponse>('/tutorTurn', {
+          dialectAdjective: dialectAdjective(profile.dialect),
           messages: recentHistory,
           level: profile.level.replace('_', ' '),
           focusAreas: focusAreaLabels(profile),
         })
-        const { reply, corrections } = result.data
         const replyAt = new Date().toISOString()
         state.messages = [
           ...state.messages,

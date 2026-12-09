@@ -657,7 +657,7 @@ actual signed-in navigation, and confirmed every one of the 65 real files
 on disk has exactly one matching catalog entry and vice versa (a small
 Node script, not a guess). 10 new tests, 94 total, clean typecheck.
 
-## Live deployment, and what's permanently local-only
+## Live deployment, and card-free deployment
 
 **Live since 2026-12-03:** the real `think-in-spanish` Firebase project
 (Auth + Firestore, with real deployed rules), and the static site at
@@ -665,46 +665,59 @@ Node script, not a guess). 10 new tests, 94 total, clean typecheck.
 builds and deploys on every push to `master`, `vite.config.ts` sets the
 GitHub Pages base path). See `README.md`'s "Setup for a real deployment."
 
-**Decided, not a pending step: no Blaze, ever — "I don't want a card on
-file."** Firebase requires the paid Blaze plan to deploy Cloud Functions
-or enable Storage at all, even for free-tier-sized usage (confirmed live,
-not assumed from docs) — Blaze itself is pay-as-you-go with no flat fee,
-but a budget alert only *notifies*, it doesn't hard-cap spend, so "a card
-on file" is the real ask either way. Adrian declined it outright. That
-makes **Tutor Chat, Shadowing's ElevenLabs voices, and the personal
-Library local-only, permanently** — not a Phase 2 waiting to happen:
+**Decided, still true: no Blaze, ever — "I don't want a card on file."**
+Firebase requires the paid Blaze plan to deploy Cloud Functions or enable
+Storage at all, even for free-tier-sized usage (confirmed live, not
+assumed from docs). Adrian declined it outright. **This no longer means
+Tutor Chat/Shadowing's real voices/book-reading are local-only, though —
+2026-12-09's rearchitecture (below) made all of them genuinely live on
+the deployed site, while still using zero paid services anywhere:**
 
-- `src/config.ts`'s `CLOUD_FUNCTIONS_LIVE` is `import.meta.env.DEV` — true
-  only in a local dev server (where `npm run emulators` genuinely backs
-  `tutorTurn`/`ttsSpeak` with a real Groq/ElevenLabs key), always `false`
-  in the production build, so Tutor Chat is excluded from the deployed
-  site's nav/home tile entirely instead of shipping a dead link. (This was
-  briefly a flat `false` that accidentally also hid it in local dev —
-  fixed same day it was caught.)
-- Shadowing needs no such gating — it already falls back to browser TTS
-  on any `ttsSpeak` failure, so it works everywhere, just lower quality
-  outside the emulator.
-- The Library page shows "Not uploaded to your account yet" rather than
-  erroring when Storage isn't enabled.
+- **A Cloudflare Worker (`cf-worker/`), not Firebase Cloud Functions**,
+  relays Groq/ElevenLabs calls — genuinely free, no card, confirmed live
+  (Cloudflare Workers' free tier excludes `fetch()` wait time from its
+  CPU-time billing, so a thin relay fits comfortably). Replaces
+  `functions/` entirely (deleted). `src/data/workerClient.ts`'s
+  `callWorker()` replaces `httpsCallable`, authenticating every request
+  with a real Firebase ID token the Worker verifies itself (via `jose`
+  against Google's JWKS endpoint — no Admin SDK, which is Node-only and
+  can't run on the Worker's V8-isolate runtime).
+- **Per-device file storage (IndexedDB), not Firebase Storage**, for both
+  "Your own books" and the Library pillar (`src/data/localFiles.ts`).
+  Firebase Storage needs Blaze the same as Functions; IndexedDB needs
+  nothing. The real, deliberate tradeoff Adrian explicitly accepted: a
+  file lives only on the device that stored/loaded it, not synced across
+  a learner's other devices — everything else (progress, profile, book
+  *metadata*/assessments) still syncs normally via Firestore.
+- **PDF extraction + OCR now run entirely in the browser**
+  (`src/logic/bookText.ts`, using `pdfjs-dist` directly + `tesseract.js`'s
+  browser build), not server-side — necessary once there was no server
+  left holding the file at all. `src/logic/bookStats.ts`/`bookOutline.ts`
+  are the same pure-logic ports of the old `functions/` modules.
+- The Library page's local-load flow (`src/ui/library.ts`,
+  `src/data/library.ts`) replaced `scripts/uploadLibrary.mjs` (deleted) —
+  a plain file picker matches selected files against the catalog by
+  filename and stores them locally; Adrian's own idea, simpler than the
+  GitHub-Releases/Backblaze-B2 shared-hosting options researched and
+  rejected first (see `LOG.md`'s 2026-12-09 entry).
 
 **A "bring your own Groq key, call it straight from the browser" idea was
-considered and ruled out, not just skipped:** Groq's API doesn't send
-CORS headers for arbitrary browser origins, and their own SDK hard-blocks
-browser use by default for exactly this reason — confirmed via the
-`groq-sdk` source and a third-party CORS-troubleshooting writeup, not
-assumed. Any design that calls Groq straight from a user's browser will
-fail regardless of whose key it is or who's paying for what. A real relay
-of some kind is unavoidable if this ever changes — a free-tier host that
-doesn't require a card (e.g. Cloudflare Workers, confirmed to default to
-a no-card-required free plan) was the researched alternative, not pursued
-once Adrian confirmed the audience is really just himself and maybe one
-other person, so local-only is enough — see `LOG.md`'s 2026-12-03 entries
-for the full reasoning and research sources.
+considered and ruled out early on, before landing on the Worker relay
+above:** Groq's API doesn't send CORS headers for arbitrary browser
+origins, and their own SDK hard-blocks browser use by default for exactly
+this reason — confirmed via the `groq-sdk` source and a third-party
+CORS-troubleshooting writeup, not assumed. Any design that calls Groq
+straight from a user's browser will fail regardless of whose key it is or
+who's paying for what — a relay of some kind was always unavoidable; the
+only real decision was *which* free, card-free host to relay through.
 
-**To demo Tutor Chat** (e.g. for the portfolio card) without a live
-backend: run it locally and capture a screenshot/recording — `LOG.md`
-already has a real captured transcript from testing (it recommended
-*mofongo*, unprompted, with a genuine grammar correction).
+**One-time setup Adrian still has to do himself** (account/API-key
+creation is always his own action, never done for him — see "Setup"
+below): create a free Cloudflare account, `wrangler login`, and
+`wrangler deploy` the Worker — see `cf-worker/README.md` for the complete
+walkthrough. Until that's done, the deployed site's `WORKER_URL`
+(`src/config.ts`) points at a placeholder that needs updating to the real
+`https://....workers.dev` URL `wrangler deploy` prints.
 
 ## This is a multi-year curriculum, not a one-week course
 
@@ -1015,18 +1028,19 @@ the checks on the previous material" framing — real proof the
 performance-lookup fix above works with real data, not just in theory.
 119 tests pass, clean typecheck on both the app and `functions/`.
 
-**The "Your own books" panel now degrades honestly on the deployed
-site**, same as Tutor Chat already does — Adrian hit a raw Firebase
-Storage error trying it there (`storage/unknown`), reproduced locally to
-rule out a real bug (same file uploaded cleanly), and confirmed he'd
-tested the deployed build, not localhost. The panel didn't have the same
-`CLOUD_FUNCTIONS_LIVE` check Tutor Chat's nav entry already uses for
-this identical constraint (Storage/Functions are local-emulator-only —
-see "Live deployment" above); it just let whatever Firebase's SDK threw
-reach the screen. Fixed in `src/ui/roadmap.ts`: skips the upload attempt
-entirely on a production build and explains plainly that this needs the
-local dev server, instead of surfacing an SDK error a learner has no way
-to act on.
+**The "Your own books" panel briefly degraded honestly on the deployed
+site, then stopped needing to at all.** Adrian first hit a raw Firebase
+Storage error trying it there (`storage/unknown`) — reproduced locally to
+rule out a real bug (same file uploaded cleanly), confirmed he'd tested
+the deployed build, not localhost, and the panel was given the same
+"skip the attempt, explain plainly" honest-degradation treatment Tutor
+Chat's nav entry already used for the same Storage/Functions-need-Blaze
+constraint. That was superseded the same day by the Cloudflare Worker +
+IndexedDB rearchitecture (see "Live deployment and card-free deployment"
+above) — book upload/analysis is now genuinely live on the deployed site,
+so this degradation path no longer exists in the code (the Firebase
+Storage error that started this is also structurally impossible now,
+since Storage isn't used for this at all anymore).
 
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

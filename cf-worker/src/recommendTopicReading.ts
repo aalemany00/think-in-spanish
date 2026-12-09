@@ -1,8 +1,5 @@
-import { HttpsError, onCall } from 'firebase-functions/v2/https'
-import { defineSecret } from 'firebase-functions/params'
-import { dialectAdjective } from './dialects'
+import type { Env } from './auth'
 
-const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
 const GROQ_MODEL = 'openai/gpt-oss-120b'
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
@@ -23,11 +20,9 @@ interface BookInput {
 interface RecommendTopicReadingRequest {
   topicTitle: string
   topicSummary: string
-  dialect: string
+  dialectAdjective: string
   level: string
-  /** Correct/total on the PREVIOUS topic's checks (the one the learner just finished) — not this topic's own, which by definition has none yet. Undefined if there's no previous topic or it hasn't been attempted. */
   performance?: { correct: number; total: number }
-  /** Pre-filtered client-side to kind textbook/workbook with a non-empty outline — never novels, never books with no detected structure. */
   books: BookInput[]
 }
 
@@ -78,7 +73,7 @@ function systemPrompt(req: RecommendTopicReadingRequest): string {
   return [
     `You are a thoughtful, efficient Spanish-learning coach picking what a learner should read from their own books`,
     `right before (or while reviewing) one specific roadmap topic — not a general book recommendation.`,
-    `They're learning ${dialectAdjective(req.dialect)} Spanish, self-assessed level "${req.level}".`,
+    `They're learning ${req.dialectAdjective} Spanish, self-assessed level "${req.level}".`,
     `The topic is "${req.topicTitle}": ${req.topicSummary}.`,
     performanceLine(req.performance),
     `Here are the learner's own uploaded textbooks/workbooks, each with a best-effort chapter outline`,
@@ -121,8 +116,8 @@ function parseModelResponse(raw: string, books: BookInput[]): RecommendTopicRead
   const rawSources = Array.isArray(record.sources) ? record.sources : []
   const sources: TopicReadingSource[] = rawSources
     .filter((s): s is Record<string, unknown> => !!s && typeof s === 'object')
-    .filter((s) => typeof s.bookId === 'string' && validBookIds.has(s.bookId))
-    .filter((s) => typeof s.chapterTitle === 'string' && s.chapterTitle.trim().length > 0)
+    .filter((s) => typeof s.bookId === 'string' && validBookIds.has(s.bookId as string))
+    .filter((s) => typeof s.chapterTitle === 'string' && (s.chapterTitle as string).trim().length > 0)
     .map((s) => ({
       bookId: s.bookId as string,
       chapterTitle: (s.chapterTitle as string).trim(),
@@ -132,45 +127,36 @@ function parseModelResponse(raw: string, books: BookInput[]): RecommendTopicRead
   return { recommendation, sources }
 }
 
-export const recommendTopicReading = onCall(
-  { secrets: [GROQ_API_KEY], timeoutSeconds: 60 },
-  async (request): Promise<RecommendTopicReadingResponse> => {
-    if (!request.auth) {
-      throw new HttpsError('unauthenticated', 'Sign in required.')
-    }
-    const data = request.data as RecommendTopicReadingRequest
-    if (!data?.topicTitle || !data.topicSummary || !Array.isArray(data.books)) {
-      throw new HttpsError('invalid-argument', 'topicTitle, topicSummary, and books are required.')
-    }
-    // No eligible books at all — an honest, free, instant answer, no Groq
-    // call needed (saves a free-tier request for the common case of a
-    // learner with no textbooks/workbooks uploaded yet).
-    if (data.books.length === 0) {
-      return { recommendation: "You haven't uploaded a textbook or workbook yet that fits this topic.", sources: [] }
-    }
+export async function handleRecommendTopicReading(request: Request, env: Env): Promise<Response> {
+  const data = (await request.json()) as RecommendTopicReadingRequest
+  if (!data?.topicTitle || !data.topicSummary || !Array.isArray(data.books)) {
+    return Response.json({ error: 'topicTitle, topicSummary, and books are required.' }, { status: 400 })
+  }
+  // No eligible books at all — an honest, free, instant answer, no Groq
+  // call needed (saves a free-tier request for the common case of a
+  // learner with no textbooks/workbooks uploaded yet).
+  if (data.books.length === 0) {
+    return Response.json({ recommendation: "You haven't uploaded a textbook or workbook yet that fits this topic.", sources: [] })
+  }
 
-    const response = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${GROQ_API_KEY.value()}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [{ role: 'system', content: systemPrompt(data) }],
-        temperature: 0.4,
-        max_tokens: 1200,
-        response_format: { type: 'json_object' },
-      }),
-    })
+  const groqResponse = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role: 'system', content: systemPrompt(data) }],
+      temperature: 0.4,
+      max_tokens: 1200,
+      response_format: { type: 'json_object' },
+    }),
+  })
 
-    if (!response.ok) {
-      const errText = await response.text()
-      throw new HttpsError('internal', `Groq request failed: ${response.status} ${errText}`)
-    }
+  if (!groqResponse.ok) {
+    const errText = await groqResponse.text()
+    return Response.json({ error: `Groq request failed: ${groqResponse.status} ${errText}` }, { status: 502 })
+  }
 
-    const body = (await response.json()) as { choices: { message: { content: string } }[] }
-    const raw = body.choices[0]?.message?.content ?? '{}'
-    return parseModelResponse(raw, data.books)
-  },
-)
+  const body = (await groqResponse.json()) as { choices: { message: { content: string } }[] }
+  const raw = body.choices[0]?.message?.content ?? '{}'
+  return Response.json(parseModelResponse(raw, data.books))
+}

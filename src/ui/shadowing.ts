@@ -1,5 +1,4 @@
-import { httpsCallable } from 'firebase/functions'
-import { functions } from '../firebase.ts'
+import { callWorker } from '../data/workerClient.ts'
 import { completeShadowing } from '../logic/shadowing.ts'
 import { saveProfile } from '../data/profile.ts'
 import { dialectName } from '../logic/dialects.ts'
@@ -10,11 +9,6 @@ interface TtsResponse {
   audioBase64: string
   mimeType: string
 }
-
-const ttsSpeak = httpsCallable<{ text: string; dialect: string; phraseIndex?: number }, TtsResponse>(
-  functions,
-  'ttsSpeak',
-)
 
 // Session-only cache, keyed by phrase + dialect: a "shared" phrase is voiced
 // in whichever dialect the current learner picked, not one fixed accent, so
@@ -241,12 +235,11 @@ export function mountShadowing(
       // leaving one voice picked almost every time on a small phrase set.
       const dialectPhrases = shadowingPhrasesForDialect(profile.dialect)
       const phraseIndex = dialectPhrases.findIndex((p) => p.id === phrase.id)
-      const result = await ttsSpeak({
+      const { audioBase64, mimeType } = await callWorker<TtsResponse>('/ttsSpeak', {
         text: phrase.spanish,
         dialect: profile.dialect,
         ...(phraseIndex >= 0 ? { phraseIndex } : {}),
       })
-      const { audioBase64, mimeType } = result.data
       const byteChars = atob(audioBase64)
       const bytes = new Uint8Array(byteChars.length)
       for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i)

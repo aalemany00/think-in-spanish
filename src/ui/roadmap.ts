@@ -1,13 +1,16 @@
-import { httpsCallable } from 'firebase/functions'
-import { functions } from '../firebase.ts'
-import { CLOUD_FUNCTIONS_LIVE } from '../config.ts'
+import { callWorker } from '../data/workerClient.ts'
 import { addMyBook, deleteMyBook, getMyBooks, markBookAnalyzing, saveBookAssessment, saveBookAssessmentFailure } from '../data/myBooks.ts'
+import { getLocalFile } from '../data/localFiles.ts'
 import { getTopicReadingRec, saveTopicReadingRec } from '../data/topicReadingRecs.ts'
 import { knownCatalogNoteFor } from '../logic/bookCatalog.ts'
+import { extractBookText } from '../logic/bookText.ts'
+import { computeBookStats, sampleExcerpts } from '../logic/bookStats.ts'
+import { extractChapterOutline } from '../logic/bookOutline.ts'
 import { ROADMAP_LEVELS, type RoadmapTopic } from '../content/roadmap.ts'
 import { currentLevel, isLevelComplete } from '../logic/roadmap.ts'
+import { dialectAdjective } from '../logic/dialects.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
-import type { BookAssessment, BookKind, BookLevelFit, ChapterOutlineEntry, MyBook, TopicReadingRec, UserProfile } from '../types.ts'
+import type { BookAssessment, BookKind, BookLevelFit, MyBook, TopicReadingRec, UserProfile } from '../types.ts'
 
 const BOOK_KIND_LABELS: Record<BookKind, string> = {
   textbook: 'Textbook',
@@ -30,42 +33,10 @@ const LEVEL_FIT_LABELS: Record<BookLevelFit, string> = {
   too_advanced: '⏳ Not quite yet',
 }
 
-interface AnalyzeBookRequest {
-  storagePath: string
-  title: string
-  author?: string
-  kind: BookKind
-  dialect: string
-  level: string
-  focusAreas?: string[]
-  knownCatalogNote?: string
-  roadmapLevelTitles: string[]
-}
-
 interface AnalyzeBookResponse {
   levelFit: BookLevelFit
   recommendation: string
   roadmapFit?: string
-  stats: BookAssessment['stats']
-  usedOcr: boolean
-  outline: ChapterOutlineEntry[]
-}
-
-interface RecommendTopicReadingBookInput {
-  bookId: string
-  title: string
-  author?: string
-  kind: 'textbook' | 'workbook'
-  outline: ChapterOutlineEntry[]
-}
-
-interface RecommendTopicReadingRequest {
-  topicTitle: string
-  topicSummary: string
-  dialect: string
-  level: string
-  performance?: { correct: number; total: number }
-  books: RecommendTopicReadingBookInput[]
 }
 
 interface RecommendTopicReadingResponse {
@@ -97,11 +68,10 @@ interface RoadmapState {
  * A learner's own uploaded book, read end to end and judged against their
  * current level — not a per-topic page citation anymore (that design read
  * as busywork; see CLAUDE.md "A real copyright boundary, revisited"). The
- * book's own text is read transiently, server-side, to produce one written
- * assessment; it's never stored or displayed, only the assessment is.
- * Storage itself isn't enabled on the real deployed project yet (see
- * firebase.ts), so — same as the pre-cataloged Library — this only
- * actually works against the local emulator until that changes.
+ * file itself lives only in this device's IndexedDB (src/data/localFiles.ts)
+ * — its text is extracted right here in the browser and sent only as far
+ * as the Cloudflare Worker relay for one written assessment; the file
+ * itself, and its full extracted text, are never uploaded anywhere.
  */
 export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: () => void): void {
   const state: RoadmapState = {
@@ -117,9 +87,6 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     topicReadingRecs: {},
     loadingTopicReadingIds: new Set(),
   }
-
-  const analyzeBookFn = httpsCallable<AnalyzeBookRequest, AnalyzeBookResponse>(functions, 'analyzeBook')
-  const recommendReadingFn = httpsCallable<RecommendTopicReadingRequest, RecommendTopicReadingResponse>(functions, 'recommendTopicReading')
 
   async function refresh() {
     try {
@@ -137,25 +104,39 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     render()
     try {
       await markBookAnalyzing(profile.uid, book.id)
+      const blob = await getLocalFile(book.localFileKey)
+      if (!blob) throw new Error("Couldn't find this book's file on this device — it may have only been uploaded on a different device or browser.")
+
+      // Reading, stats, excerpt sampling, and the chapter outline all run
+      // right here in the browser now (see src/logic/bookText.ts/
+      // bookStats.ts/bookOutline.ts) — the Worker relay never sees the
+      // book's file at all, only the already-extracted text. Novels never
+      // get an outline (never a recommendation source — see BookKind).
+      const extracted = await extractBookText(blob)
+      const stats = computeBookStats(extracted.text)
+      const excerpts = sampleExcerpts(extracted.pages)
+      const outline = book.kind === 'novel' ? [] : extractChapterOutline(extracted.pages)
+
       const roadmapLevelTitles = [...ROADMAP_LEVELS].sort((a, b) => a.order - b.order).map((l) => l.title)
-      const result = await analyzeBookFn({
-        storagePath: book.storagePath,
+      const result = await callWorker<AnalyzeBookResponse>('/analyzeBook', {
         title: book.title,
         author: book.author,
         kind: book.kind,
-        dialect: profile.dialect,
+        dialectAdjective: dialectAdjective(profile.dialect),
         level: profile.level.replace('_', ' '),
         focusAreas: focusAreaLabels(profile),
         knownCatalogNote: knownCatalogNoteFor(book.title),
         roadmapLevelTitles,
+        stats,
+        excerpts,
       })
       const assessment: BookAssessment = {
-        levelFit: result.data.levelFit,
-        recommendation: result.data.recommendation,
-        roadmapFit: result.data.roadmapFit,
-        stats: result.data.stats,
-        usedOcr: result.data.usedOcr,
-        outline: result.data.outline,
+        levelFit: result.levelFit,
+        recommendation: result.recommendation,
+        roadmapFit: result.roadmapFit,
+        stats,
+        usedOcr: extracted.usedOcr,
+        outline,
         analyzedAt: new Date().toISOString(),
       }
       await saveBookAssessment(profile.uid, book.id, assessment)
@@ -216,10 +197,10 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
         render()
         return
       }
-      const result = await recommendReadingFn({
+      const result = await callWorker<RecommendTopicReadingResponse>('/recommendTopicReading', {
         topicTitle: topic.title,
         topicSummary: topic.summary,
-        dialect: profile.dialect,
+        dialectAdjective: dialectAdjective(profile.dialect),
         level: profile.level.replace('_', ' '),
         performance,
         books: books.map((b) => ({
@@ -232,8 +213,8 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
       })
       const rec: TopicReadingRec = {
         topicId: topic.id,
-        recommendation: result.data.recommendation,
-        sources: result.data.sources.map((s) => ({
+        recommendation: result.recommendation,
+        sources: result.sources.map((s) => ({
           ...s,
           bookTitle: books.find((b) => b.id === s.bookId)?.title ?? s.bookId,
         })),
@@ -309,22 +290,6 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
   }
 
   function renderMyBooks(): string {
-    if (!CLOUD_FUNCTIONS_LIVE) {
-      // Same root cause, and same "say so plainly" answer, as Tutor Chat/
-      // Shadowing's real voices (see CLAUDE.md "Live deployment" — no Blaze
-      // plan, so Storage and the Groq-backed analysis Functions only exist
-      // against the local emulators). Uploading here would always fail
-      // regardless of file size — caught live (a real upload attempt on the
-      // deployed site surfaced Firebase's raw "storage/unknown" error, not
-      // this message) — so this skips the attempt entirely rather than
-      // showing an SDK error a learner has no way to act on.
-      return `
-        <div class="note-card" style="margin-bottom:16px;">
-          <div class="small-label">Your own books</div>
-          <p class="quiet" style="margin:4px 0 0;">Uploading a book and reading it only runs against the local dev server right now — file storage and the AI reading both need a backend this deployed site doesn't have. Run it locally with <code>npm run dev</code> + <code>npm run emulators</code> to use it.</p>
-        </div>
-      `
-    }
     return `
       <div class="note-card" style="margin-bottom:16px;">
         <div class="small-label">Your own books</div>

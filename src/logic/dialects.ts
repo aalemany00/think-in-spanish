@@ -72,6 +72,40 @@ export function dialectName(id: DialectId): string {
   return DIALECTS.find((d) => d.id === id)?.name ?? id
 }
 
+/**
+ * How the AI tutor prompt names a learner's dialect (e.g. "Puerto Rican
+ * Spanish", not "Puerto Rico Spanish") — resolved here, client-side, and
+ * sent to the Cloudflare Worker relay (`cf-worker/`) as a plain string,
+ * rather than duplicating this table inside the Worker's own package.
+ */
+const DIALECT_ADJECTIVES: Record<DialectId, string> = {
+  ar: 'Argentine',
+  bo: 'Bolivian',
+  cl: 'Chilean',
+  co: 'Colombian',
+  cr: 'Costa Rican',
+  cu: 'Cuban',
+  do: 'Dominican',
+  ec: 'Ecuadorian',
+  sv: 'Salvadoran',
+  gq: 'Equatoguinean',
+  gt: 'Guatemalan',
+  hn: 'Honduran',
+  mx: 'Mexican',
+  ni: 'Nicaraguan',
+  pa: 'Panamanian',
+  py: 'Paraguayan',
+  pe: 'Peruvian',
+  pr: 'Puerto Rican',
+  es: 'Peninsular (Spain)',
+  uy: 'Uruguayan',
+  ve: 'Venezuelan',
+}
+
+export function dialectAdjective(id: DialectId): string {
+  return DIALECT_ADJECTIVES[id] ?? 'standard Latin American'
+}
+
 /** Groups the 21 for a scannable picker instead of one flat list of 21. */
 export const DIALECT_REGIONS: { region: string; ids: DialectId[] }[] = [
   { region: 'Spain', ids: ['es'] },

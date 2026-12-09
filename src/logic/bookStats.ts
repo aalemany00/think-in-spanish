@@ -28,8 +28,7 @@ const EXCERPT_WORDS = 450
 /**
  * Evenly-spread excerpts across the whole book (not just its opening pages)
  * — this is how "read in its entirety" stays true for the part Groq
- * actually sees, within a free-tier-safe token budget. See bookAnalysis.ts
- * for why this isn't literally the full text.
+ * actually sees, within a free-tier-safe token budget.
  */
 export function sampleExcerpts(pages: string[]): string[] {
   const nonEmpty = pages.map((p) => p.trim()).filter((p) => p.length > 0)

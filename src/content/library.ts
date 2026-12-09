@@ -2,13 +2,15 @@
  * Catalog for the personal textbook/resource library — see LOG.md
  * 2026-12-02 "Problem #4". Every file here lives under `resources/` on
  * Adrian's own machine (gitignored, never committed — see that folder's own
- * README) and gets uploaded separately to Firebase Storage, scoped to his
- * own uid (see `storage.rules`). This catalog only holds metadata +
- * relative paths; `src/data/library.ts` resolves each path to a real,
- * per-user download URL at runtime. `storagePath` must exactly match that
- * file's path relative to `resources/` — `scripts/uploadLibrary.mjs` walks
- * that same folder, so the two always agree by construction as long as
- * neither drifts from the real filenames on disk.
+ * README). Rather than uploading these anywhere, the Library page
+ * (`src/ui/library.ts`) loads them straight from a local file picker into
+ * this device's own IndexedDB (`src/data/library.ts`/`src/data/
+ * localFiles.ts`) — a 2026-12-09 simplification, Adrian's own idea
+ * ("the site can store those files on the machine uploading them"), in
+ * place of an earlier Firebase Storage design. This catalog only holds
+ * metadata + relative paths; `storagePath`'s last path segment must exactly
+ * match the real file's name on disk, since that's what the file picker
+ * matches against (see `loadLibraryFiles`).
  *
  * `license` is shown honestly in the UI, same "graded, not oversold"
  * standard as Immersion's evidence tags:
@@ -17,7 +19,7 @@
  * - 'copyrighted'    — a real, commercially published or copyrighted work;
  *                      this library exists so it's never committed to this
  *                      public repo (see root `.gitignore`), only ever
- *                      reachable from Adrian's own signed-in account.
+ *                      loaded from Adrian's own local files, never shared.
  */
 export type LibraryLicense = 'oer' | 'public-domain' | 'copyrighted'
 

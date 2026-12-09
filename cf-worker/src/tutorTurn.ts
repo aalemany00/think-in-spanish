@@ -1,16 +1,5 @@
-import { HttpsError, onCall } from 'firebase-functions/v2/https'
-import { defineSecret } from 'firebase-functions/params'
-import { dialectAdjective } from './dialects'
+import type { Env } from './auth'
 
-export { ttsSpeak } from './tts'
-export { analyzeBook } from './bookAnalysis'
-export { recommendTopicReading } from './topicReading'
-
-const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
-
-// Chosen over Gemini's free tier for the tutor: see CLAUDE.md "AI tutor:
-// provider choice" — comparable Spanish-language quality, no inference-data
-// retention by default, and free with published rate limits.
 const GROQ_MODEL = 'openai/gpt-oss-120b'
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
@@ -20,11 +9,11 @@ interface ChatTurn {
 }
 
 interface TutorTurnRequest {
-  dialect: string
+  // Pre-resolved client-side (src/logic/dialects.ts) rather than re-derived
+  // here from a raw dialect id — the client already has this table, so
+  // there's nothing worth a second copy of it in this relay.
+  dialectAdjective: string
   messages: ChatTurn[]
-  // Human-readable, already resolved from the profile client-side (e.g.
-  // "false beginner", "I freeze up mid-conversation") — keeps this
-  // function free of duplicating the onboarding option registries.
   level?: string
   focusAreas?: string[]
 }
@@ -41,7 +30,7 @@ interface TutorTurnResponse {
 
 function systemPrompt(req: TutorTurnRequest): string {
   const lines = [
-    `You are a warm, encouraging Spanish conversation tutor speaking ${dialectAdjective(req.dialect)} Spanish.`,
+    `You are a warm, encouraging Spanish conversation tutor speaking ${req.dialectAdjective} Spanish.`,
     'The learner can read some Spanish but struggles to produce it in real conversation — they want to think in',
     'Spanish instead of translating in their head. Reply mostly in Spanish, one level above what they just used.',
     'Keep replies short (2-4 sentences), plain conversational text with no markdown formatting.',
@@ -65,23 +54,14 @@ function systemPrompt(req: TutorTurnRequest): string {
   return lines.join(' ')
 }
 
-/**
- * Plain-code boundary: the model decides what counts as a mistake and how
- * to phrase the card, but never gets to write straight to Firestore (see
- * src/data/srsCards.ts on the client) — this is the first checkpoint,
- * rejecting anything that isn't the exact shape expected rather than
- * trusting the model's JSON blindly.
- */
+/** Plain-code boundary, same as before this moved off Firebase Functions: never trust the model's JSON blindly. */
 function parseModelResponse(raw: string): TutorTurnResponse {
   let obj: unknown
   try {
     obj = JSON.parse(raw)
   } catch {
-    // Model didn't return valid JSON — still show the learner something
-    // instead of failing the whole turn; just no flashcards this time.
     return { reply: raw, corrections: [] }
   }
-
   const record = obj as Record<string, unknown>
   const reply = typeof record.reply === 'string' ? record.reply : raw
   const rawCorrections = Array.isArray(record.corrections) ? record.corrections : []
@@ -96,46 +76,38 @@ function parseModelResponse(raw: string): TutorTurnResponse {
         (c as TutorCorrection).back.trim().length > 0,
     )
     .map((c) => ({ front: c.front.trim(), back: c.back.trim() }))
-
   return { reply, corrections }
 }
 
-export const tutorTurn = onCall({ secrets: [GROQ_API_KEY] }, async (request) => {
-  if (!request.auth) {
-    throw new HttpsError('unauthenticated', 'Sign in required.')
+export async function handleTutorTurn(request: Request, env: Env): Promise<Response> {
+  const data = (await request.json()) as TutorTurnRequest
+  if (!data?.dialectAdjective || !Array.isArray(data.messages) || data.messages.length === 0) {
+    return Response.json({ error: 'dialectAdjective and a non-empty messages array are required.' }, { status: 400 })
   }
 
-  const data = request.data as TutorTurnRequest
-  if (!data?.dialect || !Array.isArray(data.messages) || data.messages.length === 0) {
-    throw new HttpsError('invalid-argument', 'dialect and a non-empty messages array are required.')
-  }
-
-  const response = await fetch(GROQ_URL, {
+  const groqResponse = await fetch(GROQ_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${GROQ_API_KEY.value()}`,
-    },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
     body: JSON.stringify({
       model: GROQ_MODEL,
       messages: [{ role: 'system', content: systemPrompt(data) }, ...data.messages],
       temperature: 0.6,
       // gpt-oss-120b is a reasoning model — it spends hidden "thinking"
       // tokens before emitting the final JSON, and those count against this
-      // limit too. 500 was too tight: found live, failing consistently with
-      // "Failed to validate JSON" / "max completion tokens reached before
-      // generating a valid document" once the reasoning alone used it up.
+      // limit too. 500 was too tight: found live on the Firebase Functions
+      // version of this relay, failing consistently with "Failed to
+      // validate JSON" once the reasoning alone used it up.
       max_tokens: 2000,
       response_format: { type: 'json_object' },
     }),
   })
 
-  if (!response.ok) {
-    const errText = await response.text()
-    throw new HttpsError('internal', `Groq request failed: ${response.status} ${errText}`)
+  if (!groqResponse.ok) {
+    const errText = await groqResponse.text()
+    return Response.json({ error: `Groq request failed: ${groqResponse.status} ${errText}` }, { status: 502 })
   }
 
-  const body = (await response.json()) as { choices: { message: { content: string } }[] }
+  const body = (await groqResponse.json()) as { choices: { message: { content: string } }[] }
   const raw = body.choices[0]?.message?.content ?? '{}'
-  return parseModelResponse(raw)
-})
+  return Response.json(parseModelResponse(raw))
+}

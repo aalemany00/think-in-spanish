@@ -158,8 +158,8 @@ export interface MyBook {
   id: string
   title: string
   author?: string
-  /** Relative to `users/{uid}/library/` in Storage, same convention as src/content/library.ts's pre-cataloged files. */
-  storagePath: string
+  /** Key into src/data/localFiles.ts's IndexedDB store — the file itself lives only on this device (see CLAUDE.md "Card-free deployment"), this doc is just its metadata, synced normally via Firestore. */
+  localFileKey: string
   uploadedAt: string
   kind: BookKind
   assessmentStatus: BookAssessmentStatus
