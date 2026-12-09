@@ -1,7 +1,7 @@
 import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from 'firebase/firestore'
 import { deleteObject, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from '../firebase.ts'
-import type { BookAssessment, MyBook } from '../types.ts'
+import type { BookAssessment, BookKind, MyBook } from '../types.ts'
 
 function myBooksCollection(uid: string) {
   return collection(db, 'users', uid, 'myBooks')
@@ -12,13 +12,14 @@ export async function addMyBook(
   uid: string,
   title: string,
   author: string | undefined,
+  kind: BookKind,
   file: File,
   now: Date = new Date(),
 ): Promise<string> {
   const docRef = doc(myBooksCollection(uid))
   const storagePath = `my-books/${docRef.id}-${file.name}`
   await uploadBytes(ref(storage, `users/${uid}/library/${storagePath}`), file)
-  const book: Omit<MyBook, 'id'> = { title, author, storagePath, uploadedAt: now.toISOString(), assessmentStatus: 'not_started' }
+  const book: Omit<MyBook, 'id'> = { title, author, storagePath, uploadedAt: now.toISOString(), kind, assessmentStatus: 'not_started' }
   await setDoc(docRef, book)
   return docRef.id
 }

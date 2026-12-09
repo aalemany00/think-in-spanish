@@ -1,11 +1,18 @@
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
 import { addMyBook, deleteMyBook, getMyBooks, markBookAnalyzing, saveBookAssessment, saveBookAssessmentFailure } from '../data/myBooks.ts'
+import { getTopicReadingRec, saveTopicReadingRec } from '../data/topicReadingRecs.ts'
 import { knownCatalogNoteFor } from '../logic/bookCatalog.ts'
 import { ROADMAP_LEVELS, type RoadmapTopic } from '../content/roadmap.ts'
 import { currentLevel, isLevelComplete } from '../logic/roadmap.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
-import type { BookAssessment, BookLevelFit, MyBook, UserProfile } from '../types.ts'
+import type { BookAssessment, BookKind, BookLevelFit, ChapterOutlineEntry, MyBook, TopicReadingRec, UserProfile } from '../types.ts'
+
+const BOOK_KIND_LABELS: Record<BookKind, string> = {
+  textbook: 'Textbook',
+  workbook: 'Workbook',
+  novel: 'Novel or reading book',
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
@@ -26,6 +33,7 @@ interface AnalyzeBookRequest {
   storagePath: string
   title: string
   author?: string
+  kind: BookKind
   dialect: string
   level: string
   focusAreas?: string[]
@@ -39,6 +47,29 @@ interface AnalyzeBookResponse {
   roadmapFit?: string
   stats: BookAssessment['stats']
   usedOcr: boolean
+  outline: ChapterOutlineEntry[]
+}
+
+interface RecommendTopicReadingBookInput {
+  bookId: string
+  title: string
+  author?: string
+  kind: 'textbook' | 'workbook'
+  outline: ChapterOutlineEntry[]
+}
+
+interface RecommendTopicReadingRequest {
+  topicTitle: string
+  topicSummary: string
+  dialect: string
+  level: string
+  performance?: { correct: number; total: number }
+  books: RecommendTopicReadingBookInput[]
+}
+
+interface RecommendTopicReadingResponse {
+  recommendation: string
+  sources: { bookId: string; chapterTitle: string; pageRange: string; hasPracticeProblems: boolean }[]
 }
 
 interface RoadmapState {
@@ -48,10 +79,17 @@ interface RoadmapState {
   // Upload form
   newBookTitle: string
   newBookAuthor: string
+  newBookKind: BookKind
   selectedFile: File | null
   uploading: boolean
   // Book ids currently mid-analysis — a Set so more than one can run at once
   analyzingBookIds: Set<string>
+  // Per-topic reading recommendations, keyed by topic id — undefined means
+  // "not loaded this session yet" (triggers a lazy fetch-or-compute); a
+  // loaded TopicReadingRec may still have an empty `sources` array (an
+  // honest "nothing fits well" answer), which is not the same as undefined.
+  topicReadingRecs: Record<string, TopicReadingRec | undefined>
+  loadingTopicReadingIds: Set<string>
 }
 
 /**
@@ -71,12 +109,16 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     error: null,
     newBookTitle: '',
     newBookAuthor: '',
+    newBookKind: 'textbook',
     selectedFile: null,
     uploading: false,
     analyzingBookIds: new Set(),
+    topicReadingRecs: {},
+    loadingTopicReadingIds: new Set(),
   }
 
   const analyzeBookFn = httpsCallable<AnalyzeBookRequest, AnalyzeBookResponse>(functions, 'analyzeBook')
+  const recommendReadingFn = httpsCallable<RecommendTopicReadingRequest, RecommendTopicReadingResponse>(functions, 'recommendTopicReading')
 
   async function refresh() {
     try {
@@ -99,6 +141,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
         storagePath: book.storagePath,
         title: book.title,
         author: book.author,
+        kind: book.kind,
         dialect: profile.dialect,
         level: profile.level.replace('_', ' '),
         focusAreas: focusAreaLabels(profile),
@@ -111,6 +154,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
         roadmapFit: result.data.roadmapFit,
         stats: result.data.stats,
         usedOcr: result.data.usedOcr,
+        outline: result.data.outline,
         analyzedAt: new Date().toISOString(),
       }
       await saveBookAssessment(profile.uid, book.id, assessment)
@@ -120,6 +164,123 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
       state.analyzingBookIds.delete(book.id)
       await refresh()
     }
+  }
+
+  /** Novels are never a source (Adrian: "for normal books for reading, no need for recommendations") — only a textbook/workbook with a successful, non-empty outline is actually useful to recommend from. */
+  function eligibleBooksForReading(): MyBook[] {
+    return state.myBooks.filter(
+      (b) => b.kind !== 'novel' && b.assessmentStatus === 'ready' && (b.assessment?.outline.length ?? 0) > 0,
+    )
+  }
+
+  /**
+   * The topic right before this one in the whole roadmap's order — not this
+   * topic itself. By definition the up-next topic has no recorded
+   * performance yet (that's why it needs a reading recommendation before
+   * attempting it); the real "how are they doing" signal is how they did on
+   * what they *just* finished, which shapes whether to prep lightly or
+   * reinforce first (see Adrian's own framing: "if you picked up a topic
+   * really quickly... if you're struggling, then it could have you reread").
+   */
+  function previousTopic(topic: RoadmapTopic): RoadmapTopic | undefined {
+    const allTopics = [...ROADMAP_LEVELS].sort((a, b) => a.order - b.order).flatMap((l) => l.topics)
+    const index = allTopics.findIndex((t) => t.id === topic.id)
+    return index > 0 ? allTopics[index - 1] : undefined
+  }
+
+  /** A fingerprint of everything that could change the right answer for this topic — if this still matches a cached rec, there's no need to call Groq again. */
+  function basisFor(books: MyBook[], performance: { correct: number; total: number } | undefined): string {
+    const bookPart = books
+      .map((b) => `${b.id}:${b.assessment?.analyzedAt}`)
+      .sort()
+      .join(',')
+    const perfPart = performance ? `${performance.correct}/${performance.total}` : 'none'
+    return `${bookPart}|${perfPart}`
+  }
+
+  async function ensureTopicReadingRec(topic: RoadmapTopic, force = false): Promise<void> {
+    if (!force && (state.topicReadingRecs[topic.id] !== undefined || state.loadingTopicReadingIds.has(topic.id))) return
+    if (force && state.loadingTopicReadingIds.has(topic.id)) return
+    const books = eligibleBooksForReading()
+    if (books.length === 0) return // nothing to recommend from — no network call needed
+    state.loadingTopicReadingIds.add(topic.id)
+    render()
+    try {
+      const priorLessonId = previousTopic(topic)?.lessonId
+      const performance = priorLessonId ? profile.lessonPerformance[priorLessonId] : undefined
+      const basis = basisFor(books, performance)
+      const cached = force ? null : await getTopicReadingRec(profile.uid, topic.id)
+      if (cached && cached.basis === basis) {
+        state.topicReadingRecs[topic.id] = cached
+        render()
+        return
+      }
+      const result = await recommendReadingFn({
+        topicTitle: topic.title,
+        topicSummary: topic.summary,
+        dialect: profile.dialect,
+        level: profile.level.replace('_', ' '),
+        performance,
+        books: books.map((b) => ({
+          bookId: b.id,
+          title: b.title,
+          author: b.author,
+          kind: b.kind as 'textbook' | 'workbook',
+          outline: b.assessment?.outline ?? [],
+        })),
+      })
+      const rec: TopicReadingRec = {
+        topicId: topic.id,
+        recommendation: result.data.recommendation,
+        sources: result.data.sources.map((s) => ({
+          ...s,
+          bookTitle: books.find((b) => b.id === s.bookId)?.title ?? s.bookId,
+        })),
+        basis,
+        computedAt: new Date().toISOString(),
+      }
+      await saveTopicReadingRec(profile.uid, topic.id, rec)
+      state.topicReadingRecs[topic.id] = rec
+    } catch (err) {
+      // An honest, non-blocking failure — the rest of the topic card still
+      // renders fine; just no reading recommendation this time.
+      state.topicReadingRecs[topic.id] = {
+        topicId: topic.id,
+        recommendation: `Couldn't generate a reading recommendation: ${err instanceof Error ? err.message : String(err)}`,
+        sources: [],
+        basis: '',
+        computedAt: new Date().toISOString(),
+      }
+    } finally {
+      state.loadingTopicReadingIds.delete(topic.id)
+      render()
+    }
+  }
+
+  function renderTopicReading(topic: RoadmapTopic): string {
+    const books = eligibleBooksForReading()
+    if (books.length === 0) return ''
+    if (state.loadingTopicReadingIds.has(topic.id)) {
+      return `<p class="quiet" style="margin:8px 0 0;">📚 Checking your books for what to read before this topic…</p>`
+    }
+    const rec = state.topicReadingRecs[topic.id]
+    if (!rec) return '' // not kicked off yet this render — ensureTopicReadingRec below will trigger it
+    return `
+      <div class="note-card" style="margin:8px 0 0;">
+        <div class="small-label">📚 Recommended reading</div>
+        <p style="margin:4px 0 4px;">${escapeHtml(rec.recommendation)}</p>
+        ${rec.sources
+          .map(
+            (s) => `
+          <p class="quiet" style="margin:0 0 2px; font-size:0.9em;">
+            — <strong>${escapeHtml(s.bookTitle)}</strong>: ${escapeHtml(s.chapterTitle)}${s.pageRange ? ` (${escapeHtml(s.pageRange)})` : ''}${s.hasPracticeProblems ? ' — includes practice problems' : ''}
+          </p>
+        `,
+          )
+          .join('')}
+        <button type="button" class="secondary" data-role="refresh-topic-reading" data-topic="${topic.id}" style="margin-top:6px;">Refresh</button>
+      </div>
+    `
   }
 
   function renderBookAssessment(book: MyBook): string {
@@ -162,6 +323,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
               <div style="margin:4px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line);">
                 <p style="margin:0;">
                   📖 <strong>${escapeHtml(b.title)}</strong>${b.author ? ` — ${escapeHtml(b.author)}` : ''}
+                  <span class="quiet" style="font-size:0.85em;">· ${escapeHtml(BOOK_KIND_LABELS[b.kind])}</span>
                   <button type="button" class="secondary" data-role="delete-book" data-book="${b.id}">Delete</button>
                 </p>
                 ${renderBookAssessment(b)}
@@ -180,6 +342,15 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
             <label class="field">
               <span>Author (optional)</span>
               <input type="text" data-role="new-book-author" value="${escapeHtml(state.newBookAuthor)}" />
+            </label>
+            <label class="field">
+              <span>What kind of book is this?</span>
+              <select data-role="new-book-kind">
+                ${(Object.keys(BOOK_KIND_LABELS) as BookKind[])
+                  .map((k) => `<option value="${k}" ${state.newBookKind === k ? 'selected' : ''}>${escapeHtml(BOOK_KIND_LABELS[k])}</option>`)
+                  .join('')}
+              </select>
+              <span class="quiet" style="font-size:0.85em;">Textbooks/workbooks can get per-topic reading recommendations below; novels only get the overall fit assessment above.</span>
             </label>
             <label class="field">
               <span>File</span>
@@ -203,6 +374,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
         <h3 style="margin:0 0 4px;">${escapeHtml(topic.title)}</h3>
         <p style="margin:0;">${escapeHtml(topic.summary)}</p>
         ${topic.resourceNote ? `<p class="quiet" style="margin:6px 0 0;">Deeper practice: ${escapeHtml(topic.resourceNote)}</p>` : ''}
+        ${isUpNext ? renderTopicReading(topic) : ''}
       </div>
     `
   }
@@ -261,15 +433,27 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
 
     root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
 
+    // Lazy, on-demand per-topic reading recommendation for the current
+    // up-next topic only — never precomputed for the whole roadmap.
+    // Deferred past this call stack (ensureTopicReadingRec runs synchronously
+    // up to its first await) so it can't trigger a reentrant render() call
+    // while this render() is still attaching its own listeners below, which
+    // would otherwise double every listener on the page.
+    if (upNextTopic) queueMicrotask(() => void ensureTopicReadingRec(upNextTopic))
+
     // --- Upload-a-book form ---
     const titleInput = root.querySelector<HTMLInputElement>('[data-role="new-book-title"]')
     const authorInput = root.querySelector<HTMLInputElement>('[data-role="new-book-author"]')
+    const kindSelect = root.querySelector<HTMLSelectElement>('[data-role="new-book-kind"]')
     const fileInput = root.querySelector<HTMLInputElement>('[data-role="new-book-file"]')
     titleInput?.addEventListener('input', () => {
       state.newBookTitle = titleInput.value
     })
     authorInput?.addEventListener('input', () => {
       state.newBookAuthor = authorInput.value
+    })
+    kindSelect?.addEventListener('change', () => {
+      state.newBookKind = kindSelect.value as BookKind
     })
     fileInput?.addEventListener('change', () => {
       state.selectedFile = fileInput.files?.[0] ?? null
@@ -285,10 +469,11 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
       state.uploading = true
       state.error = null
       render()
-      addMyBook(profile.uid, title, state.newBookAuthor.trim() || undefined, file)
+      addMyBook(profile.uid, title, state.newBookAuthor.trim() || undefined, state.newBookKind, file)
         .then(async (bookId) => {
           state.newBookTitle = ''
           state.newBookAuthor = ''
+          state.newBookKind = 'textbook'
           state.selectedFile = null
           state.uploading = false
           await refresh()
@@ -317,6 +502,13 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
       button.addEventListener('click', () => {
         const book = state.myBooks.find((b) => b.id === button.dataset.book)
         if (book) void runAnalysis(book)
+      })
+    })
+    root.querySelectorAll<HTMLButtonElement>('[data-role="refresh-topic-reading"]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const topicId = button.dataset.topic
+        const topic = sorted.flatMap((l) => l.topics).find((t) => t.id === topicId)
+        if (topic) void ensureTopicReadingRec(topic, true)
       })
     })
   }

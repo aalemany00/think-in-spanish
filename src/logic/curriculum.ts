@@ -7,6 +7,18 @@ export function nextLesson(available: Lesson[], completedLessonIds: string[]): L
   return available.find((lesson) => !completedLessonIds.includes(lesson.id)) ?? null
 }
 
+interface CompleteLessonOptions {
+  now?: Date
+  /**
+   * Correct/total on this attempt's checks — recorded even on a no-op
+   * re-completion (below), since it's real information about how the
+   * learner is doing *now*, not a progress grant. See UserProfile.lessonPerformance
+   * and src/ui/roadmap.ts's per-topic reading recommendations, the first
+   * feature to actually read this.
+   */
+  performance?: { correct: number; total: number }
+}
+
 /**
  * The actual wiring between finishing a lesson and the "strict early, free
  * later" principle: completing one doesn't just mark it done, it's the
@@ -16,17 +28,23 @@ export function nextLesson(available: Lesson[], completedLessonIds: string[]): L
 export function completeLesson(
   profile: UserProfile,
   lessonId: string,
-  now: Date = new Date(),
-): Pick<UserProfile, 'completedLessonIds' | 'lessonsCompleted' | 'proficiencyScore' | 'stage' | 'updatedAt'> {
+  options: CompleteLessonOptions = {},
+): Pick<UserProfile, 'completedLessonIds' | 'lessonsCompleted' | 'proficiencyScore' | 'stage' | 'updatedAt' | 'lessonPerformance'> {
+  const now = options.now ?? new Date()
+  const lessonPerformance = options.performance
+    ? { ...profile.lessonPerformance, [lessonId]: options.performance }
+    : profile.lessonPerformance
+
   if (profile.completedLessonIds.includes(lessonId)) {
-    // Already completed — a true no-op, not just a deduped id array, so a
-    // re-trigger can never grant progress twice.
+    // Already completed — a true no-op on progress, so a re-trigger can
+    // never grant progress twice; performance still updates above.
     return {
       completedLessonIds: profile.completedLessonIds,
       lessonsCompleted: profile.lessonsCompleted,
       proficiencyScore: profile.proficiencyScore,
       stage: profile.stage,
       updatedAt: profile.updatedAt,
+      lessonPerformance,
     }
   }
 
@@ -37,5 +55,6 @@ export function completeLesson(
     proficiencyScore,
     stage: computeStage(proficiencyScore),
     updatedAt: now.toISOString(),
+    lessonPerformance,
   }
 }

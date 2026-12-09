@@ -958,5 +958,62 @@ of every level's build (what was asked, what each fork was told, what the
 accuracy review found) — this section is the compressed, kept-current
 summary; LOG.md is the detailed history.
 
+## Per-topic reading recommendations, on top of the whole-book assessment
+
+A follow-on to the whole-book level-fit feature above, asked for directly:
+Adrian wanted the site to recommend, per roadmap topic, which chapters/
+pages (and practice problems) from his own uploaded books to read before
+or while working on that topic — not just a one-time whole-book verdict.
+Scoped with 3 questions before building (see `LOG.md`'s 2026-12-09 entry
+for the full answers): adaptive to real lesson performance, chapter/page
+citations only (never book prose — same copyright boundary as everywhere
+else in this project), computed on demand and cached rather than
+precomputed for all 45 topics.
+
+**Built:** `MyBook` gained a learner-picked `kind: 'textbook' | 'workbook'
+| 'novel'` field at upload — novels are never a recommendation source, by
+design, not AI inference. `functions/src/bookOutline.ts`
+(`extractChapterOutline`) is a new local, free heuristic (no AI call) that
+scans each page's own extracted text for heading-shaped lines and records
+only `{title, page, hasPracticeProblems}` — title/page only, never prose.
+`functions/src/topicReading.ts` (`recommendTopicReading`) is a new Cloud
+Function, called only for the learner's current up-next topic, never
+precomputed; its result is cached in Firestore
+(`topicReadingRecs/{topicId}`) behind a `basis` fingerprint so a later
+view only recomputes when something that could change the answer
+actually changed. `UserProfile.lessonPerformance` is a new field (the
+first place this app records lesson *performance*, not just completion)
+feeding a did-well/struggled/middle ratio-based framing into the prompt.
+`src/ui/roadmap.ts` renders this under the up-next topic only, with a
+"Refresh" button that force-bypasses the cache.
+
+**Two real bugs found and fixed, not just shipped on the first pass:**
+(1) the adaptive-performance lookup originally read the *up-next* topic's
+own performance, which is always undefined (it hasn't been attempted
+yet) — fixed to read the performance of the topic immediately before it
+in the roadmap's order, the actual "how did they just do" signal; (2) the
+local chapter-heading heuristic, tested against 5 real books before being
+trusted, initially produced genuinely wrong citations — a looser
+bare-number pattern mistook running page-number headers for chapter
+starts, and even the safer word-pattern-only version confidently cited a
+real book's own **Answer Key appendix** as if it were the chapter's real
+start (its "Chapter N" running header, reprinted before that chapter's
+answers). Fixed by dropping the looser pattern entirely and excluding any
+page whose own text carries an appendix-section marker ("Answer Key,"
+"Respuestas," "Index," etc.) from heading detection — an honest empty
+outline beats a wrong page citation, same principle this project applies
+everywhere else.
+
+**Verified live, end to end, with a real Groq call**: uploaded a real
+textbook, got back real chapter/page citations with the correct
+practice-problems flag, confirmed via network response (`200 OK`);
+confirmed the cache (a reload re-used the cached recommendation, no new
+call) and the force-refresh path (a new `200 OK` fired); then completed
+that lesson live with every check deliberately wrong (0/3) and confirmed
+the *next* topic's recommendation correctly opened with a "you missed
+the checks on the previous material" framing — real proof the
+performance-lookup fix above works with real data, not just in theory.
+119 tests pass, clean typecheck on both the app and `functions/`.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

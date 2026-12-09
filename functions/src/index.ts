@@ -4,6 +4,7 @@ import { dialectAdjective } from './dialects'
 
 export { ttsSpeak } from './tts'
 export { analyzeBook } from './bookAnalysis'
+export { recommendTopicReading } from './topicReading'
 
 const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
 

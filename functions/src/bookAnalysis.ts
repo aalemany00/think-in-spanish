@@ -4,6 +4,7 @@ import { defineSecret } from 'firebase-functions/params'
 import { dialectAdjective } from './dialects'
 import { extractBookText } from './bookText'
 import { computeBookStats, sampleExcerpts } from './bookStats'
+import { extractChapterOutline, type ChapterOutlineEntry } from './bookOutline'
 
 const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
 const GROQ_MODEL = 'openai/gpt-oss-120b'
@@ -11,11 +12,14 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
 export type BookLevelFit = 'too_easy' | 'good_fit' | 'stretch' | 'too_advanced'
 
+export type BookKind = 'textbook' | 'workbook' | 'novel'
+
 interface AnalyzeBookRequest {
   /** Relative to `users/{uid}/library/` in Storage — same convention as src/data/myBooks.ts. */
   storagePath: string
   title: string
   author?: string
+  kind: BookKind
   dialect: string
   /** Human-readable, already resolved client-side — same pattern tutorTurn's systemPrompt uses. */
   level: string
@@ -38,6 +42,7 @@ interface AnalyzeBookResponse {
     distinctWordCount: number
   }
   usedOcr: boolean
+  outline: ChapterOutlineEntry[]
 }
 
 function systemPrompt(req: AnalyzeBookRequest, excerpts: string[], stats: ReturnType<typeof computeBookStats>): string {
@@ -50,7 +55,7 @@ function systemPrompt(req: AnalyzeBookRequest, excerpts: string[], stats: Return
   }
   lines.push(
     `This course's roadmap, in order from easiest to hardest, is: ${req.roadmapLevelTitles.map((t, i) => `${i}. ${t}`).join(', ')}.`,
-    `The book is "${req.title}"${req.author ? ` by ${req.author}` : ''}.`,
+    `The book is "${req.title}"${req.author ? ` by ${req.author}` : ''}, which the learner says is a ${req.kind}.`,
     `Below are ${excerpts.length} excerpts sampled evenly across the ENTIRE book (its beginning, middle, and end — not just` +
       ` the opening pages), plus objective stats computed over the book's complete extracted text (not just these excerpts):` +
       ` ${stats.wordCount} words, ${stats.sentenceCount} sentences, average sentence length ${stats.averageSentenceLength.toFixed(1)}` +
@@ -76,7 +81,7 @@ function systemPrompt(req: AnalyzeBookRequest, excerpts: string[], stats: Return
 }
 
 /** Plain-code boundary, same as tutorTurn's parseModelResponse: never trust the model's JSON blindly. */
-function parseModelResponse(raw: string): Omit<AnalyzeBookResponse, 'stats' | 'usedOcr'> {
+function parseModelResponse(raw: string): Omit<AnalyzeBookResponse, 'stats' | 'usedOcr' | 'outline'> {
   let obj: unknown
   try {
     obj = JSON.parse(raw)
@@ -117,8 +122,9 @@ export const analyzeBook = onCall(
     }
     const uid = request.auth.uid
     const data = request.data as AnalyzeBookRequest
-    if (!data?.storagePath || !data.title || !Array.isArray(data.roadmapLevelTitles)) {
-      throw new HttpsError('invalid-argument', 'storagePath, title, and roadmapLevelTitles are required.')
+    const validKinds: BookKind[] = ['textbook', 'workbook', 'novel']
+    if (!data?.storagePath || !data.title || !Array.isArray(data.roadmapLevelTitles) || !validKinds.includes(data.kind)) {
+      throw new HttpsError('invalid-argument', 'storagePath, title, kind, and roadmapLevelTitles are required.')
     }
     // Same per-uid boundary as firestore.rules/storage.rules — this function
     // uses the Admin SDK (bypasses those rules by design), so it has to
@@ -140,6 +146,10 @@ export const analyzeBook = onCall(
     }
 
     const stats = computeBookStats(extracted.text)
+    // Novels never feed per-topic reading recommendations (src/ui/roadmap.ts
+    // only ever draws those from textbooks/workbooks) — skip the extra local
+    // work rather than build and store structure nothing will ever read.
+    const outline = data.kind === 'novel' ? [] : extractChapterOutline(extracted.pages)
     const excerpts = sampleExcerpts(extracted.pages)
     if (excerpts.length === 0) {
       throw new HttpsError(
@@ -178,6 +188,6 @@ export const analyzeBook = onCall(
     const raw = body.choices[0]?.message?.content ?? '{}'
     const parsed = parseModelResponse(raw)
 
-    return { ...parsed, stats, usedOcr: extracted.usedOcr }
+    return { ...parsed, stats, usedOcr: extracted.usedOcr, outline }
   },
 )

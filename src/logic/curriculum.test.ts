@@ -57,6 +57,7 @@ const baseProfile: UserProfile = {
   completedCultureIds: [],
   completedTranslationIds: [],
   immersionCompleted: false,
+  lessonPerformance: {},
   streakCount: 0,
   lastActiveDate: '2026-11-27',
   createdAt: '2026-11-27T00:00:00.000Z',
@@ -175,7 +176,7 @@ describe('completeLesson', () => {
   const now = new Date('2026-11-27T12:00:00.000Z')
 
   it('adds the lesson id, bumps lessonsCompleted and the score', () => {
-    const patch = completeLesson(baseProfile, 'ser-vs-tener', now)
+    const patch = completeLesson(baseProfile, 'ser-vs-tener', { now })
     expect(patch.completedLessonIds).toEqual(['ser-vs-tener'])
     expect(patch.lessonsCompleted).toBe(1)
     expect(patch.proficiencyScore).toBe(39)
@@ -183,8 +184,8 @@ describe('completeLesson', () => {
   })
 
   it('flips guided to open once a second lesson pushes the score past the threshold', () => {
-    const afterFirst = completeLesson(baseProfile, 'ser-vs-tener', now)
-    const afterSecond = completeLesson({ ...baseProfile, ...afterFirst }, 'present-tense-three-families', now)
+    const afterFirst = completeLesson(baseProfile, 'ser-vs-tener', { now })
+    const afterSecond = completeLesson({ ...baseProfile, ...afterFirst }, 'present-tense-three-families', { now })
     expect(afterSecond.proficiencyScore).toBe(43)
     expect(afterSecond.stage).toBe('open')
     expect(afterSecond.completedLessonIds).toEqual(['ser-vs-tener', 'present-tense-three-families'])
@@ -192,9 +193,16 @@ describe('completeLesson', () => {
 
   it("doesn't double-count a lesson completed twice", () => {
     const already = { ...baseProfile, completedLessonIds: ['ser-vs-tener'], lessonsCompleted: 1, proficiencyScore: 39 }
-    const patch = completeLesson(already, 'ser-vs-tener', now)
+    const patch = completeLesson(already, 'ser-vs-tener', { now })
     expect(patch.completedLessonIds).toEqual(['ser-vs-tener'])
     expect(patch.lessonsCompleted).toBe(1)
+    expect(patch.proficiencyScore).toBe(39)
+  })
+
+  it('records lesson performance even on a no-op re-completion', () => {
+    const already = { ...baseProfile, completedLessonIds: ['ser-vs-tener'], lessonsCompleted: 1, proficiencyScore: 39 }
+    const patch = completeLesson(already, 'ser-vs-tener', { now, performance: { correct: 2, total: 3 } })
+    expect(patch.lessonPerformance).toEqual({ 'ser-vs-tener': { correct: 2, total: 3 } })
     expect(patch.proficiencyScore).toBe(39)
   })
 })

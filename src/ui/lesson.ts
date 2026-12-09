@@ -162,7 +162,8 @@ export function mountLesson(
       state.error = null
       render()
 
-      const patch = completeLesson(profile, lesson.id)
+      const correct = state.checks.filter((cs, i) => cs.revealed && checkAnswerMatches(cs.input, lesson.checks[i])).length
+      const patch = completeLesson(profile, lesson.id, { performance: { correct, total: lesson.checks.length } })
       const combinedProduction = state.productions.map((p) => p.trim()).join('\n\n')
       saveProfile(profile.uid, patch)
         .then(() => {

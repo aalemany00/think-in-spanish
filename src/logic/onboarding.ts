@@ -45,6 +45,7 @@ export function computeInitialProfile(
     completedCultureIds: [],
     completedTranslationIds: [],
     immersionCompleted: false,
+    lessonPerformance: {},
     streakCount: 0,
     lastActiveDate: nowIso.slice(0, 10),
     createdAt: nowIso,
