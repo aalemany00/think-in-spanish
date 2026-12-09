@@ -127,10 +127,12 @@ export interface JournalEntry {
 
 /**
  * A book the learner uploaded themselves (their own purchased copy) — never
- * this app's content. Only metadata + a per-uid Storage path are ever
- * stored; the book's own text is never extracted, read, or copied into this
- * app. See CLAUDE.md "A real copyright boundary" for why this exists
- * instead of baking any textbook's real prose into roadmap.ts/lessons.ts.
+ * this app's content. Only metadata + a per-uid Storage path are stored
+ * permanently; the book's own text is read transiently (server-side, during
+ * analysis) to produce `assessment` below, but never stored or displayed —
+ * see CLAUDE.md "A real copyright boundary, revisited" for the full
+ * reasoning behind this design (whole-book fit assessment instead of
+ * per-topic page links).
  */
 export interface MyBook {
   id: string
@@ -139,11 +141,40 @@ export interface MyBook {
   /** Relative to `users/{uid}/library/` in Storage, same convention as src/content/library.ts's pre-cataloged files. */
   storagePath: string
   uploadedAt: string
+  assessmentStatus: BookAssessmentStatus
+  assessment?: BookAssessment
+  /** Set only when assessmentStatus is 'failed' — shown honestly instead of silently retrying forever. */
+  assessmentError?: string
 }
 
-/** Links one roadmap topic to a page in one of the learner's own uploaded books — a citation, never the book's text. */
-export interface BookLink {
-  topicId: string
-  bookId: string
-  page: number
+export type BookAssessmentStatus = 'not_started' | 'analyzing' | 'ready' | 'failed'
+
+/** How a book sits relative to the learner's current level, right now — not a fixed property of the book itself. */
+export type BookLevelFit = 'too_easy' | 'good_fit' | 'stretch' | 'too_advanced'
+
+/**
+ * The result of reading a learner's uploaded book end to end and judging
+ * where it fits in their journey. `stats` are computed over the book's
+ * *entire* extracted text (free, deterministic, no AI) — `recommendation`
+ * is written by the Groq tutor model from a representative spread of real
+ * excerpts plus those full-book stats, not a skim of page one (see
+ * `functions/src/bookAnalysis.ts` for the actual read strategy and why it
+ * isn't literally "send the whole book to the model").
+ */
+export interface BookAssessment {
+  levelFit: BookLevelFit
+  /** The written recommendation itself — how to use (or not yet use) this specific book. */
+  recommendation: string
+  /** A rough matching roadmap level/range, when the content clearly lines up with one (e.g. "around Level 2-3"). */
+  roadmapFit?: string
+  stats: {
+    wordCount: number
+    sentenceCount: number
+    averageSentenceLength: number
+    averageWordLength: number
+    distinctWordCount: number
+  }
+  /** Whether this book had no real text layer and had to be read via OCR instead. */
+  usedOcr: boolean
+  analyzedAt: string // ISO datetime
 }

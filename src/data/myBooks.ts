@@ -1,7 +1,7 @@
 import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from 'firebase/firestore'
 import { deleteObject, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from '../firebase.ts'
-import type { MyBook } from '../types.ts'
+import type { BookAssessment, MyBook } from '../types.ts'
 
 function myBooksCollection(uid: string) {
   return collection(db, 'users', uid, 'myBooks')
@@ -18,9 +18,22 @@ export async function addMyBook(
   const docRef = doc(myBooksCollection(uid))
   const storagePath = `my-books/${docRef.id}-${file.name}`
   await uploadBytes(ref(storage, `users/${uid}/library/${storagePath}`), file)
-  const book: Omit<MyBook, 'id'> = { title, author, storagePath, uploadedAt: now.toISOString() }
+  const book: Omit<MyBook, 'id'> = { title, author, storagePath, uploadedAt: now.toISOString(), assessmentStatus: 'not_started' }
   await setDoc(docRef, book)
   return docRef.id
+}
+
+/** Marks a book as mid-analysis — set before calling the analyzeBook Cloud Function so a reload shows "analyzing" instead of silently resetting to "not started". */
+export async function markBookAnalyzing(uid: string, bookId: string): Promise<void> {
+  await setDoc(doc(myBooksCollection(uid), bookId), { assessmentStatus: 'analyzing' }, { merge: true })
+}
+
+export async function saveBookAssessment(uid: string, bookId: string, assessment: BookAssessment): Promise<void> {
+  await setDoc(doc(myBooksCollection(uid), bookId), { assessmentStatus: 'ready', assessment }, { merge: true })
+}
+
+export async function saveBookAssessmentFailure(uid: string, bookId: string, error: string): Promise<void> {
+  await setDoc(doc(myBooksCollection(uid), bookId), { assessmentStatus: 'failed', assessmentError: error }, { merge: true })
 }
 
 export async function getMyBooks(uid: string): Promise<MyBook[]> {

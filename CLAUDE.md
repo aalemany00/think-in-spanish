@@ -833,37 +833,91 @@ the book's text. Chapter titles are fine to reference (citation-level
 information); the books' actual prose is not. `resourceNote` fields in
 `roadmap.ts` are coarse citations today, not page-accurate yet.
 
-**Built 2026-12-09.** `src/types.ts`'s `MyBook`/`BookLink`, `src/data/
-myBooks.ts` (upload a file to `users/{uid}/library/my-books/{docId}-
-{filename}` — the same per-uid Storage prefix `storage.rules` already
-covers, so no rules change was needed there; only the Firestore-doc
-metadata, never the book's text), `src/data/bookLinks.ts` (one Firestore
-doc per topic — `{ topicId, bookId, page }`), `firestore.rules`'s two new
-`myBooks`/`bookLinks` subcollection rules (same per-uid isolation as every
-other collection), and `src/ui/roadmap.ts`, extended with an "Your own
-books" upload/delete panel plus a per-topic "+ Link your own book"
-inline form (pick an uploaded book, enter a page, Open/Unlink once
-linked). Reuses `getLibraryFileUrl` from the existing Library feature to
-resolve the real per-user download URL — no new Storage-read code needed.
-**Verified live, same day**, once the emulators actually started (the
-first attempt failed in this session's own sandbox — expected, same
-distinction as the Browser pane vs. Bash noted in this session's memory —
-and a second attempt was blocked by what looked like a permission-
-classifier hook glitch; a third attempt, on the real machine, worked).
-With `npm run emulators` + `npm run dev` running and a real signed-up
-test account, exercised the full cycle in the actual browser: uploaded a
-file (real Storage write + Firestore doc, confirmed via network request
-log — `POST .../o?name=...` then a `GET` on the resulting path, both
-200), linked it to a topic with a page number, clicked Open (resolved a
-real authenticated download URL and successfully fetched it — confirmed
-200 on the underlying Storage object; the new tab/window itself didn't
-visibly open in this remote browser context, most likely a popup-handling
-quirk of that environment rather than an app bug, since the URL fetch
-itself succeeded), then Unlinked and Deleted — both removed cleanly, back
-to the empty-state UI. Zero console errors throughout. Storage itself
-still isn't enabled on the real deployed project (see "Live deployment"
-above — Blaze is declined), so, like the rest of Library, this only
-actually works against the local emulator until/unless that changes.
+**Built 2026-12-09, then redesigned the same day after Adrian actually saw
+it.** First pass: a per-topic "+ Link your own book" inline form (pick a
+book, type a page number, per roadmap topic) — built, live-verified
+(upload/link/open/unlink/delete all worked against the real emulators,
+including with three of Adrian's actual books, not just a fake test
+file), then shown to Adrian live. His reaction: "linking a book for every
+topic is weird" — he wanted uploading a book to make the app read it as a
+whole and tell him, honestly, where it fits in his journey (too easy, a
+good stretch, or better saved for later), the way a person who'd actually
+read the book would — not a manual per-topic citation tool.
+
+**The redesign, scoped with Adrian before writing any code (per this
+project's own "interrogate before building" practice) across four real
+decisions, each with a real tradeoff:**
+1. **Groq (the same free-tier model already powering Tutor Chat) writes
+   the actual recommendation, not a pure local heuristic** — Adrian was
+   explicit this only had to stay card-free, which Groq's free tier
+   already is (confirmed, not assumed: 30 req/min, 1,000 req/day, 8,000
+   tokens/min, 200,000 tokens/day for `openai/gpt-oss-120b`). That last
+   number is the real constraint: literally streaming a 300-page novel's
+   full text through the model in one request isn't possible on the free
+   tier. The honest design that keeps "reads it in its entirety" true
+   without needing a paid plan: extract and measure the **entire** book's
+   text locally (word/sentence/vocabulary stats — free, instant, no AI,
+   genuinely covers every page), then have Groq read **7 excerpts spread
+   evenly across the whole book** (opening, middle, end — not a skim of
+   page one) plus those full-book stats, in a single call sized to stay
+   safely under the token cap. This is stated plainly in the UI/LOG, not
+   oversold as "the AI read every word."
+2. **Per-topic links are gone, replaced by one assessment per book** —
+   shown once in the "Your own books" panel (a level-fit badge, a written
+   recommendation, which roadmap level it roughly matches, and the
+   real stats it was grounded in), not attached to any specific topic.
+3. **"Reviews and papers on its effectiveness"** — a live web-search API
+   would need a paid key (ruled out same as the Groq-API-vs-Claude-API
+   distinction elsewhere in this file). Instead, `src/logic/bookCatalog.ts`
+   matches an uploaded title against this course's own already-researched
+   Library catalog and Reference reading list (28 of Adrian's own books
+   already have a real note/level/description written for them) and hands
+   that as grounding to the prompt when it matches. An upload that isn't
+   already in either list just gets Groq's own general knowledge of the
+   book, if it has any — never invented reception.
+4. **OCR, for scanned PDFs with no real text layer** — `functions/src/
+   bookText.ts` tries real text extraction first (`pdf-parse`, which
+   bundles `pdfjs-dist` + `@napi-rs/canvas`); only when a page's text is
+   too sparse to be real prose does it fall back to rendering that page to
+   an image and running `tesseract.js` (pure WASM, no external OCR API,
+   genuinely free) on it. OCR is capped to an evenly-spread sample of at
+   most 24 pages, not literally every page of a long scan — OCR-ing
+   hundreds of full-resolution pages in one Cloud Function call risked the
+   function's own time limit. Verified live against a real scanned 1982
+   government document (the FSI glossary) — correctly detected the sparse
+   text layer, fell back to OCR, and returned real (if imperfect, given
+   the source scan's quality) text in about 23 seconds for 43 pages.
+
+**Built:** `src/types.ts`'s `MyBook` (now carries `assessmentStatus` +
+`assessment`) replaces `BookLink` entirely (deleted, along with
+`src/data/bookLinks.ts` and its Firestore rule — one less collection, one
+less concept to explain). `functions/src/bookText.ts` (extraction + OCR
+fallback), `functions/src/bookStats.ts` (full-text stats + excerpt
+sampling), `functions/src/bookAnalysis.ts` (the new `analyzeBook` Cloud
+Function — downloads the file via the Admin SDK, enforcing the same
+per-uid boundary `firestore.rules`/`storage.rules` enforce everywhere
+else, then makes one Groq call and returns the assessment; never writes
+to Firestore itself, same "functions are side-effect-free analyzers"
+shape as `tutorTurn`/`ttsSpeak`). `src/data/myBooks.ts` gained
+`markBookAnalyzing`/`saveBookAssessment`/`saveBookAssessmentFailure`.
+`src/ui/roadmap.ts` rewritten: upload still works the same, but now kicks
+off analysis automatically right after, shows an honest "reading the
+whole book…" state while it runs, and a level-fit badge + recommendation
++ stats once done (or a plain error + "Try again" button on failure,
+never a silent retry loop).
+
+**Verified**: `npx tsc --noEmit` clean (both the app and `functions/`),
+`npx vitest run` — 118/118 passing, real `npm run build` clean. A
+standalone smoke test (outside the emulator, calling the compiled
+`bookText`/`bookStats` modules directly against real files from
+`resources/textbooks/`) confirmed the real pipeline: a real 111-page
+novel (*Sin noticias de Gurb*) extracted its full text in 323ms with
+sane stats (29,000 words, 6,659 distinct word forms); the scanned FSI
+glossary correctly triggered the OCR fallback and returned real
+(if messy, given the source scan) text. Live verification against the
+actual Groq call, in the real browser against the emulators, is the
+next step before calling this done — see LOG.md for the up-to-date
+status on that pass.
 
 See `LOG.md`'s dated entries across 2026-12-03 for the full blow-by-blow
 of every level's build (what was asked, what each fork was told, what the

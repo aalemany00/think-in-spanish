@@ -3,6 +3,7 @@ import { defineSecret } from 'firebase-functions/params'
 import { dialectAdjective } from './dialects'
 
 export { ttsSpeak } from './tts'
+export { analyzeBook } from './bookAnalysis'
 
 const GROQ_API_KEY = defineSecret('GROQ_API_KEY')
 

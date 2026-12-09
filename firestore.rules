@@ -25,10 +25,6 @@ service cloud.firestore {
       match /myBooks/{bookId} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
-
-      match /bookLinks/{topicId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
-      }
     }
   }
 }

@@ -3,3 +3,4 @@ lib/
 .env
 .secret.local
 *.log
+*.traineddata
