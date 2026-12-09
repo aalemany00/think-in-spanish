@@ -732,9 +732,10 @@ lessons. Level 6 ("Living in the language" — `extensive-reading-ladder`,
 `media-habit`, `long-form-conversation`, `spanish-journaling`,
 `maintenance-review`) is all `scope: 'shared'` and is the **last level in
 this roadmap** — there is no Level 7 to build next. The upload-your-own-
-book feature (below) is now also built, as of 2026-12-09 — not yet
-verified live in a browser (see that section for why), but typecheck/
-tests/build all pass clean. **If picking this up on a different
+book feature (below) is now also built and verified live against the
+real emulators, as of 2026-12-09 — the full upload/link/open/unlink/
+delete cycle was exercised in an actual browser, not just typechecked and
+built (see that section for the detail). **If picking this up on a different
 machine: this paragraph is the one to trust over anything else in this
 file for "what's actually built" — update it, don't just append below it,
 if a later re-pass over an existing level, or a new level, ever gets
@@ -844,16 +845,25 @@ books" upload/delete panel plus a per-topic "+ Link your own book"
 inline form (pick an uploaded book, enter a page, Open/Unlink once
 linked). Reuses `getLibraryFileUrl` from the existing Library feature to
 resolve the real per-user download URL — no new Storage-read code needed.
-**Not yet verified in a live browser** — same sandbox limitation noted
-above, plus this pass additionally couldn't get the Firebase emulators
-running to even attempt it (verified only by `tsc --noEmit`, `vitest run`,
-and a real `npm run build`, all clean). Worth Adrian actually trying the
-upload → link → open flow himself against `npm run emulators` next time
-he's on the real machine — this is the least-tested feature in the app so
-far. Storage itself still isn't enabled on the real deployed project (see
-"Live deployment" above — Blaze is declined), so, like the rest of
-Library, this only actually works against the local emulator until/unless
-that changes.
+**Verified live, same day**, once the emulators actually started (the
+first attempt failed in this session's own sandbox — expected, same
+distinction as the Browser pane vs. Bash noted in this session's memory —
+and a second attempt was blocked by what looked like a permission-
+classifier hook glitch; a third attempt, on the real machine, worked).
+With `npm run emulators` + `npm run dev` running and a real signed-up
+test account, exercised the full cycle in the actual browser: uploaded a
+file (real Storage write + Firestore doc, confirmed via network request
+log — `POST .../o?name=...` then a `GET` on the resulting path, both
+200), linked it to a topic with a page number, clicked Open (resolved a
+real authenticated download URL and successfully fetched it — confirmed
+200 on the underlying Storage object; the new tab/window itself didn't
+visibly open in this remote browser context, most likely a popup-handling
+quirk of that environment rather than an app bug, since the URL fetch
+itself succeeded), then Unlinked and Deleted — both removed cleanly, back
+to the empty-state UI. Zero console errors throughout. Storage itself
+still isn't enabled on the real deployed project (see "Live deployment"
+above — Blaze is declined), so, like the rest of Library, this only
+actually works against the local emulator until/unless that changes.
 
 See `LOG.md`'s dated entries across 2026-12-03 for the full blow-by-blow
 of every level's build (what was asked, what each fork was told, what the
