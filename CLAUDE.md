@@ -1042,5 +1042,49 @@ so this degradation path no longer exists in the code (the Firebase
 Storage error that started this is also structurally impossible now,
 since Storage isn't used for this at all anymore).
 
+## The FSI audio course, finally put to use
+
+Closes the gap the Library section above flagged as "a real opportunity
+for a future pass, not dropped." Adrian asked how to load the FSI audio
+files and whether the course was worth building into real learning
+content. Investigated rather than assumed: extracted the full 247-page
+student-text PDF (`pdfjs-dist`, run standalone via Node — the sandbox had
+no `poppler-utils` for the `Read` tool's own PDF support) and read all 11
+units' real bilingual dialogue before deciding. Verdict: genuinely good,
+structured, Puerto-Rico-specific content, worth building — but the course's
+own audio files are full ~6-7 minute per-unit recordings (conversation +
+drills + quiz in one track), not pre-segmented short phrases, which rules
+out reusing the original tape directly in Shadowing's "one short clip"
+design. Presented 3 integration options; **Adrian chose both**: a new
+listen-along page, and new Shadowing phrases re-voiced via the existing
+ElevenLabs pipeline (not the original 1982 tape).
+
+**Built:** `src/content/audioCourse.ts` — all 11 units' real conversations
+(`AUDIO_COURSE_UNITS`), hand-transcribed and hand-corrected from the raw
+OCR'd extraction (common noise like "C6mo" → "Cómo", "est~" → "está" fixed
+by hand against the real printed dialogue, never guessed or invented).
+`src/ui/library.ts` special-cases the one `fsi-headstart-pr` item: instead
+of the generic file-button list, each unit gets its own real `<audio>`
+player per sub-track (showing "Not loaded" honestly for any sub-track not
+yet picked up on this device — a unit's exact sub-track audio/conversation
+alignment isn't independently confirmed, so every sub-track is listed, not
+just the one presumed to match) plus a collapsible transcript. Added 7 new
+PR Shadowing phrases (`src/content/shadowing.ts`) sourced from real short
+lines in the dialogues (asking directions, a gas station, a market, trying
+on clothes, ordering a drink) — voiced by the existing multi-voice
+`eleven_v3` PR setup, no new TTS code, each `note` citing the real source.
+
+**Verified live** (dynamically importing the real compiled modules into a
+live browser tab, same technique as the Reference/Library pillars'
+earlier verification): loaded a real 6.5MB FSI audio file into IndexedDB,
+mounted `mountLibrary`, confirmed Module 1 Unit 1 renders a real, playable
+19:15 `<audio>` element for its loaded sub-track, correctly shows "Not
+loaded" for its un-loaded sibling sub-track, and its transcript expands
+with accurate bilingual lines and correct accents. Confirmed
+`shadowingPhrasesForDialect('pr')` returns all 16 phrases (9 original + 7
+new) with the right ids. 14 new tests (a new `audioCourse.test.ts`
+guarding every unit's audio `storagePath`s against catalog drift, plus
+unit/conversation shape checks), 133 total, clean typecheck, clean build.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

@@ -58,7 +58,8 @@ export const LIBRARY_LICENSE_LABELS: Record<LibraryLicense, string> = {
 }
 
 const TEXTBOOKS = 'textbooks'
-const FSI_DIR = 'textbooks/FSI Spanish Headstart for Puerto Rico (Defense Language Institute, 1982, public domain)'
+/** Exported so `src/content/audioCourse.ts` can build the same real storagePaths without a second copy of this path. */
+export const FSI_DIR = 'textbooks/FSI Spanish Headstart for Puerto Rico (Defense Language Institute, 1982, public domain)'
 const DIASPORA = 'puerto-rico-diaspora'
 
 export const LIBRARY_ITEMS: LibraryItem[] = [

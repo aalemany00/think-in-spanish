@@ -69,6 +69,55 @@ export const SHADOWING_PHRASES: ShadowingPhrase[] = [
     spanish: '¿Me traes un jugo de china?',
     english: 'Can you bring me an orange juice?',
   },
+  {
+    id: 'esta-muy-lejos-la-plaza',
+    scope: 'pr',
+    spanish: '¿Está muy lejos la plaza?',
+    english: 'Is the plaza very far?',
+    note: 'From the real 1982 FSI "Spanish Headstart for Puerto Rico" audio course (Library → Audio course, Module 2) — asking a public-car driver for directions.',
+  },
+  {
+    id: 'hay-estacion-gasolina-cerca',
+    scope: 'pr',
+    spanish: '¿Hay una estación de gasolina cerca de aquí?',
+    english: 'Is there a gas station near here?',
+    note: 'From the FSI Spanish Headstart for Puerto Rico audio course (Library → Audio course, Module 2).',
+  },
+  {
+    id: 'puede-arreglar-mi-carro',
+    scope: 'pr',
+    spanish: '¿Puede arreglar mi carro?',
+    english: 'Can you fix my car?',
+    note: 'From the FSI Spanish Headstart for Puerto Rico audio course (Library → Audio course, Module 2).',
+  },
+  {
+    id: 'a-como-esta-la-libra',
+    scope: 'pr',
+    spanish: '¿A cómo está la libra de bacalao?',
+    english: 'How much is a pound of codfish?',
+    note: 'A real Puerto Rican market phrasing — "¿A cómo está...?" to ask a price per pound. From the FSI audio course (Library → Audio course, Module 3).',
+  },
+  {
+    id: 'puedo-probarmela',
+    scope: 'pr',
+    spanish: '¿Puedo probármela?',
+    english: 'Can I try it on?',
+    note: 'From the FSI Spanish Headstart for Puerto Rico audio course (Library → Audio course, Module 3).',
+  },
+  {
+    id: 'traigame-un-cuba-libre',
+    scope: 'pr',
+    spanish: 'Tráigame un cuba libre.',
+    english: 'Bring me a cuba libre.',
+    note: 'The cuba libre (rum, cola, lime) is a real Caribbean classic. From the FSI audio course (Library → Audio course, Module 4).',
+  },
+  {
+    id: 'cual-es-la-sopa-del-dia',
+    scope: 'pr',
+    spanish: '¿Cuál es la sopa del día?',
+    english: "What's the soup of the day?",
+    note: 'From the FSI Spanish Headstart for Puerto Rico audio course (Library → Audio course, Module 4).',
+  },
 ]
 
 export function shadowingPhrasesForDialect(dialect: DialectId): ShadowingPhrase[] {

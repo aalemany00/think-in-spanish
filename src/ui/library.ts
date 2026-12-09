@@ -6,11 +6,44 @@ import {
   type LibraryCategory,
   type LibraryFile,
 } from '../content/library.ts'
+import { AUDIO_COURSE_UNITS } from '../content/audioCourse.ts'
 import { getLibraryFileBlob, isLibraryFileLoaded, loadLibraryFiles } from '../data/library.ts'
 import type { UserProfile } from '../types.ts'
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+}
+
+/** The one Library item with a real listen-along UI instead of a bare file list — see `src/content/audioCourse.ts`. */
+const FSI_ITEM_ID = 'fsi-headstart-pr'
+
+function conversationLineHtml(line: { speaker?: string; es: string; en: string }): string {
+  if (!line.speaker) return `<p class="quiet" style="margin:6px 0;"><em>${escapeHtml(line.es)} <span>(${escapeHtml(line.en)})</span></em></p>`
+  return `<p style="margin:6px 0;"><strong>${escapeHtml(line.speaker)}:</strong> ${escapeHtml(line.es)} <span class="quiet">— ${escapeHtml(line.en)}</span></p>`
+}
+
+/** `audioBlobs` keys by storagePath, value is the loaded Blob or null if not loaded yet on this device. */
+function audioCourseSectionHtml(audioBlobs: Map<string, Blob | null>): string {
+  return AUDIO_COURSE_UNITS.map((unit) => {
+    const audioHtml = unit.audioFiles
+      .map(({ label, storagePath }) => {
+        const blob = audioBlobs.get(storagePath)
+        if (!blob) return `<p class="quiet" style="margin:4px 0;">Not loaded — ${escapeHtml(label)}</p>`
+        const url = URL.createObjectURL(blob)
+        return `<p style="margin:6px 0;">${escapeHtml(label)}<br/><audio controls preload="none" src="${url}" style="width:100%; max-width:360px;"></audio></p>`
+      })
+      .join('')
+    return `
+      <details style="margin:10px 0; border-top:1px solid var(--line); padding-top:10px;">
+        <summary style="cursor:pointer; font-weight:800; color:var(--secondary);">Module ${unit.moduleNumber}, Unit ${unit.unitNumber} — ${escapeHtml(unit.titleEn)} <span class="quiet">(${escapeHtml(unit.titleEs)})</span></summary>
+        <div style="margin-top:8px;">${audioHtml}</div>
+        <details style="margin-top:8px;">
+          <summary style="cursor:pointer;">Show transcript</summary>
+          <div style="margin-top:6px;">${unit.conversation.map(conversationLineHtml).join('')}</div>
+        </details>
+      </details>
+    `
+  }).join('')
 }
 
 const CATEGORY_ORDER: LibraryCategory[] = ['heritage-oer', 'audio-course', 'grammar', 'reader', 'diaspora-essay']
@@ -42,6 +75,11 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
       loadedByItem.set(item.id, await Promise.all(item.files.map((f) => isLibraryFileLoaded(f.storagePath))))
     }
 
+    const fsiAudioPaths = AUDIO_COURSE_UNITS.flatMap((unit) => unit.audioFiles.map((f) => f.storagePath))
+    const fsiAudioBlobs = new Map<string, Blob | null>(
+      await Promise.all(fsiAudioPaths.map(async (path) => [path, await getLibraryFileBlob(path)] as const)),
+    )
+
     root.innerHTML = `
     <div class="subhead">
       <div class="eyebrow">Tu biblioteca · your library</div>
@@ -71,6 +109,7 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
           ${items
             .map((item) => {
               const loadedFlags = loadedByItem.get(item.id) ?? []
+              const isFsi = item.id === FSI_ITEM_ID
               return `
             <div class="note-card" style="margin-bottom:14px;">
               ${licenseTag(item)}
@@ -78,11 +117,18 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
               ${item.author ? `<p class="quiet">${escapeHtml(item.author)}</p>` : ''}
               <p>${escapeHtml(item.note)}</p>
               ${
-                item.files.length <= 1
-                  ? fileButton(item.id, 0, item.files[0], loadedFlags[0] ?? false)
-                  : `<details><summary style="cursor:pointer; font-weight:800; color:var(--secondary);">${item.files.length} files (${loadedFlags.filter(Boolean).length} loaded)</summary>
-                      <div style="margin-top:8px;">${item.files.map((f, i) => fileButton(item.id, i, f, loadedFlags[i] ?? false)).join('')}</div>
-                    </details>`
+                isFsi
+                  ? `<p class="quiet" style="margin:6px 0 10px;">Student text and glossary:</p>
+                     ${item.files
+                       .map((f, i) => (f.kind === 'pdf' ? fileButton(item.id, i, f, loadedFlags[i] ?? false) : ''))
+                       .join('')}
+                     <p class="quiet" style="margin:10px 0 2px;">11 real units, each with its own audio and a hand-transcribed conversation — expand a unit below to listen and read along.</p>
+                     ${audioCourseSectionHtml(fsiAudioBlobs)}`
+                  : item.files.length <= 1
+                    ? fileButton(item.id, 0, item.files[0], loadedFlags[0] ?? false)
+                    : `<details><summary style="cursor:pointer; font-weight:800; color:var(--secondary);">${item.files.length} files (${loadedFlags.filter(Boolean).length} loaded)</summary>
+                        <div style="margin-top:8px;">${item.files.map((f, i) => fileButton(item.id, i, f, loadedFlags[i] ?? false)).join('')}</div>
+                      </details>`
               }
             </div>
           `
