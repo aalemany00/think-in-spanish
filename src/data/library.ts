@@ -1,5 +1,6 @@
-import { getLocalFile, hasLocalFile, putLocalFile } from './localFiles.ts'
+import { getLocalFile, getLocalValue, hasLocalFile, putLocalFile, putLocalValue } from './localFiles.ts'
 import { LIBRARY_ITEMS, type LibraryFile } from '../content/library.ts'
+import type { ChapterOutlineEntry } from '../types.ts'
 
 /** IndexedDB key for one catalog file — stable per `storagePath`, shared across any account signed into this device (the Library catalog is Adrian's own curated collection, not per-user data). */
 function localKeyFor(storagePath: string): string {
@@ -49,4 +50,29 @@ export async function loadLibraryFiles(files: FileList | File[]): Promise<LoadLi
     matchedCount++
   }
   return { matchedCount, unmatchedFileNames }
+}
+
+/**
+ * A Library catalog item's extracted chapter outline, cached per device so
+ * a grammar/heritage-OER book's text is only ever extracted once (see
+ * `src/ui/roadmap.ts`'s per-topic reading recommendations, which reuse the
+ * same "Your own books" extraction+outline pipeline against Library items
+ * too, keyed by the catalog item's own `id` rather than a MyBook id).
+ */
+export interface LibraryBookOutline {
+  outline: ChapterOutlineEntry[]
+  usedOcr: boolean
+  extractedAt: string
+}
+
+function outlineKeyFor(itemId: string): string {
+  return `library-outline/${itemId}`
+}
+
+export function getLibraryOutline(itemId: string): Promise<LibraryBookOutline | null> {
+  return getLocalValue<LibraryBookOutline>(outlineKeyFor(itemId))
+}
+
+export function saveLibraryOutline(itemId: string, outline: LibraryBookOutline): Promise<void> {
+  return putLocalValue(outlineKeyFor(itemId), outline)
 }

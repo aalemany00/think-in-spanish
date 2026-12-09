@@ -242,6 +242,8 @@ export interface TopicReadingRecSource {
   chapterTitle: string
   pageRange: string
   hasPracticeProblems: boolean
+  /** True when this source is a Library catalog item (grammar reference/heritage-OER textbook loaded on this device), not a MyBook the learner uploaded themselves — absent on any rec cached before this distinction existed, which only ever cited MyBooks anyway. */
+  fromLibrary?: boolean
 }
 
 export interface TopicReadingRec {

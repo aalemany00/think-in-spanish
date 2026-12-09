@@ -1140,5 +1140,58 @@ dialect's material. 9 new tests (`dialectExamples.test.ts` +
 `lessons.test.ts`'s content-integrity checks), 142 total, clean typecheck,
 clean build.
 
+## Library grammar/heritage-OER books feed "Your Path" reading recommendations too
+
+A follow-on to "Per-topic reading recommendations" above: Adrian asked
+whether the Library's other curated textbooks (not just a learner's own
+uploaded books) could feed the same per-topic "read these chapters" system.
+They can, cleanly — the Worker's `/recommendTopicReading` endpoint was
+already book-agnostic (just `{bookId, title, author?, kind, outline}`, no
+MyBook-specific assumption), so this only needed a second way to *produce*
+that shape from a Library catalog item instead of a `MyBook`.
+
+**Scoped first, 3 real decisions:** (1) which Library categories count —
+Adrian: **both** grammar references AND the heritage-learner OER textbooks
+("learning the heritage is just as important as learning the language") —
+readers/novels/diaspora essays/the audio course stay excluded, same
+reasoning MyBook already applies to exclude novels; (2) merge into one
+combined recommendation (picking the best 1-2 sources across both pools)
+rather than two separate sections; (3) a candidate book not yet loaded on
+this device is skipped silently, same honest-degradation pattern as
+everywhere else — nothing nags the learner to go load one.
+
+**Built:** `src/logic/topicReadingSources.ts` — `libraryBookSources()`
+(the 18 real single-PDF grammar + heritage-OER catalog items, pure and
+tested) plus `libraryBookId`/`isLibraryBookId`/`rawLibraryItemId` (a
+`library:` prefix keeping a Library candidate's id from ever colliding
+with a real MyBook id in the same request/response). `src/data/library.ts`
+gained a small outline cache (`getLibraryOutline`/`saveLibraryOutline`,
+built on a new generic `putLocalValue`/`getLocalValue` pair in
+`localFiles.ts` — the same IndexedDB store the Blob helpers already use,
+just for a plain JSON value) so a Library book's text is only ever
+extracted once per device, not on every "Your Path" visit.
+`src/ui/roadmap.ts`'s `ensureTopicReadingRec` now scans for eligible,
+*already-loaded* Library books (memoized per mount — `getLibraryBookCandidates()`),
+reusing the exact same client-side extraction/outline pipeline
+(`bookText.ts`/`bookOutline.ts`) "Your own books" already uses, and sends
+both pools together to `/recommendTopicReading`. Each rendered source
+tags "📚 Library" when it came from the catalog rather than an upload
+(`TopicReadingRecSource.fromLibrary`), and the "Your own books" panel
+states openly that loaded Library references feed the same
+recommendation. The Worker's own prompt wording was corrected too — it
+previously said "the learner's own uploaded textbooks," which would have
+been a false framing once Library items could show up in the same list.
+
+**Verified live** (same dynamic-import technique as every other
+sandbox-auth-blocked verification in this project): loaded the real,
+212-page *Schaum's Outline of Spanish Grammar* PDF into IndexedDB, ran the
+exact extraction+outline+cache pipeline `ensureTopicReadingRec` runs —
+684ms, no OCR needed, 14 real chapter headings detected (one genuinely
+garbled, confirming the heuristic's known, already-documented imperfection
+that the Worker's prompt is specifically written to route around, not a
+new bug), and confirmed the IndexedDB cache round-trips correctly. 7 new
+tests (`topicReadingSources.test.ts`), 148 total, clean typecheck (app and
+`cf-worker/`), clean build.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

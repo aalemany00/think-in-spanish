@@ -71,12 +71,13 @@ function systemPrompt(req: RecommendTopicReadingRequest): string {
   })
 
   return [
-    `You are a thoughtful, efficient Spanish-learning coach picking what a learner should read from their own books`,
-    `right before (or while reviewing) one specific roadmap topic — not a general book recommendation.`,
+    `You are a thoughtful, efficient Spanish-learning coach picking what a learner should read right before (or`,
+    `while reviewing) one specific roadmap topic — not a general book recommendation.`,
     `They're learning ${req.dialectAdjective} Spanish, self-assessed level "${req.level}".`,
     `The topic is "${req.topicTitle}": ${req.topicSummary}.`,
     performanceLine(req.performance),
-    `Here are the learner's own uploaded textbooks/workbooks, each with a best-effort chapter outline`,
+    `Here are the learner's eligible books — some uploaded by the learner themselves, some grammar references or`,
+    `heritage-learner textbooks they've loaded from this app's own curated Library — each with a best-effort chapter outline`,
     `(title + page number only, detected automatically from the book's own text — not reviewed by a person).`,
     `This detection is genuinely imperfect: the SAME chapter number may appear more than once (usually a`,
     `running page header repeating, not a second real chapter — if so, prefer the EARLIEST page listed for that`,
@@ -136,7 +137,10 @@ export async function handleRecommendTopicReading(request: Request, env: Env): P
   // call needed (saves a free-tier request for the common case of a
   // learner with no textbooks/workbooks uploaded yet).
   if (data.books.length === 0) {
-    return Response.json({ recommendation: "You haven't uploaded a textbook or workbook yet that fits this topic.", sources: [] })
+    return Response.json({
+      recommendation: "You haven't uploaded a textbook/workbook, or loaded a grammar reference from the Library, that fits this topic yet.",
+      sources: [],
+    })
   }
 
   const groqResponse = await fetch(GROQ_URL, {

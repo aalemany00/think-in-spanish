@@ -2,15 +2,25 @@ import { callWorker } from '../data/workerClient.ts'
 import { addMyBook, deleteMyBook, getMyBooks, markBookAnalyzing, saveBookAssessment, saveBookAssessmentFailure } from '../data/myBooks.ts'
 import { getLocalFile } from '../data/localFiles.ts'
 import { getTopicReadingRec, saveTopicReadingRec } from '../data/topicReadingRecs.ts'
+import { getLibraryFileBlob, getLibraryOutline, isLibraryFileLoaded, saveLibraryOutline } from '../data/library.ts'
 import { knownCatalogNoteFor } from '../logic/bookCatalog.ts'
 import { extractBookText } from '../logic/bookText.ts'
 import { computeBookStats, sampleExcerpts } from '../logic/bookStats.ts'
 import { extractChapterOutline } from '../logic/bookOutline.ts'
 import { ROADMAP_LEVELS, type RoadmapTopic } from '../content/roadmap.ts'
 import { currentLevel, isLevelComplete } from '../logic/roadmap.ts'
+import { isLibraryBookId, libraryBookId, libraryBookSources, rawLibraryItemId } from '../logic/topicReadingSources.ts'
 import { dialectAdjective } from '../logic/dialects.ts'
 import { STRUGGLE_OPTIONS } from './onboardingContent.ts'
-import type { BookAssessment, BookKind, BookLevelFit, MyBook, TopicReadingRec, UserProfile } from '../types.ts'
+import type { BookAssessment, BookKind, BookLevelFit, ChapterOutlineEntry, MyBook, TopicReadingRec, UserProfile } from '../types.ts'
+
+/** A Library grammar/heritage-OER book loaded on this device, with its (cached) chapter outline — a reading-recommendation source alongside "your own books" (Adrian: "learning the heritage is just as important as learning the language"). Built fresh each scan, not stored in Firestore — the Library catalog itself is static content, not per-user data. */
+interface LibraryBookCandidate {
+  id: string
+  title: string
+  author?: string
+  outline: ChapterOutlineEntry[]
+}
 
 const BOOK_KIND_LABELS: Record<BookKind, string> = {
   textbook: 'Textbook',
@@ -86,6 +96,34 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     analyzingBookIds: new Set(),
     topicReadingRecs: {},
     loadingTopicReadingIds: new Set(),
+  }
+
+  // Scanned once per mount (memoized), not per topic — a Library book's
+  // text only needs extracting once per device; see getLibraryOutline's
+  // own cache for why repeat visits across sessions are instant too.
+  let libraryCandidatesPromise: Promise<LibraryBookCandidate[]> | null = null
+
+  /** Only a book actually loaded on this device is a candidate — same honest, silent degradation as everywhere else (nothing nags you to go load one); see the "not loaded" scoping decision in LOG.md. */
+  async function scanLibraryBookCandidates(): Promise<LibraryBookCandidate[]> {
+    const candidates: LibraryBookCandidate[] = []
+    for (const source of libraryBookSources()) {
+      if (!(await isLibraryFileLoaded(source.storagePath))) continue
+      let cached = await getLibraryOutline(source.itemId)
+      if (!cached) {
+        const blob = await getLibraryFileBlob(source.storagePath)
+        if (!blob) continue
+        const extracted = await extractBookText(blob)
+        cached = { outline: extractChapterOutline(extracted.pages), usedOcr: extracted.usedOcr, extractedAt: new Date().toISOString() }
+        await saveLibraryOutline(source.itemId, cached)
+      }
+      if (cached.outline.length > 0) candidates.push({ id: source.itemId, title: source.title, author: source.author, outline: cached.outline })
+    }
+    return candidates
+  }
+
+  function getLibraryBookCandidates(): Promise<LibraryBookCandidate[]> {
+    if (!libraryCandidatesPromise) libraryCandidatesPromise = scanLibraryBookCandidates()
+    return libraryCandidatesPromise
   }
 
   async function refresh() {
@@ -170,27 +208,36 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     return index > 0 ? allTopics[index - 1] : undefined
   }
 
-  /** A fingerprint of everything that could change the right answer for this topic — if this still matches a cached rec, there's no need to call Groq again. */
-  function basisFor(books: MyBook[], performance: { correct: number; total: number } | undefined): string {
-    const bookPart = books
+  /** A fingerprint of everything that could change the right answer for this topic — if this still matches a cached rec, there's no need to call Groq again. A Library candidate's own fingerprint is just its id: once loaded+extracted on this device its outline never silently changes (unlike a MyBook, which can be re-analyzed). */
+  function basisFor(
+    myBooks: MyBook[],
+    libraryBooks: LibraryBookCandidate[],
+    performance: { correct: number; total: number } | undefined,
+  ): string {
+    const myBookPart = myBooks
       .map((b) => `${b.id}:${b.assessment?.analyzedAt}`)
       .sort()
       .join(',')
+    const libraryPart = libraryBooks
+      .map((b) => b.id)
+      .sort()
+      .join(',')
     const perfPart = performance ? `${performance.correct}/${performance.total}` : 'none'
-    return `${bookPart}|${perfPart}`
+    return `${myBookPart}|${libraryPart}|${perfPart}`
   }
 
   async function ensureTopicReadingRec(topic: RoadmapTopic, force = false): Promise<void> {
     if (!force && (state.topicReadingRecs[topic.id] !== undefined || state.loadingTopicReadingIds.has(topic.id))) return
     if (force && state.loadingTopicReadingIds.has(topic.id)) return
-    const books = eligibleBooksForReading()
-    if (books.length === 0) return // nothing to recommend from — no network call needed
     state.loadingTopicReadingIds.add(topic.id)
     render()
     try {
+      const myBooks = eligibleBooksForReading()
+      const libraryBooks = await getLibraryBookCandidates()
+      if (myBooks.length === 0 && libraryBooks.length === 0) return // nothing to recommend from — no network call needed
       const priorLessonId = previousTopic(topic)?.lessonId
       const performance = priorLessonId ? profile.lessonPerformance[priorLessonId] : undefined
-      const basis = basisFor(books, performance)
+      const basis = basisFor(myBooks, libraryBooks, performance)
       const cached = force ? null : await getTopicReadingRec(profile.uid, topic.id)
       if (cached && cached.basis === basis) {
         state.topicReadingRecs[topic.id] = cached
@@ -203,21 +250,34 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
         dialectAdjective: dialectAdjective(profile.dialect),
         level: profile.level.replace('_', ' '),
         performance,
-        books: books.map((b) => ({
-          bookId: b.id,
-          title: b.title,
-          author: b.author,
-          kind: b.kind as 'textbook' | 'workbook',
-          outline: b.assessment?.outline ?? [],
-        })),
+        books: [
+          ...myBooks.map((b) => ({
+            bookId: b.id,
+            title: b.title,
+            author: b.author,
+            kind: b.kind as 'textbook' | 'workbook',
+            outline: b.assessment?.outline ?? [],
+          })),
+          ...libraryBooks.map((b) => ({
+            bookId: libraryBookId(b.id),
+            title: b.title,
+            author: b.author,
+            kind: 'textbook' as const,
+            outline: b.outline,
+          })),
+        ],
       })
       const rec: TopicReadingRec = {
         topicId: topic.id,
         recommendation: result.recommendation,
-        sources: result.sources.map((s) => ({
-          ...s,
-          bookTitle: books.find((b) => b.id === s.bookId)?.title ?? s.bookId,
-        })),
+        sources: result.sources.map((s) => {
+          const fromLibrary = isLibraryBookId(s.bookId)
+          const rawId = fromLibrary ? rawLibraryItemId(s.bookId) : s.bookId
+          const bookTitle = fromLibrary
+            ? (libraryBooks.find((b) => b.id === rawId)?.title ?? rawId)
+            : (myBooks.find((b) => b.id === rawId)?.title ?? rawId)
+          return { ...s, bookTitle, fromLibrary }
+        }),
         basis,
         computedAt: new Date().toISOString(),
       }
@@ -240,10 +300,8 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
   }
 
   function renderTopicReading(topic: RoadmapTopic): string {
-    const books = eligibleBooksForReading()
-    if (books.length === 0) return ''
     if (state.loadingTopicReadingIds.has(topic.id)) {
-      return `<p class="quiet" style="margin:8px 0 0;">📚 Checking your books for what to read before this topic…</p>`
+      return `<p class="quiet" style="margin:8px 0 0;">📚 Checking your books and loaded Library references for what to read before this topic…</p>`
     }
     const rec = state.topicReadingRecs[topic.id]
     if (!rec) return '' // not kicked off yet this render — ensureTopicReadingRec below will trigger it
@@ -255,7 +313,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
           .map(
             (s) => `
           <p class="quiet" style="margin:0 0 2px; font-size:0.9em;">
-            — <strong>${escapeHtml(s.bookTitle)}</strong>: ${escapeHtml(s.chapterTitle)}${s.pageRange ? ` (${escapeHtml(s.pageRange)})` : ''}${s.hasPracticeProblems ? ' — includes practice problems' : ''}
+            — <strong>${escapeHtml(s.bookTitle)}</strong>${s.fromLibrary ? ' <span title="From your loaded Library references">📚 Library</span>' : ''}: ${escapeHtml(s.chapterTitle)}${s.pageRange ? ` (${escapeHtml(s.pageRange)})` : ''}${s.hasPracticeProblems ? ' — includes practice problems' : ''}
           </p>
         `,
           )
@@ -293,7 +351,7 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
     return `
       <div class="note-card" style="margin-bottom:16px;">
         <div class="small-label">Your own books</div>
-        <p class="quiet" style="margin:4px 0 10px;">Upload a book you already own — a textbook, workbook, novel, whatever — and this reads it end to end and tells you honestly how it fits where you are right now: too easy, a good stretch, or better saved for later. This app only ever stores the file itself, never its text.</p>
+        <p class="quiet" style="margin:4px 0 10px;">Upload a book you already own — a textbook, workbook, novel, whatever — and this reads it end to end and tells you honestly how it fits where you are right now: too easy, a good stretch, or better saved for later. This app only ever stores the file itself, never its text. The per-topic reading recommendation below also draws from any grammar reference or heritage-learner textbook you've already loaded in the Library — tagged "📚 Library" when it's the source.</p>
         ${
           state.loading
             ? '<p class="hint">Loading…</p>'
