@@ -1,5 +1,6 @@
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.ts'
+import { CLOUD_FUNCTIONS_LIVE } from '../config.ts'
 import { addMyBook, deleteMyBook, getMyBooks, markBookAnalyzing, saveBookAssessment, saveBookAssessmentFailure } from '../data/myBooks.ts'
 import { getTopicReadingRec, saveTopicReadingRec } from '../data/topicReadingRecs.ts'
 import { knownCatalogNoteFor } from '../logic/bookCatalog.ts'
@@ -308,6 +309,22 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
   }
 
   function renderMyBooks(): string {
+    if (!CLOUD_FUNCTIONS_LIVE) {
+      // Same root cause, and same "say so plainly" answer, as Tutor Chat/
+      // Shadowing's real voices (see CLAUDE.md "Live deployment" — no Blaze
+      // plan, so Storage and the Groq-backed analysis Functions only exist
+      // against the local emulators). Uploading here would always fail
+      // regardless of file size — caught live (a real upload attempt on the
+      // deployed site surfaced Firebase's raw "storage/unknown" error, not
+      // this message) — so this skips the attempt entirely rather than
+      // showing an SDK error a learner has no way to act on.
+      return `
+        <div class="note-card" style="margin-bottom:16px;">
+          <div class="small-label">Your own books</div>
+          <p class="quiet" style="margin:4px 0 0;">Uploading a book and reading it only runs against the local dev server right now — file storage and the AI reading both need a backend this deployed site doesn't have. Run it locally with <code>npm run dev</code> + <code>npm run emulators</code> to use it.</p>
+        </div>
+      `
+    }
     return `
       <div class="note-card" style="margin-bottom:16px;">
         <div class="small-label">Your own books</div>

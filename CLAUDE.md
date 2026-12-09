@@ -1015,5 +1015,18 @@ the checks on the previous material" framing — real proof the
 performance-lookup fix above works with real data, not just in theory.
 119 tests pass, clean typecheck on both the app and `functions/`.
 
+**The "Your own books" panel now degrades honestly on the deployed
+site**, same as Tutor Chat already does — Adrian hit a raw Firebase
+Storage error trying it there (`storage/unknown`), reproduced locally to
+rule out a real bug (same file uploaded cleanly), and confirmed he'd
+tested the deployed build, not localhost. The panel didn't have the same
+`CLOUD_FUNCTIONS_LIVE` check Tutor Chat's nav entry already uses for
+this identical constraint (Storage/Functions are local-emulator-only —
+see "Live deployment" above); it just let whatever Firebase's SDK threw
+reach the screen. Fixed in `src/ui/roadmap.ts`: skips the upload attempt
+entirely on a production build and explains plainly that this needs the
+local dev server, instead of surfacing an SDK error a learner has no way
+to act on.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
