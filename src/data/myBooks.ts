@@ -1,0 +1,35 @@
+import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from 'firebase/firestore'
+import { deleteObject, ref, uploadBytes } from 'firebase/storage'
+import { db, storage } from '../firebase.ts'
+import type { MyBook } from '../types.ts'
+
+function myBooksCollection(uid: string) {
+  return collection(db, 'users', uid, 'myBooks')
+}
+
+/** Uploads the file itself, then records its metadata — never the book's text, just title/author/path. The Firestore doc id doubles as the Storage filename prefix (`users/{uid}/library/my-books/{id}-{filename}`), the same per-uid prefix storage.rules already grants read/write under, so no rules change was needed for this feature. */
+export async function addMyBook(
+  uid: string,
+  title: string,
+  author: string | undefined,
+  file: File,
+  now: Date = new Date(),
+): Promise<string> {
+  const docRef = doc(myBooksCollection(uid))
+  const storagePath = `my-books/${docRef.id}-${file.name}`
+  await uploadBytes(ref(storage, `users/${uid}/library/${storagePath}`), file)
+  const book: Omit<MyBook, 'id'> = { title, author, storagePath, uploadedAt: now.toISOString() }
+  await setDoc(docRef, book)
+  return docRef.id
+}
+
+export async function getMyBooks(uid: string): Promise<MyBook[]> {
+  const q = query(myBooksCollection(uid), orderBy('uploadedAt', 'desc'))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<MyBook, 'id'>) }))
+}
+
+export async function deleteMyBook(uid: string, book: MyBook): Promise<void> {
+  await deleteObject(ref(storage, `users/${uid}/library/${book.storagePath}`))
+  await deleteDoc(doc(db, 'users', uid, 'myBooks', book.id))
+}

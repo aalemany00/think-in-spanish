@@ -124,3 +124,26 @@ export interface JournalEntry {
   body: string
   createdAt: string
 }
+
+/**
+ * A book the learner uploaded themselves (their own purchased copy) — never
+ * this app's content. Only metadata + a per-uid Storage path are ever
+ * stored; the book's own text is never extracted, read, or copied into this
+ * app. See CLAUDE.md "A real copyright boundary" for why this exists
+ * instead of baking any textbook's real prose into roadmap.ts/lessons.ts.
+ */
+export interface MyBook {
+  id: string
+  title: string
+  author?: string
+  /** Relative to `users/{uid}/library/` in Storage, same convention as src/content/library.ts's pre-cataloged files. */
+  storagePath: string
+  uploadedAt: string
+}
+
+/** Links one roadmap topic to a page in one of the learner's own uploaded books — a citation, never the book's text. */
+export interface BookLink {
+  topicId: string
+  bookId: string
+  page: number
+}

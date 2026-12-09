@@ -731,9 +731,10 @@ unlike every other level's mix of shared + dialect-flavor (or all-shared)
 lessons. Level 6 ("Living in the language" — `extensive-reading-ladder`,
 `media-habit`, `long-form-conversation`, `spanish-journaling`,
 `maintenance-review`) is all `scope: 'shared'` and is the **last level in
-this roadmap** — there is no Level 7 to build next. The single largest
-remaining piece of work is the upload-your-own-book feature (below),
-which hasn't been started at all. **If picking this up on a different
+this roadmap** — there is no Level 7 to build next. The upload-your-own-
+book feature (below) is now also built, as of 2026-12-09 — not yet
+verified live in a browser (see that section for why), but typecheck/
+tests/build all pass clean. **If picking this up on a different
 machine: this paragraph is the one to trust over anything else in this
 file for "what's actually built" — update it, don't just append below it,
 if a later re-pass over an existing level, or a new level, ever gets
@@ -829,12 +830,30 @@ existing per-uid Library/Storage mechanism) that links a topic straight
 to a page in *the learner's own uploaded file*, never extracts or stores
 the book's text. Chapter titles are fine to reference (citation-level
 information); the books' actual prose is not. `resourceNote` fields in
-`roadmap.ts` are coarse citations today, not page-accurate yet. **This
-feature hasn't been started** — no Storage upload UI beyond the existing
-pre-cataloged Library exists yet, and Storage itself still isn't enabled
-on the real deployed project (see "Live deployment" above — Blaze is
-declined, so this, like the Library's existing files, is local-only via
-the emulator until/unless that changes).
+`roadmap.ts` are coarse citations today, not page-accurate yet.
+
+**Built 2026-12-09.** `src/types.ts`'s `MyBook`/`BookLink`, `src/data/
+myBooks.ts` (upload a file to `users/{uid}/library/my-books/{docId}-
+{filename}` — the same per-uid Storage prefix `storage.rules` already
+covers, so no rules change was needed there; only the Firestore-doc
+metadata, never the book's text), `src/data/bookLinks.ts` (one Firestore
+doc per topic — `{ topicId, bookId, page }`), `firestore.rules`'s two new
+`myBooks`/`bookLinks` subcollection rules (same per-uid isolation as every
+other collection), and `src/ui/roadmap.ts`, extended with an "Your own
+books" upload/delete panel plus a per-topic "+ Link your own book"
+inline form (pick an uploaded book, enter a page, Open/Unlink once
+linked). Reuses `getLibraryFileUrl` from the existing Library feature to
+resolve the real per-user download URL — no new Storage-read code needed.
+**Not yet verified in a live browser** — same sandbox limitation noted
+above, plus this pass additionally couldn't get the Firebase emulators
+running to even attempt it (verified only by `tsc --noEmit`, `vitest run`,
+and a real `npm run build`, all clean). Worth Adrian actually trying the
+upload → link → open flow himself against `npm run emulators` next time
+he's on the real machine — this is the least-tested feature in the app so
+far. Storage itself still isn't enabled on the real deployed project (see
+"Live deployment" above — Blaze is declined), so, like the rest of
+Library, this only actually works against the local emulator until/unless
+that changes.
 
 See `LOG.md`'s dated entries across 2026-12-03 for the full blow-by-blow
 of every level's build (what was asked, what each fork was told, what the

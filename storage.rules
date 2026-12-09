@@ -8,6 +8,9 @@ rules_version = '2';
 // the repo and the deployed site itself stay fully public with zero files
 // ever committed (see resources/textbooks/README.md and resources/
 // puerto-rico-diaspora/README.md for why those folders are gitignored).
+// `users/{uid}/library/my-books/` (src/data/myBooks.ts) reuses this same
+// path/rule for the upload-your-own-book feature — a learner's own uploaded
+// file, not pre-cataloged content, but the same per-uid isolation applies.
 service firebase.storage {
   match /b/{bucket}/o {
     match /users/{uid}/library/{allPaths=**} {
