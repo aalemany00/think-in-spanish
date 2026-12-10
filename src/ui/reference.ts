@@ -1,5 +1,8 @@
 import { GRAMMAR_TOPICS, readingRecommendationsForDialect } from '../content/reference.ts'
 import type { GrammarTable, ReadingRecommendation } from '../content/reference.ts'
+import { saveProfile } from '../data/profile.ts'
+import { dialectAdjective } from '../logic/dialects.ts'
+import { needsBookDialectDecision, shouldShowBook } from '../logic/referenceBookDecisions.ts'
 import type { UserProfile } from '../types.ts'
 
 function escapeHtml(value: string): string {
@@ -36,9 +39,34 @@ function levelTag(level: ReadingRecommendation['level']): string {
  * a third mode again (no forced-production gate, just real books).
  */
 export function mountReference(root: HTMLElement, profile: UserProfile, onBack: () => void): void {
-  const readingList = readingRecommendationsForDialect(profile.dialect)
+  let currentProfile = profile
 
-  root.innerHTML = `
+  function readingListHtml(): string {
+    const readingList = readingRecommendationsForDialect(currentProfile.dialect).filter((rec) => shouldShowBook(rec, currentProfile))
+    return readingList
+      .map((rec) => {
+        const needsDecision = needsBookDialectDecision(rec, currentProfile)
+        return `
+          <div class="margin-note" data-role="reading-rec" data-book="${rec.id}">
+            <div class="small-label">${levelTag(rec.level)} · ${escapeHtml(rec.format)}</div>
+            <h3>${escapeHtml(rec.title)}</h3>
+            <p class="quiet">${escapeHtml(rec.author)}</p>
+            <p>${escapeHtml(rec.description)}</p>
+            ${
+              needsDecision
+                ? `<p style="margin:10px 0 6px;">This is written for ${escapeHtml(dialectAdjective(rec.dialect!))} Spanish — it may not match the ${escapeHtml(dialectAdjective(currentProfile.dialect))} Spanish you're learning. Keep it on your list anyway, or remove it?</p>
+                   <button type="button" class="secondary" data-role="keep-book" data-book="${rec.id}" style="margin-right:8px;">Keep it</button>
+                   <button type="button" class="secondary" data-role="remove-book" data-book="${rec.id}">Remove it</button>`
+                : ''
+            }
+          </div>
+        `
+      })
+      .join('')
+  }
+
+  function render() {
+    root.innerHTML = `
     <div class="subhead">
       <div class="eyebrow">Consulta rápida · grammar &amp; reading</div>
       <h1>Cuando necesites la respuesta rápida.</h1>
@@ -64,18 +92,7 @@ export function mountReference(root: HTMLElement, profile: UserProfile, onBack: 
         <div class="small-label">02 / Reading list</div>
         <h2>Real books, picked for where you are</h2>
         <p class="quiet">Ordered for your dialect where one applies — everything else by level, beginner to advanced.</p>
-        ${readingList
-          .map(
-            (rec) => `
-          <div class="margin-note">
-            <div class="small-label">${levelTag(rec.level)} · ${escapeHtml(rec.format)}</div>
-            <h3>${escapeHtml(rec.title)}</h3>
-            <p class="quiet">${escapeHtml(rec.author)}</p>
-            <p>${escapeHtml(rec.description)}</p>
-          </div>
-        `,
-          )
-          .join('')}
+        ${readingListHtml()}
       </article>
       <aside>
         <div class="note-card">
@@ -87,5 +104,21 @@ export function mountReference(root: HTMLElement, profile: UserProfile, onBack: 
     <button type="button" class="secondary" data-role="back" style="margin-top:20px;">← Back</button>
   `
 
-  root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
+    root.querySelector('[data-role="back"]')?.addEventListener('click', onBack)
+
+    function decideOnBook(bookId: string, decision: 'kept' | 'removed') {
+      const patch = { referenceBookDecisions: { ...(currentProfile.referenceBookDecisions ?? {}), [bookId]: decision } }
+      currentProfile = { ...currentProfile, ...patch }
+      render()
+      void saveProfile(currentProfile.uid, patch)
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-role="keep-book"]').forEach((button) => {
+      button.addEventListener('click', () => decideOnBook(button.dataset.book!, 'kept'))
+    })
+    root.querySelectorAll<HTMLButtonElement>('[data-role="remove-book"]').forEach((button) => {
+      button.addEventListener('click', () => decideOnBook(button.dataset.book!, 'removed'))
+    })
+  }
+
+  render()
 }

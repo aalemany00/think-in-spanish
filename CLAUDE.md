@@ -1237,5 +1237,58 @@ yet," and `isLibraryFileLoaded` genuinely returns `false` for both
 afterward — not just a UI-level hide. 3 new content-integrity tests
 (`library.test.ts`), 151 total, clean typecheck, clean build.
 
+## The dialect-mismatch treatment, extended to Reference's reading list and the roadmap's Library recommendations
+
+Adrian asked for the rest of the site to get the same treatment Library
+just got — specifically flagging that Reference's reading list ("the home
+grammar section") still showed books that don't fit his dialect with no
+flag or way to act on it. Audited every other dialect-tagged content pool
+in the app (`culture.ts`, `lessons.ts`'s `sourceDialect`, `shadowing.ts`,
+`translationPractice.ts`) first rather than guessing — Shadowing and
+Translation Practice were already correctly dialect-filtered from the
+start (`scope: 'shared' | dialect`, only ever showing matching content);
+Culture is one entry per dialect, not a mixed pool; Lessons'
+`realWorldExample` mismatch was already solved by the dialect-mismatch
+safeguard built earlier this session. Two real gaps remained:
+
+1. **Reference's reading list** (`src/content/reference.ts`,
+   `src/ui/reference.ts`) showed all 8 books always, just reordered
+   dialect-first — a mismatched book (e.g. *Marina*, tagged `es`, shown to
+   a Mexican-dialect learner) never got flagged or a way to act on it.
+   Since these are static recommendations, not a loaded device file, "remove"
+   here means a persisted per-learner decision, the same shape as the
+   lesson `realWorldExample` safeguard: `UserProfile.referenceBookDecisions:
+   Record<bookId, 'kept'|'removed'>` (new field, same defensive `?? {}`
+   read, same test-fixture/`onboarding.ts` backfill as
+   `dialectExampleDecisions` got). `src/logic/referenceBookDecisions.ts` is
+   the pure decision logic (`isBookDialectMismatched`/
+   `needsBookDialectDecision`/`shouldShowBook`), and `mountReference` was
+   rewritten from a one-shot render into a stateful component (mirroring
+   `lesson.ts`'s pattern) so Keep/Remove can re-render and persist via
+   `saveProfile`.
+2. **The roadmap's Library-sourced reading recommendations** (built
+   earlier this session, before `LibraryItem.dialect` existed) had no
+   dialect filter at all — a Puerto Rico-specific grammar guide like
+   *Speaking Boricua* could get cited as a reading recommendation to any
+   learner, regardless of their own dialect. `libraryBookSources()`
+   (`src/logic/topicReadingSources.ts`) now carries each item's `dialect`
+   through, and `src/ui/roadmap.ts`'s `scanLibraryBookCandidates` excludes
+   a dialect-mismatched source before even checking whether it's loaded —
+   silent exclusion here, not a notice, since there's nothing for the
+   learner to decide on a recommendation they never saw (same "skip
+   silently" principle already used for a book that isn't loaded at all).
+
+**Verified live**, same dynamic-import technique: mounted the real
+`mountReference` with a fake Mexican-dialect profile — confirmed
+*Como agua para chocolate* (tagged `mx`, matches) showed with no notice
+while *Cuando era puertorriqueña* (`pr`), *Sin noticias de Gurb* (`es`),
+and *Marina* (`es`) all showed the mismatch notice with Keep/Remove
+buttons; clicked "Remove it" on one and confirmed it disappeared from the
+list entirely; clicked "Keep it" on another and confirmed it stayed
+visible with the notice gone, while the third (still undecided) kept its
+notice — all three decision states correct in one pass. 5 new tests
+(`referenceBookDecisions.test.ts`), 157 total, clean typecheck, clean
+build.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).

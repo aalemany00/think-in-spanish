@@ -47,6 +47,7 @@ export function computeInitialProfile(
     immersionCompleted: false,
     lessonPerformance: {},
     dialectExampleDecisions: {},
+    referenceBookDecisions: {},
     streakCount: 0,
     lastActiveDate: nowIso.slice(0, 10),
     createdAt: nowIso,

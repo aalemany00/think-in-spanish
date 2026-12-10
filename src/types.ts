@@ -94,6 +94,14 @@ export interface UserProfile {
    * present.
    */
   dialectExampleDecisions: Record<string, 'kept' | 'removed'>
+  /**
+   * Same shape and reasoning as `dialectExampleDecisions` above, but for
+   * Reference's reading list (`src/content/reference.ts`'s
+   * `ReadingRecommendation.dialect`, see `src/ui/reference.ts`) — keyed by
+   * the book's own `id`. A profile from before this field existed simply
+   * has none decided yet — read with `?? {}`, never assumed present.
+   */
+  referenceBookDecisions: Record<string, 'kept' | 'removed'>
   streakCount: number
   lastActiveDate: string // ISO date, e.g. 2026-11-27
   createdAt: string // ISO datetime

@@ -103,10 +103,22 @@ export function mountRoadmap(root: HTMLElement, profile: UserProfile, onBack: ()
   // own cache for why repeat visits across sessions are instant too.
   let libraryCandidatesPromise: Promise<LibraryBookCandidate[]> | null = null
 
-  /** Only a book actually loaded on this device is a candidate — same honest, silent degradation as everywhere else (nothing nags you to go load one); see the "not loaded" scoping decision in LOG.md. */
+  /**
+   * Only a book actually loaded on this device is a candidate — same
+   * honest, silent degradation as everywhere else (nothing nags you to go
+   * load one); see the "not loaded" scoping decision in LOG.md. A book
+   * written for a different dialect than this learner's own (e.g. Speaking
+   * Boricua for a non-PR learner) is excluded the same way, before even
+   * checking whether it's loaded — citing a different dialect's grammar as
+   * "your" reading material would be a real mismatch, same reasoning as the
+   * Library page's own "loaded sources in a different dialect" callout and
+   * Reference's reading-list decision, just silent here since there's
+   * nothing for the learner to decide on a recommendation they never saw.
+   */
   async function scanLibraryBookCandidates(): Promise<LibraryBookCandidate[]> {
     const candidates: LibraryBookCandidate[] = []
     for (const source of libraryBookSources()) {
+      if (source.dialect !== undefined && source.dialect !== profile.dialect) continue
       if (!(await isLibraryFileLoaded(source.storagePath))) continue
       let cached = await getLibraryOutline(source.itemId)
       if (!cached) {
