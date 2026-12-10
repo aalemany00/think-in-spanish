@@ -21,6 +21,8 @@
  *                      public repo (see root `.gitignore`), only ever
  *                      loaded from Adrian's own local files, never shared.
  */
+import type { DialectId } from '../logic/dialects.ts'
+
 export type LibraryLicense = 'oer' | 'public-domain' | 'copyrighted'
 
 export type LibraryCategory = 'heritage-oer' | 'audio-course' | 'grammar' | 'reader' | 'diaspora-essay'
@@ -41,6 +43,14 @@ export interface LibraryItem {
   license: LibraryLicense
   note: string
   files: LibraryFile[]
+  /**
+   * Set only when this item's own `note` already states it's written for one
+   * dialect specifically (never inferred past what's already claimed there)
+   * — most grammar references and general readers are dialect-neutral and
+   * stay untagged. Drives the Library page's "loaded sources in a different
+   * dialect" callout (`src/ui/library.ts`).
+   */
+  dialect?: DialectId
 }
 
 export const LIBRARY_CATEGORY_LABELS: Record<LibraryCategory, string> = {
@@ -90,6 +100,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'oer',
     note: 'The one chapter of this series focused on the NY/NJ Puerto Rican diaspora — real Nuyorican-relevant content nothing else here covers.',
     files: [{ storagePath: `${TEXTBOOKS}/Estamos aqui! Capitulo 5 - La region Noreste (NY-NJ Puerto Rican diaspora focus, SHL OER, CC BY-NC-SA).pdf`, kind: 'pdf' }],
+    dialect: 'pr',
   },
   {
     id: 'reflexiones-sobre-nuestra-lengua',
@@ -108,6 +119,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     category: 'audio-course',
     license: 'public-domain',
     note: 'A real, government-produced, Puerto-Rico-specific audio course — fills a gap nothing commercial covers. 4 modules, each a short lesson plus a self-evaluation quiz, with a student text and glossary.',
+    dialect: 'pr',
     files: [
       { label: 'Student text', storagePath: `${FSI_DIR}/Spanish Headstart for Puerto Rico.pdf`, kind: 'pdf' },
       { label: 'Glossary', storagePath: `${FSI_DIR}/Spanish Headstart for Puerto Rico Glossary.pdf`, kind: 'pdf' },
@@ -269,6 +281,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'copyrighted',
     note: 'A colloquial, informal-register guide to Puerto Rican Spanish specifically — the real scholarly source behind PR lexicography (Tesoro.pr) is free online, but this is the closest consumer-level PR phrasebook.',
     files: [{ storagePath: `${TEXTBOOKS}/Speaking Boricua - A Guide to Puerto Rican Spanish (Jared Romey).pdf`, kind: 'pdf' }],
+    dialect: 'pr',
   },
 
   // --- Readers & novels ---
@@ -316,6 +329,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'copyrighted',
     note: 'A short, comic novel — a good first real novel (Spain).',
     files: [{ storagePath: `${TEXTBOOKS}/Sin noticias de Gurb (Eduardo Mendoza).pdf`, kind: 'pdf' }],
+    dialect: 'es',
   },
   {
     id: 'marina',
@@ -325,6 +339,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'copyrighted',
     note: 'Easier than this author\'s La sombra del viento — a good first real novel (Spain).',
     files: [{ storagePath: `${TEXTBOOKS}/Marina (Carlos Ruiz Zafón).pdf`, kind: 'pdf' }],
+    dialect: 'es',
   },
   {
     id: 'como-agua-para-chocolate',
@@ -334,6 +349,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'copyrighted',
     note: 'Intermediate-advanced — the strongest "first real novel" pick for Mexican Spanish.',
     files: [{ storagePath: `${TEXTBOOKS}/Como agua para chocolate (Laura Esquivel).pdf`, kind: 'pdf' }],
+    dialect: 'mx',
   },
   {
     id: 'cuando-era-puertorriquena',
@@ -343,6 +359,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     license: 'copyrighted',
     note: 'A memoir, and the best approachable entry point into real Puerto Rican-dialect reading — no dedicated PR-dialect graded reader exists commercially.',
     files: [{ storagePath: `${TEXTBOOKS}/Cuando era puertorriqueña (Esmeralda Santiago).pdf`, kind: 'pdf' }],
+    dialect: 'pr',
   },
 
   // --- Puerto Rico diaspora essays (CENTRO, Hunter College) ---
@@ -352,6 +369,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     author: 'CENTRO (Hunter College), Diasporican Educational Program — Unit 1, Lesson 1',
     category: 'diaspora-essay',
     license: 'copyrighted',
+    dialect: 'pr',
     note: 'Foundational framing for the whole program.',
     files: [
       { label: 'Narrative essay', storagePath: `${DIASPORA}/U1L1C-What-is-Diaspora-Narrative-Essay.pdf`, kind: 'pdf' },
@@ -364,6 +382,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     author: 'CENTRO (Hunter College), Diasporican Educational Program — Unit 1, Lesson 2',
     category: 'diaspora-essay',
     license: 'copyrighted',
+    dialect: 'pr',
     note: "Duany's \"ideological premise\" framing and Zentella's diaspora-generation research — the source behind the PR Culture entry's identity section.",
     files: [
       { label: 'Narrative essay', storagePath: `${DIASPORA}/U1L2C-Language-and-Identity-Narrative-Essay.pdf`, kind: 'pdf' },
@@ -376,6 +395,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     author: 'CENTRO (Hunter College), Diasporican Educational Program — Unit 3, Lesson 1',
     category: 'diaspora-essay',
     license: 'copyrighted',
+    dialect: 'pr',
     note: 'Ties directly to family/heritage-connection motivations.',
     files: [
       { label: 'Narrative essay', storagePath: `${DIASPORA}/U3L1C-Family-Labor-Migration-Narrative-Essay.pdf`, kind: 'pdf' },
@@ -388,6 +408,7 @@ export const LIBRARY_ITEMS: LibraryItem[] = [
     author: 'CENTRO (Hunter College), Diasporican Educational Program — Unit 4, Lesson 2',
     category: 'diaspora-essay',
     license: 'copyrighted',
+    dialect: 'pr',
     note: 'The source behind the PR Culture entry\'s Nuyorican-movement section.',
     files: [
       { label: 'Narrative essay', storagePath: `${DIASPORA}/U4L2C-Nuyorican-Poetry-Narrative-Essay.pdf`, kind: 'pdf' },

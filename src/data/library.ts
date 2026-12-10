@@ -1,5 +1,5 @@
-import { getLocalFile, getLocalValue, hasLocalFile, putLocalFile, putLocalValue } from './localFiles.ts'
-import { LIBRARY_ITEMS, type LibraryFile } from '../content/library.ts'
+import { deleteLocalFile, getLocalFile, getLocalValue, hasLocalFile, putLocalFile, putLocalValue } from './localFiles.ts'
+import { LIBRARY_ITEMS, type LibraryFile, type LibraryItem } from '../content/library.ts'
 import type { ChapterOutlineEntry } from '../types.ts'
 
 /** IndexedDB key for one catalog file — stable per `storagePath`, shared across any account signed into this device (the Library catalog is Adrian's own curated collection, not per-user data). */
@@ -75,4 +75,17 @@ export function getLibraryOutline(itemId: string): Promise<LibraryBookOutline | 
 
 export function saveLibraryOutline(itemId: string, outline: LibraryBookOutline): Promise<void> {
   return putLocalValue(outlineKeyFor(itemId), outline)
+}
+
+/**
+ * Deletes every locally-loaded file for one catalog item, plus its cached
+ * outline if it has one — used when a learner removes an item that turns
+ * out not to match their own dialect (see `src/ui/library.ts`'s "loaded
+ * sources in a different dialect" callout). The catalog entry itself is
+ * untouched (it's shared, static content, not this device's data) — this
+ * only clears what was loaded onto this specific device, same as
+ * unlinking an uploaded MyBook does.
+ */
+export async function removeLibraryItemFromDevice(item: LibraryItem): Promise<void> {
+  await Promise.all([...item.files.map((f) => deleteLocalFile(localKeyFor(f.storagePath))), deleteLocalFile(outlineKeyFor(item.id))])
 }

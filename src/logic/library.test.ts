@@ -5,6 +5,7 @@ import {
   LIBRARY_LICENSE_LABELS,
   libraryItemsByCategory,
 } from '../content/library.ts'
+import { DIALECTS } from './dialects.ts'
 
 describe('LIBRARY_ITEMS content integrity', () => {
   it('has unique ids', () => {
@@ -74,5 +75,43 @@ describe('libraryItemsByCategory', () => {
     const [fsi] = libraryItemsByCategory('audio-course')
     expect(fsi.id).toBe('fsi-headstart-pr')
     expect(fsi.files.length).toBe(31)
+  })
+})
+
+describe('LIBRARY_ITEMS dialect tags', () => {
+  const dialectIds = new Set(DIALECTS.map((d) => d.id))
+
+  it('every tagged item names a real dialect id', () => {
+    for (const item of LIBRARY_ITEMS) {
+      if (item.dialect !== undefined) expect(dialectIds.has(item.dialect)).toBe(true)
+    }
+  })
+
+  it('every item explicitly written for one dialect in its own note is tagged with that dialect (regression guard)', () => {
+    const expected: Record<string, string> = {
+      'estamos-aqui-cap5': 'pr',
+      'fsi-headstart-pr': 'pr',
+      'speaking-boricua': 'pr',
+      'sin-noticias-de-gurb': 'es',
+      marina: 'es',
+      'como-agua-para-chocolate': 'mx',
+      'cuando-era-puertorriquena': 'pr',
+      'diaspora-u1l1c': 'pr',
+      'diaspora-u1l2c': 'pr',
+      'diaspora-u3l1c': 'pr',
+      'diaspora-u4l2c': 'pr',
+    }
+    for (const [id, dialect] of Object.entries(expected)) {
+      const item = LIBRARY_ITEMS.find((i) => i.id === id)
+      expect(item?.dialect).toBe(dialect)
+    }
+  })
+
+  it('general, dialect-neutral grammar references and readers stay untagged', () => {
+    const neutralIds = ['501-spanish-verbs', 'schaums-outline', 'easy-spanish-reader', 'asi-me-expreso', 'reflexiones-sobre-nuestra-lengua']
+    for (const id of neutralIds) {
+      const item = LIBRARY_ITEMS.find((i) => i.id === id)
+      expect(item?.dialect).toBeUndefined()
+    }
   })
 })

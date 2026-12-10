@@ -5,9 +5,11 @@ import {
   libraryItemsByCategory,
   type LibraryCategory,
   type LibraryFile,
+  type LibraryItem,
 } from '../content/library.ts'
 import { AUDIO_COURSE_UNITS } from '../content/audioCourse.ts'
-import { getLibraryFileBlob, isLibraryFileLoaded, loadLibraryFiles } from '../data/library.ts'
+import { getLibraryFileBlob, isLibraryFileLoaded, loadLibraryFiles, removeLibraryItemFromDevice } from '../data/library.ts'
+import { dialectAdjective } from '../logic/dialects.ts'
 import type { UserProfile } from '../types.ts'
 
 function escapeHtml(value: string): string {
@@ -66,7 +68,7 @@ function fileButton(itemId: string, fileIndex: number, file: LibraryFile, loaded
  * with nothing loaded; re-running "Load files from this device" there
  * (pointed at the same local folder) restores it.
  */
-export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: () => void): void {
+export function mountLibrary(root: HTMLElement, profile: UserProfile, onBack: () => void): void {
   let loadStatus: string | null = null
 
   async function render() {
@@ -74,6 +76,13 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
     for (const item of LIBRARY_ITEMS) {
       loadedByItem.set(item.id, await Promise.all(item.files.map((f) => isLibraryFileLoaded(f.storagePath))))
     }
+
+    // Only a loaded item can mismatch anything real — an item still sitting
+    // unloaded in the catalog isn't "uploaded" yet, so there's nothing here
+    // to flag or remove.
+    const mismatchedLoadedItems: LibraryItem[] = LIBRARY_ITEMS.filter(
+      (item) => item.dialect !== undefined && item.dialect !== profile.dialect && (loadedByItem.get(item.id) ?? []).some(Boolean),
+    )
 
     const fsiAudioPaths = AUDIO_COURSE_UNITS.flatMap((unit) => unit.audioFiles.map((f) => f.storagePath))
     const fsiAudioBlobs = new Map<string, Blob | null>(
@@ -95,6 +104,30 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
           <input type="file" multiple data-role="load-files-input" accept=".pdf,.mp3" />
           ${loadStatus ? `<p class="status" style="margin-top:8px;">${escapeHtml(loadStatus)}</p>` : ''}
         </div>
+
+        ${
+          mismatchedLoadedItems.length > 0
+            ? `
+          <div class="note-card" style="margin-bottom:16px; border-color:#b45309;">
+            <div class="small-label">⚠️ Loaded sources in a different dialect</div>
+            <p class="quiet" style="margin:4px 0 10px;">These are on this device, but written for a different dialect than ${escapeHtml(dialectAdjective(profile.dialect))} Spanish — worth a second look before studying from them.</p>
+            ${mismatchedLoadedItems
+              .map(
+                (item) => `
+              <div style="margin:10px 0; padding-top:10px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <p style="margin:0 0 2px;"><strong>${escapeHtml(item.title)}</strong></p>
+                  <p class="quiet" style="margin:0;">Written for ${escapeHtml(dialectAdjective(item.dialect!))} Spanish specifically — you're studying ${escapeHtml(dialectAdjective(profile.dialect))} Spanish.</p>
+                </div>
+                <button type="button" class="secondary" data-role="remove-mismatched" data-item="${item.id}">Remove from this device</button>
+              </div>
+            `,
+              )
+              .join('')}
+          </div>
+        `
+            : ''
+        }
 
         <nav class="toc-nav" aria-label="Jump to a section">
           <span class="toc-nav-label">On this page</span>
@@ -159,6 +192,17 @@ export function mountLibrary(root: HTMLElement, _profile: UserProfile, onBack: (
             ? `Loaded ${result.matchedCount} file${result.matchedCount === 1 ? '' : 's'}.`
             : `Loaded ${result.matchedCount} file${result.matchedCount === 1 ? '' : 's'}. ${result.unmatchedFileNames.length} selected file${result.unmatchedFileNames.length === 1 ? "" : 's'} didn't match anything in the catalog.`
         void render()
+      })
+    })
+
+    root.querySelectorAll<HTMLButtonElement>('[data-role="remove-mismatched"]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const itemId = button.dataset.item!
+        const item = LIBRARY_ITEMS.find((i) => i.id === itemId)
+        if (!item) return
+        button.disabled = true
+        button.textContent = 'Removing…'
+        void removeLibraryItemFromDevice(item).then(() => render())
       })
     })
 

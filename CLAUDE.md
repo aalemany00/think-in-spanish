@@ -1193,5 +1193,49 @@ new bug), and confirmed the IndexedDB cache round-trips correctly. 7 new
 tests (`topicReadingSources.test.ts`), 148 total, clean typecheck (app and
 `cf-worker/`), clean build.
 
+## Library now flags loaded sources written for a different dialect, with a real removal option
+
+Adrian asked for the Library page to show which of the sources you've
+loaded onto this device don't actually align with your own dialect, and
+to let you remove them. `LibraryItem` gained an optional `dialect?:
+DialectId` field (`src/content/library.ts`) — set only where an item's
+own already-written `note` already states it's written for one dialect
+specifically (never a new claim): the FSI course, *Speaking Boricua*,
+*Cuando era puertorriqueña*, the NY/NJ-diaspora Estamos aquí chapter, and
+all 4 CENTRO essays → `pr`; *Sin noticias de Gurb* and *Marina* (both
+explicitly "Spain" in their own notes) → `es`; *Como agua para chocolate*
+("the strongest... pick for Mexican Spanish") → `mx`. General grammar
+references and graded readers stay untagged — they're genuinely
+dialect-neutral, not a gap.
+
+**Built:** a new "⚠️ Loaded sources in a different dialect" note-card at
+the top of the Library page (`src/ui/library.ts`), shown only when at
+least one *loaded* item's `dialect` doesn't match the learner's own
+`profile.dialect` (an unloaded catalog item isn't "uploaded" yet, so
+there's nothing to flag) — each entry names both dialects by adjective
+(reusing the existing `dialectAdjective` helper) and has its own "Remove
+from this device" button. `src/data/library.ts` gained
+`removeLibraryItemFromDevice(item)`, which deletes every loaded file for
+that item plus its cached reading-recommendation outline if it has
+one (see "Library grammar/heritage-OER books feed..." above) — the
+catalog entry itself is untouched, same "this only clears this device's
+local copy" boundary as everywhere else in the Library pillar.
+
+**Verified live**, same dynamic-import technique as the rest of this
+pillar: loaded the real *Speaking Boricua* PDF into IndexedDB, mounted
+`mountLibrary` with a fake Mexican-dialect profile, confirmed the
+callout rendered — and caught a real copy bug in the process (the
+per-item sentence was missing the word "Spanish" after the learner's own
+dialect adjective, read as "you're studying Mexican." — fixed before
+calling this done, not shipped as found). Also found 31 residual files
+still loaded in this sandbox's persistent IndexedDB from an earlier
+session's FSI verification (`fsi-headstart-pr`), which correctly showed
+up as mismatched too — clicked "Remove from this device" on both the
+single-file item and that 31-file item through the real rendered UI,
+confirmed the callout cleared, the catalog cards reverted to "Not loaded
+yet," and `isLibraryFileLoaded` genuinely returns `false` for both
+afterward — not just a UI-level hide. 3 new content-integrity tests
+(`library.test.ts`), 151 total, clean typecheck, clean build.
+
 Public repo:
 [github.com/aalemany00/think-in-spanish](https://github.com/aalemany00/think-in-spanish).
